@@ -16,11 +16,13 @@
  */
 
 import { gramsOf } from './bakersMath';
+import { groupOf, sameGroup } from './ingredients';
 
 interface Ingredient {
   name: string;
   quantity: number | null;
   unit: string;
+  group?: string;
 }
 
 // Words that describe how an ingredient is bought or prepared rather than what
@@ -52,11 +54,24 @@ function distinguishing(name: string): string[] {
   return words(core).filter((w) => w.length > 1 && !DESCRIPTORS.has(w));
 }
 
-export function ingredientsForStep<T extends Ingredient>(stepText: string, ingredients: T[]): T[] {
+/**
+ * The ingredients a step names. When the same ingredient is listed under more
+ * than one group — vanilla for the cake, the soak and the cream — the step's
+ * own section decides which: a step under "Whipped cream" takes the whipped
+ * cream's vanilla, a step under no heading the ungrouped one. Only repeats are
+ * narrowed; an ingredient listed once always counts.
+ */
+export function ingredientsForStep<T extends Ingredient>(stepText: string, ingredients: T[], section: string | null = null): T[] {
   const inStep = new Set(words(stepText));
-  return ingredients.filter((ing) => {
+  const matches = ingredients.filter((ing) => {
     const needed = distinguishing(ing.name ?? '');
     return needed.length > 0 && needed.every((w) => inStep.has(w));
+  });
+  const key = (ing: T) => distinguishing(ing.name ?? '').join(' ');
+  return matches.filter((ing) => {
+    const same = matches.filter((other) => key(other) === key(ing));
+    if (same.length < 2 || !same.some((other) => sameGroup(groupOf(other), section))) return true;
+    return sameGroup(groupOf(ing), section);
   });
 }
 

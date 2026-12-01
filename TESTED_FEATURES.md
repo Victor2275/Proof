@@ -179,7 +179,12 @@ Rebuilt as the bake sheet: see section 18.
 - [ ] **Regular device for live checks**: after `npm run review:seed`, running `.claude/skills/ui-review/scripts/reset-regular.js` in the MCP browser opens the cookbook with the live library. `reset-empty.js` leaves a stranger's device that lands on `/welcome`.
 - [ ] **Newcomers kept new**: the First-Timer and Link Follower agents have only `Read` and browser tools, and their round-1 task does not include `RULES.md`.
 - [ ] **Three checking rounds**: a run leaves `proposals-v1..3.md` and `check-1..3/` in its run folder, and every rule-breaking proposal sits under "Needs your ruling" in `REPORT.md`, never in the plan.
-- [ ] **Demonstration**: a run ends with a published artifact of before/after pairs, linked at the top of `REPORT.md`.
+- [ ] **Report page**: a run ends with a published page linked at the top of `REPORT.md`, with a diagram of the run's stages and counts, a chart of verified findings by screen and severity, the strangers' walks with confusion scores, before/after pairs (each frame captioned "Screenshot" or "Mock"), a verdict heatmap and the keep list. It has no sideways scroll at 375px.
+- [ ] **AI Checker**: every mode launches `ui-review-ai-checker` once in round 1 and never messages it again; its verified tells land in `ai-tells.md`, and `REPORT.md` and the page each have an "AI tells" section with a verdict, the tells by strength with fixes, and the hand-made list.
+- [ ] **--light**: `/ui-review --light` launches only the First-Timer, the Librarian, the Keeper and the AI Checker, runs one checking round, and its report lists small fixes (all cost S) and major flaws (no fix proposed).
+- [ ] **--extreme**: `/ui-review --extreme` gets two or three directions from the Provocateur, picks one by the round-1 vote, keeps rule-breaking proposals in the plan with their labels, and adds a direction sheet and a navigation map to the page.
+- [ ] **Both flags**: `/ui-review --light --extreme` stops and asks which one.
+- [ ] **Playwright check**: with no `playwright` MCP server configured, `/ui-review` adds one and stops, asking for a reload before it runs.
 - [ ] **Review set separate from the baselines**: `npm run test:visual` does not pick up `e2e/review/`.
 
 ## 10. Public launch — Phase 1: the local-first cookbook
@@ -248,7 +253,7 @@ Rebuilt as the bake sheet: see section 18.
 
 ## 14. Public launch — Phase 3: the global cookbook (app)
 - [ ] **Publish state**: a new recipe reads "Only on this device"; after publishing, "Live in the shared cookbook"; after an edit, "Live, with edits not yet pushed" and the key says Push update; a held one reads "Waiting for review".
-- [ ] **Publish sheet**: says what goes public and what stays private; counts device photos and the ones that stay behind; asks an imported recipe for its credit; shows the public page link afterwards.
+- [ ] **Publish sheet**: says what goes public and that saved edits update it; shows the photos that will go and marks the ones from other sites "Won't publish"; asks an imported recipe for its credit; shows the public page link afterwards.
 - [ ] **Unpublish**: needs a second press; the page then 404s.
 - [ ] **Rejected**: an operator rejection shows "Held back: <reason>" under the recipe's header.
 - [ ] **LIVE tag**: published recipes, and only those, carry LIVE on the cookbook's tiles.
@@ -498,3 +503,27 @@ Rebuilt as the bake sheet: see section 18.
 - [ ] **Photographs waiting**: with no Cloudinary on the server, Settings says how many photographs are waiting; records still sync.
 - [ ] **Free account**: no Sync row or Sync now; no `/api/sync` requests in the network tab.
 - [ ] **Account export and delete**: export includes `cookbook`; deleting the account removes its synced records.
+
+## 28. The AI reads recipes properly; ingredient groups; a public recipe follows its edits
+- [ ] **Import and tidy**: import https://sugarspunrun.com/tres-leches-cake/, then Tidy up with AI: the proposal keeps the method's Leches topping and Whipped cream headings, does not split steps, gives the cinnamon no amount, writes spoons as tsp, and drops "Recipe" from the title.
+- [ ] **Paste with groups**: paste a recipe whose ingredients sit under "For the cake:" / "For the frosting:" into "Or paste the recipe's text" and tidy it: the rows arrive grouped under Cake and Frosting.
+- [ ] **Photograph a page**: a photographed recipe card with sections reads into grouped ingredients and method headings.
+- [ ] **AI leaves your fields alone**: a pasted recipe that names no servings leaves the form's servings as they were.
+- [ ] **AI review shows groups**: a proposal that only adds groups shows the headings in Proposed, unnumbered.
+- [ ] **Groups on the recipe page**: a grouped recipe prints each heading in italics over its rows; ticking a row ticks only that row.
+- [ ] **Groups in baking mode**: All ingredients shows the headings; on a Whipped cream step, "This step needs" lists the whipped cream's vanilla only.
+- [ ] **Editor headings**: Add a heading to the ingredients adds a Heading field; renaming it renames the group; Move down past a heading moves the row into the next group; removing a heading keeps its rows.
+- [ ] **Paste a grouped list**: paste "2 cups flour / For the glaze: / 1 cup icing sugar" into an ingredient field: icing sugar lands under Glaze.
+- [ ] **Edit here with groups**: Edit here shows "--- Heading ---" lines; adding one and saving groups the rows after it.
+- [ ] **Copy and share**: Copy ingredients and Share as text print the group headings.
+- [ ] **Edits auto-publish**: edit a public recipe and Save: the toast reads "Saved · public page updated" and the public page shows the edit; the header reads public, not edits not shared.
+- [ ] **Push fails**: offline, save an edit to a public recipe: the toast reads "Saved · public page not updated" with Retry; back online, Retry updates it.
+- [ ] **Credit kept**: a recipe published with "in my own words" and no credit auto-publishes without asking again.
+- [ ] **Favourite doesn't push**: toggling a public recipe's favourite shows no publishing toast.
+- [ ] **Bake photo asks**: log a bake with a photo on a public recipe: "Bake logged · publish its photo?" appears; ignoring it leaves the public page unchanged; Publish photo makes it the cover and updates the public page.
+- [ ] **Cover asks**: in a bake, Set as cover on a public recipe asks "Cover set · publish it too?".
+- [ ] **Private recipe**: logging a bake with a photo on a private recipe just says "Bake logged".
+- [ ] **Won't publish**: an imported recipe's photo is marked "Won't publish" in the editor and dimmed in the publish sheet, which offers Add a photo.
+- [ ] **Add a photo from the sheet**: Add a photo in the publish sheet saves the photo to the recipe; Publish puts it on the public page.
+- [ ] **Own photo first**: a recipe with three imported photos and one of your own publishes your own.
+- [ ] **Photo storage off**: with no Cloudinary on the server, publishing your own photo says "Your photo wasn't published: photo uploads are off on the server."

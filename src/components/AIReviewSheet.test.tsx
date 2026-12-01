@@ -131,4 +131,21 @@ describe('AIReviewSheet', () => {
     expect(screen.getByText('2. Prove.')).toBeInTheDocument();
     expect(screen.getAllByText('1. Mix.')).toHaveLength(2);
   });
+
+  it('shows a proposal that only adds groups as the headings it adds', () => {
+    const cream = { name: 'heavy cream', quantity: 0.5, unit: 'cup' };
+    render(
+      <AIReviewSheet
+        open
+        current={{ ...CURRENT, ingredients: [cream], instructions: ['Whisk.'] }}
+        proposed={{ ingredients: [{ ...cream, group: 'Leches topping' }], instructions: ['--- Leches topping ---', 'Whisk.'] } as any}
+        onApply={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    // Two fields changed, and each shows the heading it adds, unnumbered.
+    expect(screen.getAllByText('Leches topping')).toHaveLength(2);
+    expect(screen.getAllByText('½ cup heavy cream')).toHaveLength(2);
+    expect(screen.getAllByText('1. Whisk.')).toHaveLength(2);
+  });
 });

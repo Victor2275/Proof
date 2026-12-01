@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof UI review 2026-11-30</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a review report for the owner, read like a newspaper's graphics desk
+   IDEA the weekly leader page: finding as title, figures, then evidence beside every claim
+   PICTURE the vote and the plan's before/after pairs; mocks drawn in the app's own look
+   COLOUR white, ink #121212, slate #2e6f8e leads the marks, red #e3120b only for the tab and rule breaks
+   TYPE Source Serif 4 600 display + Inter; mocks use Fraunces / Source Serif 4 / Inter Tight
+   LAYOUT laptop: title band, then two-column sections; phone: one column, pairs stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8eef1);--ink2:light-dark(#4a5258,#a9b6bd);--rule:light-dark(#d9dee2,#24343d);--panel:light-dark(#e3ecf0,#17262e);--slate:light-dark(#2e6f8e,#6fb3d6);--slate2:light-dark(#a9c9d9,#2f5568);--red:light-dark(#e3120b,#ff6b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}h3{font-size:20px}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font:600 13px Inter;padding:4px 10px;margin-bottom:14px}
+.meta{color:var(--ink2);font-size:14px;margin:10px 0 0}
+.lede{font-family:'Source Serif 4',serif;font-size:19px;max-width:62ch;margin-top:18px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:0;border-top:1px solid var(--ink);margin-top:24px}
+.figs div{padding:12px 14px 6px 0;border-right:1px solid var(--rule)}.figs div:last-child{border-right:0}
+.figs b{display:block;font:600 clamp(28px,4vw,40px)/1 'Source Serif 4',serif}.figs span{font-size:14px;color:var(--ink2)}
+section{border-top:1px solid var(--rule)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.nav .scroll{display:flex;gap:4px;padding:6px max(5vw,16px);overflow-x:auto;scrollbar-width:none}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:13.5px;padding:10px 7px;border-radius:4px}.nav a:hover{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);padding:16px 18px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}th{font-weight:600;font-size:13px;color:var(--ink2)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.rb{color:var(--red);font-weight:600;white-space:nowrap}
+.cap{font-size:13px;color:var(--ink2);margin-top:6px}
+.cap code{font-size:12px;overflow-wrap:anywhere}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:8px 0 0;padding:0;list-style:none}
+.flow li{flex:1 1 150px;border:1px solid var(--rule);border-top:3px solid var(--slate);padding:10px 12px;position:relative;background:var(--bg)}
+.flow b{display:block;font:600 26px/1.1 'Source Serif 4',serif}.flow span{font-size:13px;color:var(--ink2);display:block}
+.flow li.win{border-top-color:var(--red)}
+/* bars */
+.bars{display:grid;gap:8px;margin-top:8px}
+.bar{display:grid;grid-template-columns:11em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px}
+.bar .tr{display:flex;height:18px;gap:2px}.bar .tr i{display:block;height:100%;border-radius:0 3px 3px 0}
+.bar .M{background:var(--slate)}.bar .m{background:var(--slate2)}
+.key{display:flex;gap:16px;font-size:13px;color:var(--ink2);margin-top:10px}.key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+@media(max-width:600px){.bar{grid-template-columns:8em minmax(0,1fr) 2em}}
+/* walks */
+.walk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.step{border-top:1px solid var(--ink);padding-top:8px;font-size:14px}
+.step .dots{display:flex;gap:4px;margin:4px 0}.step .dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--slate)}.step .dots i.on{background:var(--slate)}
+.step img{width:100%;height:220px;object-fit:cover;object-position:top;border:1px solid var(--rule);margin-top:6px}
+.step q{font-family:'Source Serif 4',serif;font-size:14px;display:block;margin-top:4px}
+/* pairs */
+.pair{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:20px;padding:24px 0;border-top:1px solid var(--rule);align-items:start}
+@media(max-width:980px){.pair{grid-template-columns:auto auto}.pair .info{grid-column:1/-1}}
+@media(max-width:640px){.pair{grid-template-columns:minmax(0,1fr);justify-items:center}.pair .info{justify-self:stretch}}
+.frame{width:280px}.frame .ph{width:280px;height:606px;overflow:hidden;border:1px solid var(--rule);border-radius:14px;position:relative;background:#fbf7f0}
+.frame img{width:100%;display:block}
+.frame .lab{font-size:12px;font-weight:600;margin-bottom:4px}.frame .lab.mock{color:var(--slate)}
+.ph .app{transform:scale(.7467);transform-origin:0 0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,56px);align-items:start}
+.minis{display:grid;grid-template-columns:auto auto;gap:12px}.minis figcaption{grid-column:1/-1}
+.frame.mini{width:190px}.frame.mini .ph{width:190px;height:411px;border-radius:10px}.frame.mini .ph .app{transform:scale(.5067)}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.minis{justify-content:start}}
+@media(max-width:420px){.frame.mini{width:150px}.frame.mini .ph{width:150px;height:325px}.frame.mini .ph .app{transform:scale(.4)}}
+.info h3{margin-bottom:6px}.info p{font-size:15px}
+.vg{display:grid;grid-template-columns:7.5em repeat(3,minmax(0,1fr));gap:3px;font-size:12px;margin-top:10px;max-width:420px}
+.vg div{padding:4px 6px}.vg .h{color:var(--ink2);font-weight:600}
+.chip{border:1px solid var(--rule);border-radius:3px;white-space:nowrap}
+.chip.ADOPT{background:var(--slate);color:light-dark(#fff,#0c1418);border-color:var(--slate)}.chip.AMEND{border:1.5px dashed var(--slate)}.chip.REJECT{border:1.5px solid var(--red);color:var(--red)}.chip.na{color:var(--ink2);border-style:dotted}
+.tags{font-size:13px;color:var(--ink2)}
+/* heat */
+.heat td{font-size:13px}.heat td.c{text-align:center;white-space:nowrap}
+.heat .s5{background:color-mix(in srgb,var(--slate) 85%,transparent);color:light-dark(#fff,#0c1418)}.heat .s4{background:color-mix(in srgb,var(--slate) 60%,transparent)}.heat .s3{background:color-mix(in srgb,var(--slate) 38%,transparent)}.heat .s2{background:color-mix(in srgb,var(--slate) 20%,transparent)}.heat .s1{background:color-mix(in srgb,var(--slate) 9%,transparent)}
+.heat sup{color:var(--red);font-weight:600}
+/* nav map */
+figure{margin:0}.map svg{width:100%;height:auto;color:var(--ink)}
+.map text{font:13px Inter;fill:currentColor}.map .k{fill:var(--slate);font-weight:600}
+/* keep */
+.keep{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.keep article{border-top:1px solid var(--ink);padding-top:8px;font-size:14px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px}
+.keep img{width:72px;height:120px;object-fit:cover;object-position:top;border:1px solid var(--rule)}
+.keep b{display:block}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--ink2);font-size:12px}}
+/* ---- The app's own look, scoped to mocks (tokens from src/index.css) ---- */
+.app{--paper:#fbf7f0;--raised:#fffdf9;--sunk:#f4ecdd;--tonal:#efe7d9;--rule:#e4dccf;--rule2:#cdbfa9;--ink:#1f1a17;--ink2:#4a423c;--mute:#6b6159;--accent:#b5391f;--pencil:#6b5a2e;--butter:#f6e9bf;--sage:#4e6a3c;color-scheme:light;width:375px;height:812px;position:relative;overflow:hidden;background:var(--paper);color:var(--ink);font:15px/1.4 'Inter Tight',Inter,sans-serif;text-align:left}
+.app .top{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:16px}
+.app .top .ic{display:flex;gap:22px;font-size:18px;color:var(--ink)}
+.app .pad{padding:0 18px}
+.app .ti{font:600 27px/1.12 Fraunces,serif;margin:14px 0 6px}
+.app .facts{font-size:13.5px;color:var(--mute)}
+.app .card{background:var(--tonal);border-radius:8px;padding:12px 14px;margin:12px 0}
+.app .card .h{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.app .stars{color:var(--accent);letter-spacing:1px}.app .stars s{color:var(--rule2);text-decoration:none}
+.app .prose{font-family:'Source Serif 4',serif;font-size:16px;line-height:1.35}
+.app .lbl{font-size:12.5px;color:var(--mute);font-weight:500;margin-top:6px}
+.app .btns{display:flex;gap:10px;margin:12px 0}
+.app .b{flex:1;height:48px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15.5px;border:1px solid var(--rule2);background:var(--paper)}
+.app .b.p{background:var(--accent);color:#fff;border-color:var(--accent)}
+.app .sec{font:600 20px Fraunces,serif;margin:14px 0 6px}
+.app .ing{display:grid;grid-template-columns:22px 70px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule);font-size:14.5px}
+.app .ing i{width:18px;height:18px;border:1.5px solid var(--rule2);border-radius:50%}.app .ing small{color:var(--mute)}
+.app .tabs{position:absolute;left:0;right:0;bottom:0;height:66px;border-top:1px solid var(--rule);background:var(--paper);display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:12.5px;color:var(--mute);padding-top:10px}
+.app .tabs b{color:var(--ink)}.app .tabs span::before{content:"";display:block;width:22px;height:20px;margin:0 auto 4px;border:1.6px solid currentColor;border-radius:4px}
+.app .field{height:44px;border:1px solid var(--rule2);border-radius:6px;background:var(--raised);display:flex;align-items:center;padding:0 12px;color:var(--mute);font-size:15px;gap:8px}
+.app .row{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.app .row .th{width:40px;height:40px;border-radius:4px;background:var(--sunk);font:italic 600 18px Fraunces,serif;color:var(--pencil);display:flex;align-items:center;justify-content:center}
+.app .row .t{font:600 15.5px/1.2 Fraunces,serif}.app .row .c{font-size:12.5px;color:var(--mute)}
+.app .rail{position:absolute;right:3px;top:250px;font-size:10px;line-height:15.5px;color:var(--mute);text-align:center;width:14px}
+.app .scrim{position:absolute;inset:0;background:rgba(31,26,23,.35)}
+.app .sheet{position:absolute;left:0;right:0;bottom:0;top:70px;background:var(--paper);border-radius:16px 16px 0 0;padding:10px 18px}
+.app .grab{width:40px;height:4px;border-radius:2px;background:var(--rule2);margin:0 auto 12px}
+.app .ta{border:1px solid var(--rule2);border-radius:6px;background:var(--raised);padding:10px 12px;font-family:'Source Serif 4',serif;color:var(--mute);min-height:64px;font-size:15px}
+.app .chipx{display:inline-block;border:1px solid var(--rule2);border-radius:999px;padding:4px 10px;font-size:12.5px;margin:4px 4px 0 0;background:var(--raised)}
+.app .dock{position:absolute;left:0;right:0;bottom:0;padding:12px 18px 18px;border-top:1px solid var(--rule);background:var(--paper)}
+.app .pencil{color:var(--pencil);font-family:'Source Serif 4',serif;font-style:italic;font-size:13.5px}
+.app .seg{display:flex;background:var(--tonal);border-radius:999px;padding:3px;font-size:14px}.app .seg span{flex:1;text-align:center;padding:8px 0;border-radius:999px;color:var(--mute)}.app .seg span.on{background:var(--raised);color:var(--ink);font-weight:600}
+.app .toast{position:absolute;left:14px;right:14px;bottom:80px;background:var(--ink);color:#fbf7f0;border-radius:8px;padding:12px 14px;display:flex;justify-content:space-between;font-size:14px}
+.app .tile{width:120px;flex:none}.app .tile .im{width:120px;height:120px;border-radius:4px;background:var(--sunk);position:relative;overflow:hidden}
+.app .tile .nb{position:absolute;left:6px;top:4px;font:600 22px Fraunces,serif;color:#fff;text-shadow:0 0 0 #000}
+.app .tile .nb.dark{color:var(--pencil)}
+.app .crop{background-repeat:no-repeat}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<span class="tab">UI review · extreme</span>
+<div class="hero"><div>
+<h1>Keep the book. Shorten every path through it.</h1>
+<p class="meta">Proof · run 2026-11-30 · branch <code>main</code> @ <code>7f0f8f7</code> (with uncommitted AI-drafting and auto-publish work) · mode: <b>extreme</b>: “if we rebuilt the interface from what the reviewers found, what would it be?”</p>
+<p class="lede">Five reviewers, two of them strangers walking the live app, judged three whole new interfaces. All five chose to keep the printed-cookbook look and change the route through it. In the resulting 19-change plan, the recipe opens on what you changed last time, the cookbook opens on the library, and a shared recipe says it saved. Every reviewer adopted every proposal in the final round.</p>
+</div>
+<figure class="minis" aria-label="The plan's first change, before and after"><div class="frame mini"><div class="lab">Screenshot · now</div><div class="ph"><img src="img/mid-bake__regular-recipe__light__w375__fold.jpg" alt="Phone recipe page today"></div></div><div class="frame mini"><div class="lab mock">Mock · after P-01</div><div class="ph" id="heroMock"></div></div><figcaption class="cap">The plan's first change, P-01: the recipe opens on a bake card.</figcaption></figure></div>
+<div class="figs">
+<div><b>21</b><span>verified findings · 15 major · 0 blockers</span></div>
+<div><b>11</b><span>claims excluded as artifacts or contradicted live</span></div>
+<div><b>15·8·7</b><span>direction vote, Borda: D-1 · D-3 · D-2</span></div>
+<div><b>19</b><span>changes in the plan · 2 labelled rule breaks</span></div>
+</div>
+</div>
+</header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll">
+<a href="#short">Short version</a><a href="#ran">How it ran</a><a href="#where">Where the problems are</a><a href="#walks">The walks</a><a href="#direction">The direction</a><a href="#plan">The plan</a><a href="#verdicts">Verdicts</a><a href="#gives">What it gives up</a><a href="#ai">Why it looks AI-made</a><a href="#keep">Keep list</a><a href="#rest">Excluded &amp; open</a><a href="#files">Files</a>
+</div></nav>
+
+<section class="band" id="short"><div class="wrap two">
+<div>
+<h2>The short version</h2>
+<p>Of 51 findings raised, 21 survived verification (15 major, 6 minor), and none was a blocker. The two claimed blockers failed live checks: baking mode does lead to the log, and Shop does merge several recipes into one list. Most of the majors share one cause: each screen makes you scroll or switch to reach what you came for.</p>
+<ul>
+<li>On a phone, Start cooking and what you changed last time sit below the first screen (F-01, F-02).</li>
+<li>The cookbook's first screen shows no recipe from the library (F-09).</li>
+<li>The log sheet has two ways to finish (F-03).</li>
+<li>Saving a shared recipe gives no sign it worked (F-12).</li>
+<li>Enter in an ingredient row saves the whole recipe (F-07).</li>
+<li>Bakes can't show whether attempt five beat attempt two (F-04).</li>
+</ul>
+<p>The single biggest win is <b>P-01</b>: the recipe opens on a bake card, with last time's change, the Start key and the first ingredients above the tab bar. It scored 39 Borda points; four of the five reviewers ranked it first or second.</p>
+</div>
+<div class="panel">
+<h3>Read this first</h3>
+<p style="margin-top:8px">Several findings repeat the 2026-11-18 review, whose plan hasn't been built yet. One more problem turned up while this report was being written (F-22: adding a second recipe to Shop drops its quantity for an ingredient already on the list). It was verified, but the reviewers didn't vote on it.</p>
+<p>Full record: <code>docs/ui-review/2026-11-30/REPORT.md</code>.</p>
+</div>
+</div></section>
+
+<section class="band" id="ran"><div class="wrap">
+<h2>How the review ran</h2>
+<ol class="flow" aria-label="Review stages with counts">
+<li><b>62</b><span>screen states captured, 25 screens, 375 and 1280 px; every capture clean</span></li>
+<li><b>52</b><span>findings raised: First-Timer 9 · Link Follower 11 · Mid-Bake 14 · Librarian 16 · session 1</span></li>
+<li><b>21</b><span>verified ledger findings; 11 claims excluded (6 whole, 5 in part)</span></li>
+<li><b>18</b><span>provocations (6 rule-breaking) and 3 whole directions</span></li>
+<li class="win"><b>D-1</b><span>direction chosen in round 1, Borda 15 · 8 · 7</span></li>
+<li><b>28 → 20 → 19</b><span>proposals across three checking rounds</span></li>
+<li class="win"><b>19</b><span>in the plan, every one adopted by every reviewer who voted on it</span></li>
+</ol>
+<p class="cap">The strangers walked the live app one after the other. The session ran 12 more live checks, for the veterans and to settle the walkers' doubts. A usage limit interrupted round 2 for two reviewers; both finished on request.</p>
+</div></section>
+
+<section class="band" id="where"><div class="wrap two">
+<div>
+<h2>Most findings sit where you start a bake</h2>
+<p class="cap" style="margin-top:0">Verified findings by screen, split by severity. Includes F-22, which was found after the rounds.</p>
+<div class="bars" id="bars"></div>
+<div class="key"><span><i style="background:var(--slate)"></i>major</span><span><i style="background:var(--slate2)"></i>minor</span></div>
+</div>
+<div>
+<h3>The three that matter most</h3>
+<div class="walk" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="step"><b>F-01</b> On a phone, Start cooking is below the fold, and Last time is cut by the tab bar.<img src="img/mid-bake__regular-recipe__light__w375__fold.jpg" alt="Phone recipe page: photo, title, headnote and a Last time card cut off by the tab bar"><div class="cap"><code>mid-bake__regular-recipe__light__w375__fold</code></div></div>
+<div class="step"><b>F-09</b> The cookbook's first phone screen shows no recipe from the library.<img src="img/librarian__regular-cookbook__light__w375__fold.jpg" alt="Phone cookbook: search, resume card and recents fill the first screen"><div class="cap"><code>librarian__regular-cookbook__light__w375__fold</code></div></div>
+<div class="step"><b>F-05</b> The filling step lists the crust's sugar too.<img src="img/verify__bake-step5-375.jpg" alt="Baking mode step: You need 2 tbsp sugar and 1 cup sugar"><div class="cap"><code>verify__bake-step5-375</code> (live)</div></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="walks"><div class="wrap">
+<h2>The strangers' walks</h2>
+<p>Each step's confusion score (0–3) is drawn as filled dots. Every step that scored 2 or 3 shows the walker's own screenshot and words.</p>
+<h3 style="margin-top:18px">First-Timer: landing page to a first logged bake</h3>
+<div class="walk" id="wft"></div>
+<h3 style="margin-top:28px">Link Follower: a shared recipe, Discover, the maker, sign-up</h3>
+<div class="walk" id="wlf"></div>
+</div></section>
+
+<section class="band" id="direction"><div class="wrap">
+<h2>The direction: the same book, a shorter path</h2>
+<div class="two">
+<div>
+<p>Three whole interfaces were put to the reviewers. The winner keeps the look and changes the route. The lab notebook (the log as home, amber for “changed”) won second places from the veterans, but last places from both strangers, who have no bakes on day one. The card box (each recipe a card with its bake log on the back, plus an Ask bar) explained the product best. But its free-text Ask bar and typewriter look cost wayfinding and legibility.</p>
+<div class="scroll"><table>
+<thead><tr><th>Direction</th><th class="n">First-Timer</th><th class="n">Link F.</th><th class="n">Mid-Bake</th><th class="n">Librarian</th><th class="n">Keeper</th><th class="n">Borda</th></tr></thead>
+<tbody>
+<tr><td><b>D-1 Same book, shorter path</b></td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n"><b>15</b></td></tr>
+<tr><td>D-3 The card box</td><td class="n">2</td><td class="n">2</td><td class="n">3</td><td class="n">2</td><td class="n">3</td><td class="n">8</td></tr>
+<tr><td>D-2 The lab notebook</td><td class="n">3</td><td class="n">3</td><td class="n">2</td><td class="n">3</td><td class="n">2</td><td class="n">7</td></tr>
+</tbody></table></div>
+<p class="cap">Ranks per reviewer; Borda gives 3 points for 1st, 2 for 2nd, 1 for 3rd. There was no tie to break.</p>
+</div>
+<div>
+<h3>Direction sheet</h3>
+<p class="cap" style="margin-top:4px">The look is unchanged; this is what the plan builds with. Drawn with the app's own tokens.</p>
+<div id="sheet"></div>
+</div>
+</div>
+<h3 style="margin-top:28px">Navigation before and after</h3>
+<figure class="map">
+<svg viewBox="0 0 1000 330" role="img" aria-label="Before and after: the same four destinations; after adds backup in the avatar sheet, Scraps in the cookbook, Yours in Discover, a way on from a shared recipe, and Resume into baking mode">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.2">
+<rect x="10" y="40" width="460" height="280" rx="6" opacity=".35"/><rect x="530" y="40" width="460" height="280" rx="6" opacity=".35"/>
+</g>
+<text x="20" y="28" class="k">Before</text><text x="540" y="28" class="k">After (D-1)</text>
+<g id="mapbefore"></g><g id="mapafter"></g>
+</svg>
+<figcaption class="cap">The four destinations and baking mode's separate screen stay; D-2 and D-3 would have replaced them. What's new is drawn in slate.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap">
+<h2>The plan: 19 changes in three phases</h2>
+<p>Ten of them are drawn below as before/after pairs: the screenshot as it is, and a mock in the app's own look using the same recipe, dates and words. Each verdict grid shows how the reviewers voted in each round. The rest of the plan follows as a list.</p>
+<div id="pairs"></div>
+<h3 style="margin-top:28px">The whole plan, ranked</h3>
+<div class="scroll"><table class="stack" id="plantab"></table></div>
+<p class="cap">Borda count over the five round-3 top-10 lists (10 points for 1st down to 1 for 10th). Ties are shown, and P-07 ranks above P-16 because it addresses major findings.</p>
+</div></section>
+
+<section class="band" id="verdicts"><div class="wrap">
+<h2>Every verdict, round 3</h2>
+<p>Final verdict and score (1–5) per reviewer. A red mark means the verdict changed between rounds, always earned by a revision (the changelogs are in <code>proposals-v2.md</code> and <code>proposals-v3.md</code>). A blank cell is an abstention: the proposal touches none of that reviewer's findings or screens.</p>
+<div class="scroll"><table class="heat" id="heat"></table></div>
+</div></section>
+
+<section class="band" id="gives"><div class="wrap">
+<h2>What the overhaul gives up</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Rule or keep item</th><th>What changes</th><th>Proposals</th><th>What it buys</th></tr></thead>
+<tbody>
+<tr><td data-l="Gives up"><span class="rb">R25</span> no markdown editor</td><td data-l="Change">An optional “Type it all” mode tags typed lines. Each tag is shown and correctable, rows stay the default, and only touched lines save.</td><td data-l="Proposals">P-07</td><td data-l="Buys">One ingredient model; a list typed as fast as you think</td></tr>
+<tr><td data-l="Gives up"><span class="rb">R26</span> the landing page is the one persuasive surface</td><td data-l="Change">One quiet, dismissible row on Bakes after the third bake: “3 bakes, on this phone only. Keep a copy?”</td><td data-l="Proposals">P-13</td><td data-l="Buys">An account offered when there is something to keep</td></tr>
+<tr><td data-l="Gives up">K-7 photo-led recipe top</td><td data-l="Change">A 2:1 band on a phone. If a 375×812 build test fails, a 56 px thumbnail.</td><td data-l="Proposals">P-01</td><td data-l="Buys">Last time, Start cooking and ingredients on the first screen</td></tr>
+<tr><td data-l="Gives up">K-16 every sheet closes with “Done”</td><td data-l="Change">Form sheets close with “Close”</td><td data-l="Proposals">P-03</td><td data-l="Buys">Nobody mistakes closing for saving</td></tr>
+<tr><td data-l="Gives up">K-5 / K-13 resume card, Contents</td><td data-l="Change">The card stays, compacted. Contents becomes a jump control that keeps its counts and dot leaders.</td><td data-l="Proposals">P-08</td><td data-l="Buys">At least 3 recipes on the first phone screen</td></tr>
+</tbody></table></div>
+<p class="cap">The Keeper adopted all 19 changes in round 3. No other keep item is lost.</p>
+</div></section>
+
+<section class="band" id="ai"><div class="wrap">
+<h2>What makes it look AI-made</h2>
+<div class="two">
+<div>
+<p><b>The look itself is the biggest tell.</b> Warm cream paper, a soft serif, one rust-red accent, italic serif section names and Inter-family controls are, together, the default “tasteful” look AI tools produce today. Proof's design system mandates exactly that combination. It was chosen with care, but a stranger sees only the familiar recipe.</p>
+<p>The second tell is the voice: tidy three-beat lines, and a book metaphor carried onto every surface. The third is sameness: every card, pill and empty state built from the same few parts, with nothing hand-made or particular to baking.</p>
+<p class="cap">The session's own observation, added after the review at the owner's request. No reviewer raised it and nobody voted on it. It is based on this run's screenshots and the code read during verification.</p>
+</div>
+<div class="walk" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div class="step"><b>The palette and faces</b><img src="img/librarian__regular-cookbook__light__w1280__fold.jpg" alt="Desktop cookbook: cream paper, serif titles, rust accent, pill navigation" loading="lazy" style="height:160px;object-position:left top"><div class="cap"><code>librarian__regular-cookbook__light__w1280__fold</code></div></div>
+<div class="step"><b>Three icon-in-a-circle tiles</b><img src="img/first-timer__stranger-empty-cookbook__light__w375__fold.jpg" alt="Empty cookbook with three equal tiles" loading="lazy" style="height:160px"><div class="cap"><code>first-timer__stranger-empty-cookbook__light__w375__fold</code></div></div>
+</div>
+</div>
+<div class="scroll" style="margin-top:18px"><table class="stack">
+<thead><tr><th>Tell</th><th>Where</th><th>App or data</th><th>What would counter it</th></tr></thead>
+<tbody>
+<tr><td data-l="Tell">Cream paper, a soft serif, one rust accent</td><td data-l="Where">Every screen: paper #FBF7F0, Fraunces, paprika #B5391F</td><td data-l="Source">App (DESIGN.md)</td><td data-l="Counter">Colour and lettering from baking itself: crust browns, oven-glass black, flour-sack or enamel-tin type. <span class="rb">RULE-BREAK: R14, R17</span></td></tr>
+<tr><td data-l="Tell">Italic serif section names</td><td data-l="Where">“Recently baked”, “October 2026”, “Cheesecake”</td><td data-l="Source">App (DESIGN.md)</td><td data-l="Counter">Upright headings; italics only where the book really needs them</td></tr>
+<tr><td data-l="Tell">Three-beat slogans</td><td data-l="Where">“Bake it. Write it down. Bake it better.” · “The crumb, the crust, what surprised you.”</td><td data-l="Source">App</td><td data-l="Counter">One plain sentence; placeholders that quote a real note</td></tr>
+<tr><td data-l="Tell">Dot-separated meta lines everywhere</td><td data-l="Where">“Serves 12 · Prep 20 min · Cook 1 h 15 · Medium”, “Private · this device”, “Oct 17 · Bake 5”</td><td data-l="Source">App</td><td data-l="Counter">A labelled facts block, a sentence where it reads better, figures set as figures</td></tr>
+<tr><td data-l="Tell">Three equal icon-in-a-circle cards</td><td data-l="Where">Empty cookbook: Write it / Paste a link or text / Photograph a page</td><td data-l="Source">App</td><td data-l="Counter">One primary way in, the others as plain lines</td></tr>
+<tr><td data-l="Tell">The book metaphor on every surface</td><td data-l="Where">“p. 404 · That page isn't in this book.”, Contents with dot leaders, ribbon, “Scraps”, the round Best stamp</td><td data-l="Source">App</td><td data-l="Counter">Keep it where it works (Contents, the ribbon); speak plainly in errors and labels</td></tr>
+<tr><td data-l="Tell">Pills on tinted tracks</td><td data-l="Where">Desktop nav, Journal / By recipe, Chapters / A–Z, the tonal round avatar</td><td data-l="Source">App</td><td data-l="Counter">Tabs that look like tabs (an underline or a cut tab), square corners</td></tr>
+<tr><td data-l="Tell">The default icon set</td><td data-l="Where">lucide at one stroke weight (heart, share, •••, pencil)</td><td data-l="Source">App</td><td data-l="Counter">A few drawn baking icons, or fewer icons and more words</td></tr>
+<tr><td data-l="Tell">Inter-family controls</td><td data-l="Where">Inter Tight for every control and figure</td><td data-l="Source">App (DESIGN.md)</td><td data-l="Counter">A sans with more character and tabular figures. <span class="rb">RULE-BREAK: R17</span></td></tr>
+<tr><td data-l="Tell">Spacious, low-density desktop</td><td data-l="Where">Bakes in a narrow centred column; recents leave a third empty; Discover's one-card feature</td><td data-l="Source">App</td><td data-l="Counter">Use the width: two panes, more per screen</td></tr>
+<tr><td data-l="Tell">Sameness</td><td data-l="Where">One tonal card, one radius, one empty-state shape, enforced by tests</td><td data-l="Source">App</td><td data-l="Counter">Two or three deliberately different moments: the landing, a finished bake, a 5th bake</td></tr>
+<tr><td data-l="Tell">Stock-perfect food photos</td><td data-l="Where">The landing's bread; every recipe's single styled hero</td><td data-l="Source">Mostly data</td><td data-l="Counter">The baker's own dated bake photos first, once they exist</td></tr>
+<tr><td data-l="Tell">Blog headnotes in capitals</td><td data-l="Where">“How to make the creamiest, BEST Cheesecake Recipe! Oh, and…”</td><td data-l="Source">Data (scraped)</td><td data-l="Counter">Trim on import; show the baker's own line</td></tr>
+</tbody></table></div>
+<p class="cap">None of the 19 planned changes addresses this: the direction kept the look on purpose, and the Keeper defended it as K-8. The voice, the tiles, the pills, the icons and the desktop density can all change within the rules. The palette and the faces, the strongest tells, would need the owner to reopen DESIGN.md.</p>
+</div></section>
+
+<section class="band" id="keep"><div class="wrap">
+<h2>The keep list</h2>
+<p>What already works and must survive the overhaul, as the Keeper ranked it, with the proposal that protects each item.</p>
+<div class="keep" id="keepgrid"></div>
+</div></section>
+
+<section class="band" id="rest"><div class="wrap two">
+<div>
+<h2>Excluded findings</h2>
+<div class="scroll"><table class="stack" id="excl"></table></div>
+</div>
+<div>
+<h2>Dropped</h2>
+<p><b>P-19</b> made the recipe page and baking mode one scroll (<span class="rb">R21</span>). The First-Timer, the Mid-Bake Baker and the Keeper rejected it twice, all for the same reason: it loses the separate step screen. P-01 and P-05 already cover its findings.</p>
+<p><b>P-21 to P-28</b> left with D-2 and D-3. Their adopted parts moved into D-1: Compare went into P-18, the “Now” card into P-08, and “why it matched” into P-09.</p>
+<h2 style="margin-top:24px">Open questions</h2>
+<ul>
+<li><b>F-22</b> (major, found after the rounds): “Add from a recipe” drops a second recipe's quantity for an ingredient already on the list (<code>src/lib/shopping.ts</code>, <code>stillNeeded</code>). It belongs inside P-10.</li>
+<li>The Provocateur's first open idea, within the rules: tapping any step on the recipe page opens baking mode at that step.</li>
+<li>Other open ideas: the bake as a draft from the first tap, a title-only “New”, a “+ week” mark, grams first, a timer-only strip, “Times not recorded · Add times”, and a “Last August you baked…” row. One of them, deleting Settings in favour of search, would break <span class="rb">R21</span>.</li>
+<li>P-01's thumbnail fallback may be the common case, since real notes run long. Measure it before building.</li>
+<li>Sign-up wasn't walked to completion: the permission system blocked creating an account on the stand-in server. Source shows sign-up doesn't touch the device's cookbook.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="files"><div class="wrap">
+<h2>Files</h2>
+<p><code>docs/ui-review/2026-11-30/</code> holds:</p>
+<ul>
+<li>the setup: <code>BRIEF.md</code>, <code>RULES.md</code>, <code>agents.md</code>;</li>
+<li>round 1: <code>round-1/</code> (findings) and <code>ledger.md</code> (verified, with the keep list);</li>
+<li><code>provocations.md</code>;</li>
+<li>the checking rounds: <code>proposals-v1..3.md</code> and <code>check-1..3/</code>;</li>
+<li><code>REPORT.md</code> and <code>page/</code>.</li>
+</ul>
+<p>Screenshots, including the walkers' <code>walk-*</code> and the session's <code>verify__*</code> live shots, are in <code>audit-shots/review/2026-11-30/</code>, which isn't in git.</p>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* findings by screen */
+const scr=[['Recipe page',2,3],['Shared recipe',3,0],['Cookbook',2,1],['New recipe & editor',2,0],['Shop',2,0],['Accounts & settings',2,0],['Baking mode',1,1],['Log sheet',1,0],['Bakes',1,0],['Across the app',0,1]];
+const mx=Math.max(...scr.map(r=>r[1]+r[2]));
+$('#bars').innerHTML=scr.map(([n,M,m])=>`<div class="bar"><span>${n}</span><span class="tr">${M?`<i class="M" style="width:${M/mx*100}%" title="${M} major"></i>`:''}${m?`<i class="m" style="width:${m/mx*100}%" title="${m} minor"></i>`:''}</span><span class="n" style="text-align:right">${M+m}</span></div>`).join('');
+/* walks */
+const ft=[['1','Read the landing page',0,'','',''],['2','Open my cookbook',0,'','',''],['3','Write a 6-ingredient recipe',2,'walk-ft-04-ingredients','Pressing Enter in the ingredient field saved the whole recipe at once. I ended up with 1 ingredient and 1 step.',''],['4','Start, leave, come back',1,'','',''],['5','Log a bake, find the note',1,'','',''],['6','Find theme or units',1,'','','']];
+const lf=[['1.1','First screen of the link',2,'walk-lf-01-fold','It holds no ingredients, no oven temperature and no first step.',''],['1.2','Find amounts, oven, step 1',1,'','',''],['1.3','Total time',2,'','There is no total, and chilling is missing.','(no screenshot taken at this step)'],['2','Change the servings',2,'walk-lf-02-servings','Amounts come out as “1.08 cup”, “2.17 tbsp” and “7.58 tbsp”, which no one can measure.',''],['3.1','Save the recipe',1,'','',''],['3.2','Find it again',0,'','',''],['4.1','More recipes like it',2,'walk-lf-05-discover','The shared page has no “more like this”.',''],['4.2','More from the maker',1,'','',''],['5','Who made it',1,'','',''],['6.1','What an account gets me',2,'walk-lf-09-account-menu','The shared page has no account entry at all.',''],['6.2','A sheet that sells me',2,'walk-lf-11-signup','‘Only needed to publish recipes or sync between devices.’ That is honest, but it says nothing about why I’d want it.',''],['7','Send the recipe on',3,'walk-lf-08-share','I saw no sheet, no toast and no change.','Excluded as an artifact: the automation browser opened the OS share dialog off-page.']];
+const walk=(id,rows)=>$(id).innerHTML=rows.map(([s,t,c,img,q,note])=>`<div class="step"><b>Step ${s}</b> · ${esc(t)}<div class="dots" aria-label="confusion ${c} of 3">${[1,2,3].map(k=>`<i class="${k<=c?'on':''}"></i>`).join('')}</div>${img?`<img src="img/${img}.jpg" alt="${esc(t)}" loading="lazy">`:''}${q?`<q>${esc(q)}</q>`:''}${note?`<div class="cap">${esc(note)}</div>`:''}${img?`<div class="cap"><code>${img}.png</code></div>`:''}</div>`).join('');
+walk('#wft',ft);walk('#wlf',lf);
+/* direction sheet */
+const sw=[['#fbf7f0','Paper','the page'],['#efe7d9','Tonal','cards, Last time'],['#1f1a17','Ink','text, controls'],['#b5391f','Paprika','the one primary action, stars'],['#6b5a2e','Pencil','last time’s notes, in the margin'],['#f6e9bf','Butter','a timer, the current step'],['#4e6a3c','Sage','have it, done'],['#cdbfa9','Rule','hairlines, outlined controls']];
+$('#sheet').innerHTML=`<div class="app" style="width:auto;height:auto;padding:14px;border-radius:8px;border:1px solid #e4dccf">
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">${sw.map(([c,n,r])=>`<div><div style="height:40px;border-radius:4px;background:${c};border:1px solid #e4dccf"></div><div style="font-size:12.5px;font-weight:600;margin-top:4px">${n}</div><div style="font-size:11.5px;color:#6b6159">${r}</div></div>`).join('')}</div>
+<div style="margin-top:14px;border-top:1px solid #e4dccf;padding-top:10px"><div style="font:600 24px Fraunces,serif">The BEST Cheesecake Recipe</div><div style="font-size:11.5px;color:#6b6159">Fraunces · titles, sentence case</div>
+<div class="prose" style="margin-top:6px">Preheat oven to 325F (160C).</div><div style="font-size:11.5px;color:#6b6159">Source Serif 4 · the recipe, notes, what people wrote</div>
+<div style="margin-top:6px;font-size:15px;font-variant-numeric:tabular-nums">Serves 12 · Prep 20 min · Oven 1 h 15</div><div style="font-size:11.5px;color:#6b6159">Inter Tight · controls, labels, figures</div></div>
+<div class="card" style="margin-top:12px"><div class="h"><span>Last time · Oct 17</span><span class="stars">★★★<s>★★</s></span></div><div class="prose" style="margin-top:6px">“Bulk ran warm (26C) — over-proofed slightly, crumb open but flat. Next: cooler water.”</div></div>
+<div class="btns" style="margin:8px 0 0"><span class="b p">Start cooking</span><span class="b">Log a bake</span></div>
+<div style="margin-top:10px;background:#f6e9bf;border-radius:6px;padding:9px 12px;font-size:13.5px;display:flex;justify-content:space-between"><span>Baking: The BEST Cheesecake · step 5</span><b>Resume</b></div>
+<div style="font-size:11.5px;color:#6b6159;margin-top:4px">Last time card · one primary key · the docked strip (P-17) · flat, no shadow, no gradient</div></div>`;
+/* nav map */
+const box=(x,y,w,t,hl)=>`<rect x="${x}" y="${y}" width="${w}" height="30" rx="4" fill="none" stroke="${hl?'var(--slate)':'currentColor'}" stroke-width="${hl?2:1.2}"/><text x="${x+w/2}" y="${y+20}" text-anchor="middle" ${hl?'class="k"':''}>${t}</text>`;
+const ln=(x1,y1,x2,y2,t,hl)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hl?'var(--slate)':'currentColor'}" stroke-width="1.2" marker-end="url(#ar)"/>${t?`<text x="${(x1+x2)/2+6}" y="${(y1+y2)/2-4}" style="font-size:11px" ${hl?'class="k"':''}>${t}</text>`:''}`;
+const map=(ox,after)=>{let s='';const tabs=['Cookbook','Bakes','Shop','Discover'];tabs.forEach((t,i)=>s+=box(ox+20+i*108,56,96,t));
+s+=box(ox+20,130,96,'Recipe')+ln(ox+68,86,ox+68,128,'')+box(ox+20,210,96,'Baking mode')+ln(ox+68,160,ox+68,208,after?'Resume step 5':'Start',after);
+s+=box(ox+236,130,110,'Shared link')+ln(ox+236,145,ox+118,145,after?'Saved · stays':'Save → leaves',after);
+if(after){s+=ln(ox+344,130,ox+344,88,'More from @proof',true)+box(ox+130,210,96,'Scraps',true)+ln(ox+100,86,ox+160,208,'Contents',true);}
+s+=box(ox+272,210,170,'Avatar: Settings · Help',false);
+s+=after?box(ox+272,262,170,'+ Back up your cookbook',true)+box(ox+20,262,190,'Discover: “Yours”',true):box(ox+272,262,170,'My published recipes',false);
+return s};
+$('#mapbefore').innerHTML=map(0,false);$('#mapafter').innerHTML=map(520,true);
+/* verdict data: [FT,LF,MB,LB,KP] per round; 'A4' ADOPT 4, 'M' AMEND, 'R' REJECT, '' abstain */
+const V={1:['A4 A5 M5 - M5','A4 A5 A5 - A5','A4 A5 A5 - A5'],2:['- - A4 - A4','- - A4 - A4','- - A4 - A4'],3:['A4 - A4 - A4','A4 - A4 - A4','A4 - A4 - A4'],4:['- - A4 - A3','- - A4 - A3','- - A4 - A3'],5:['- - A4 - A4','- - A4 - A4','- - A4 - A4'],6:['A5 - - A4 M4','A5 - - A4 A4','A5 - - A4 A4'],7:['M3 - - M3 R2','A3 - - A4 M3','A3 - - A4 A3'],8:['A3 A3 - A5 M4','A3 A3 - A5 A4','A3 A3 - A5 A4'],9:['- - - A5 A4','- - - A5 A5','- - - A5 A5'],10:['A3 - - A4 A4','A3 - - A4 A4','A3 - - A4 A4'],11:['- A5 - - A4','- A5 - - A4','- A5 - - A4'],12:['- A4 A3 A2 A4','- A4 A3 A2 A4','- A4 A3 A2 A4'],13:['M3 M3 M1 M2 M3','A3 A3 A1 A2 A3','A3 A3 A1 A2 A3'],14:['A3 A5 - A3 A4','A3 A5 - A3 A4','A3 A5 - A3 A4'],15:['A4 A3 A2 M4 A3','A4 A3 A2 A4 A3','A4 A3 A2 A4 A3'],16:['- A4 A2 - A3','- A4 A2 - A3','- A4 A2 - A3'],17:['A4 A2 A3 A2 A3','A4 A2 A3 A2 A3','A4 A2 A3 A2 A3'],18:['- - M4 - A4','- - A4 - A4','- - A4 - A4'],20:['A2 - - A4 A3','A2 - - A4 A3','A2 - - A4 A3']};
+const PN=['First-Timer','Link Follower','Mid-Bake','Librarian','Keeper'];
+const word={A:'ADOPT',M:'AMEND',R:'REJECT'};
+const parse=s=>s.split(' ').map(t=>t==='-'?null:[word[t[0]],+t.slice(1)]);
+const grid=n=>{const r=V[n].map(parse);return `<div class="vg" role="table" aria-label="Verdicts for P-${String(n).padStart(2,'0')}"><div class="h">Reviewer</div><div class="h">Round 1</div><div class="h">Round 2</div><div class="h">Round 3</div>${PN.map((p,i)=>`<div>${p}</div>${r.map(x=>x[i]?`<div class="chip ${x[i][0]}">${x[i][0]} ${x[i][1]}</div>`:'<div class="chip na">—</div>').join('')}`).join('')}</div>`};
+const PL=[[1,'P-01','The recipe opens on a bake card','screens','39','major','M','within'],[3,'P-03','One way to finish a bake','foundation','19','major','S','within'],[8,'P-08','The cookbook is an index on a phone','navigation','19','major','M','within'],[15,'P-15','Settings live where they act, and units exist','navigation','19','major','M','within'],[6,'P-06','Enter never saves; the form starts with the recipe','screens','18','major','S','within'],[2,'P-02','What you changed, in pencil, where it applies','screens','17','major','M','within'],[18,'P-18','Bakes show progress; any two bakes compare','screens','17','major','M','within'],[9,'P-09','Search understands when','screens','16','major','S','within'],[12,'P-12','Times say when it will be ready','foundation','14','major','M','within'],[10,'P-10','Plan several bakes at once','screens','13','major','M','within'],[14,'P-14','Sign-up says what it’s for','navigation','13','major','S','within'],[5,'P-05','Baking mode carries last time’s pencil','screens','12','major','S','within'],[17,'P-17','The small slips','foundation','11','minor','S','within'],[11,'P-11','Saving a shared recipe says so; a way on','navigation','10','major','S','within'],[13,'P-13','The account offered at the third bake','navigation','10','major','M','R26'],[7,'P-07','“Type it all”, an optional writing mode','screens','8','major','L','R25'],[16,'P-16','Scaling prints what you can measure','foundation','8','minor','S','within'],[20,'P-20','One search per width, notes as a chapter','navigation','6','major','S','within'],[4,'P-04','Each ingredient line belongs to one step','screens','5','major','M','within']];
+const RK=['1','2=','2=','2=','5','6=','6=','8','9','10=','10=','12','13','14=','14=','16','17','18','19'];
+$('#plantab').innerHTML=`<thead><tr><th>Rank</th><th>Proposal</th><th>Phase</th><th class="n">Borda</th><th>Severity</th><th>Cost</th><th>Rules</th></tr></thead><tbody>${PL.map((p,i)=>`<tr><td data-l="Rank">${RK[i]}</td><td data-l="Proposal"><b>${p[1]}</b> ${esc(p[2])}</td><td data-l="Phase">${p[3]}</td><td class="n" data-l="Borda">${p[4]}</td><td data-l="Severity">${p[5]}</td><td data-l="Cost">${p[6]}</td><td data-l="Rules">${p[7]==='within'?'within':`<span class="rb">RULE-BREAK: ${p[7]}</span>`}</td></tr>`).join('')}</tbody>`;
+$('#heat').innerHTML=`<thead><tr><th>Proposal</th>${PN.map(p=>`<th class="n" style="text-align:center">${p}</th>`).join('')}</tr></thead><tbody>${PL.map(p=>{const n=p[0],r=V[n].map(parse);return `<tr><td><b>${p[1]}</b> ${esc(p[2])}</td>${PN.map((_,i)=>{const f=r[2][i];if(!f)return '<td class="c"></td>';const ch=r[0][i]&&r[0][i][0]!==f[0]||r[1][i]&&r[1][i][0]!==f[0];return `<td class="c s${f[1]}">${f[0]} ${f[1]}${ch?'<sup title="changed between rounds">•</sup>':''}</td>`}).join('')}</tr>`}).join('')}</tbody>`;
+/* crop helper: show region (x,y,w,h) of an image of natural width iw at box W x H */
+const crop=(src,iw,x,y,w,h,W,H)=>{const k=Math.max(W/w,H/h);return `background-image:url(img/${src}.jpg);background-size:${iw*k}px auto;background-position:${-x*k}px ${-y*k}px`};
+const REC='mid-bake__regular-recipe__light__w375__fold',DESK='librarian__regular-cookbook__light__w1280__fold',BYR='mid-bake__regular-bakes-by-recipe__light__w375__fold';
+const tabs=a=>`<div class="tabs">${['Cookbook','Bakes','Shop','Discover'].map(t=>t===a?`<b><span></span>${t}</b>`:`<span>${t}</span>`).join('')}</div>`;
+const M={};
+M[1]=`<div class="app"><div class="top"><span>‹ Dessert</span><span class="ic"><span>♡</span><span>⇪</span><span>•••</span></span></div>
+<div class="crop" style="height:188px;${crop(REC,420,0,120,420,210,375,188)}"></div>
+<div class="pad"><div class="ti">The BEST Cheesecake Recipe</div><div class="facts">Serves 12 · Prep 20 min · Oven 1 h 15 at 160 °C · Chill overnight</div>
+<div class="card"><div class="h"><span>Last time · Oct 17</span><span class="stars">★★★<s>★★</s></span></div><div class="prose" style="margin-top:6px">“Bulk ran warm (26C) — over-proofed slightly, crumb open but flat. Next: cooler water.”</div></div>
+<div class="btns"><span class="b p">Start cooking</span><span class="b">Log a bake</span></div>
+<div class="ing"><i></i><b>1 cup</b><span>graham cracker crumbs</span><small>170 g</small></div><div class="ing"><i></i><b>2 tbsp</b><span>sugar</span><small></small></div></div>${tabs('Cookbook')}</div>`;
+M[3]=`<div class="app"><div class="crop" style="height:120px;${crop(REC,420,0,120,420,210,375,188)}"></div><div class="scrim"></div><div class="sheet"><div class="grab"></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font:600 23px Fraunces,serif">How did it go?</span><span style="font-weight:600">✕ Close</span></div>
+<div style="font:600 17px Fraunces,serif;color:#4a423c;margin:10px 0 8px">The BEST Cheesecake Recipe</div>
+<div class="lbl">Stars</div><div class="stars" style="font-size:30px;color:#cdbfa9">★★★★★</div>
+<div class="lbl">What happened</div><div class="ta">The crumb, the crust, what surprised you.</div><div style="font-weight:600;font-size:14px;margin:6px 0">🎙 Dictate</div>
+<div class="lbl">What I changed</div><div class="ta" style="min-height:44px">Tie a change to a line, or write it here.</div><div><span class="chipx">graham cracker crumbs</span><span class="chipx">sugar</span><span class="chipx">butter</span><span class="chipx">Step 1</span><span class="chipx">…</span></div>
+<div class="lbl">Next time</div><div class="ta" style="min-height:40px"></div></div>
+<div class="dock"><span class="b p" style="display:flex">Log this bake</span></div></div>`;
+const idx=[['Adana kebab','Lamb',''],['Æbleskiver','Dessert',''],['Air fryer patatas bravas','Vegetarian',''],['Alfajores','Dessert',''],['Algerian Carrots','Side',''],['Apple Pie','Dessert',''],['Arepa','Side',''],['Arepa pelua','Beef','1 bake']];
+M[8]=`<div class="app"><div class="top"><span style="font:600 26px Fraunces,serif">Cookbook</span><span class="b" style="flex:none;width:76px;height:38px">+ New</span></div>
+<div class="pad"><div class="field">⌕ Search 203 recipes, ingredients, notes</div><div class="facts" style="margin:6px 0 8px">A–Z · All chapters · List</div>
+<div class="card" style="display:grid;grid-template-columns:48px 1fr;gap:10px;margin:0 0 8px;position:relative"><div class="crop" style="width:48px;height:48px;border-radius:4px;${crop(REC,420,110,120,210,210,48,48)}"></div><div><div class="lbl" style="margin:0">Pick up where you left off</div><div style="font:600 15.5px Fraunces,serif">The BEST Cheesecake Recipe</div><div class="facts">Oct 17 <span class="stars">★★★<s>★★</s></span> · 5 bakes</div><div class="prose" style="font-size:13.5px;font-style:italic">“Bulk ran warm (26C) — over-proofed slightly, crumb open but flat…”</div></div><span style="position:absolute;right:12px;top:0;width:12px;height:22px;background:#b5391f;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)"></span></div>
+<div class="lbl" style="margin:0 0 4px">Recently baked</div><div style="display:flex;gap:6px">${[100,222,344,466,588].map(x=>`<div class="crop" style="width:62px;height:46px;border-radius:4px;${crop(DESK,1000,x,363,112,84,62,46)}"></div>`).join('')}</div>
+${idx.map(([t,c,b])=>`<div class="row"><div class="th">${t[0]}</div><div><div class="t">${t}</div><div class="c">${c}</div></div><div class="c">${b}</div></div>`).join('')}</div>
+<div class="rail">${'ABCDEFGHIJKLMNOPRSTV'.split('').join('<br>')}</div>${tabs('Cookbook')}</div>`;
+M[15]=`<div class="app"><div class="top"><span style="font:600 26px Fraunces,serif">Settings</span></div><div class="pad">
+<div class="sec" style="margin-top:4px">Your cookbook</div>
+<div class="card" style="background:#fffdf9;border:1px solid #e4dccf"><div style="display:flex;justify-content:space-between"><span>Stored on this device</span><b>290 KB</b></div><div style="display:flex;justify-content:space-between;margin-top:8px"><span>Last exported</span><b>never</b></div><div class="facts" style="margin-top:8px">The browser may clear it if the phone runs low on space.</div><div class="btns" style="margin-bottom:0"><span class="b p">Export a copy</span><span class="b">Import</span></div><div style="margin-top:8px;font-weight:600;font-size:14px">Ask the browser to keep it ›</div></div>
+<div class="sec">Appearance</div><div class="seg"><span class="on">Light</span><span>Dark</span><span>System</span></div>
+<div class="sec">Account</div><div class="card" style="background:#fffdf9;border:1px solid #e4dccf">Sign in <span class="facts">· to publish, or to sync with Pro</span></div>
+<div class="facts" style="margin-top:12px">Handwritten notes now live in the log sheet; haptics, spoken timers and voice in baking mode’s ••• menu; units on each recipe’s servings stepper.</div></div>${tabs('')}</div>`;
+M[11]=`<div class="app"><div class="top"><span>‹ Proof</span><span class="ic"><span>⇪</span><span>•••</span></span></div>
+<div class="crop" style="height:188px;${crop(REC,420,0,120,420,210,375,188)}"></div>
+<div class="pad"><div class="ti">The BEST Cheesecake Recipe</div><div class="facts">Serves 12 · Prep 20 min · Oven 1 h 15 at 160 °C · Chill overnight</div><div class="facts" style="margin-top:6px">Shared by @proof</div>
+<div class="btns"><span class="b" style="border-color:#4e6a3c;color:#4e6a3c">✓ Saved · in Dessert</span><span class="b">Open my copy</span></div>
+<div class="sec">Ingredients</div><div class="ing"><i></i><b>1 cup</b><span>graham cracker crumbs</span><small>170 g</small></div><div class="ing"><i></i><b>2 tbsp</b><span>sugar</span><small></small></div><div class="ing"><i></i><b>1 tbsp</b><span>brown sugar</span><small></small></div></div>
+<div class="toast" style="bottom:20px"><span>Saved to your cookbook</span><b>Undo</b></div></div>`;
+M[6]=`<div class="app"><div class="top"><span>‹ Cookbook</span><b>New recipe</b><span style="width:60px"></span></div><div class="pad">
+<div class="facts" style="margin-bottom:10px">Paste a link or text instead ›</div>
+<div class="lbl">Title</div><div class="field" style="color:#1f1a17">Banana bread</div>
+<div class="sec">Ingredients</div><div class="field" style="border-style:dashed">Paste a list here — it splits into rows</div>
+${[['3','','ripe bananas'],['100','g','butter'],['150','g','sugar']].map(([a,u,n])=>`<div style="display:grid;grid-template-columns:56px 56px 1fr;gap:6px;margin-top:6px"><div class="field" style="color:#1f1a17">${a}</div><div class="field" style="color:#1f1a17">${u}</div><div class="field" style="color:#1f1a17">${n}</div></div>`).join('')}
+<div class="facts" style="margin-top:6px">Enter adds the next row</div>
+<div class="sec">Method</div><div class="field">1 · First step</div>
+<div class="card" style="margin-top:14px;display:flex;justify-content:space-between"><span><b>More</b> <span class="facts">no photo · no chapter</span></span><span>›</span></div></div>
+<div class="dock"><span class="b p" style="display:flex">Create recipe</span></div></div>`;
+M[18]=`<div class="app"><div class="top"><span style="font:600 26px Fraunces,serif">Bakes</span><span class="b" style="flex:none;width:96px;height:38px">+ Log bake</span></div><div class="pad">
+<div class="facts">17 bakes · 6 recipes · best-rated recipe: Braised stuffed cabbage</div>
+<div style="display:flex;gap:8px;margin:10px 0"><div class="seg" style="flex:1"><span>Journal</span><span class="on">By recipe</span></div><span class="b" style="flex:none;width:96px;height:40px">Compare</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px"><span style="font:600 19px Fraunces,serif">The BEST Cheesecake Recipe</span><span class="facts">5 bakes</span></div><div class="facts" style="margin:2px 0 8px"><span class="stars">★</span>3 every time</div>
+<div style="display:flex;gap:8px">${[[1,'Aug 30',1],[2,'Sep 11',0],[3,'Sep 23',3]].map(([n,d,p])=>`<div class="tile"><div class="im ${p?'crop':''}" style="${p===1?crop(BYR,420,18,301,143,144,120,120):p===3?crop(BYR,420,328,301,92,144,120,120):''}"><span class="nb ${p?'':'dark'}">${n}</span>${p?'':'<div class="prose" style="position:absolute;left:8px;right:8px;top:40px;font-style:italic;font-size:13px">“Personal best — even crumb, crackling crust.…”</div>'}</div><div class="facts" style="margin-top:4px">${d} <span class="stars">★★★</span></div></div>`).join('')}</div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:16px"><span style="font:600 19px Fraunces,serif">Prawn stir-fry</span><span class="facts">5 bakes</span></div>
+<div class="facts" style="margin-top:6px">Compare: pick any two bakes by number ›</div></div>${tabs('Bakes')}</div>`;
+M[5]=`<div class="app"><div class="top"><span>✕</span><span style="font:600 17px Fraunces,serif">The BEST Cheesecake…</span><span>•••</span></div>
+<div class="pad"><div style="font:600 30px 'Inter Tight';font-variant-numeric:tabular-nums">5 <span style="font-weight:400;color:#4a423c">of 11</span></div>
+<div style="display:flex;gap:6px;margin:8px 0 18px"><span style="flex:1;height:5px;border-radius:3px;background:#4a423c"></span><span style="flex:2;height:5px;border-radius:3px;background:#b5391f"></span></div>
+<div style="font:italic 600 19px Fraunces,serif;color:#4a423c">Cheesecake</div>
+<div class="prose" style="font-size:28px;line-height:1.3;margin:10px 0 18px">Add sugar and stir again until creamy.</div>
+<div class="lbl">You need</div><div class="ing" style="grid-template-columns:70px 1fr auto"><b>1 cup</b><span>sugar</span><small>200 g</small></div>
+<div class="facts" style="margin-top:10px">The 2 tbsp of sugar went into the crust at step 2.</div></div>
+<div class="dock" style="display:flex;gap:8px"><span class="b" style="flex:none;width:62px">✎<br></span><span class="b" style="flex:none;width:96px">Back</span><span class="b p">Next →</span></div></div>`;
+M[9]=`<div class="app"><div class="top"><span style="font:600 26px Fraunces,serif">Cookbook</span></div><div class="pad">
+<div class="field" style="color:#1f1a17">⌕ <span class="chipx" style="margin:0;background:#efe7d9">Aug 2026 ✕</span></div>
+<div class="facts" style="margin:8px 0">4 recipes · baked in Aug 2026</div>
+${[['Southern Banana Pudding Recipe','Dessert','baked Aug 9'],['French Omelette','Breakfast','baked Aug 14'],['Prawn stir-fry','Seafood','baked Aug 26 · bake 1'],['The BEST Cheesecake Recipe','Dessert','baked Aug 30 · bake 1']].map(([t,c,w])=>`<div class="row"><div class="th">${t[0]}</div><div><div class="t">${t}</div><div class="c">${c} · <span class="pencil" style="font-size:12.5px">${w}</span></div></div><div></div></div>`).join('')}
+<div class="facts" style="margin-top:12px">Today the same search finds nothing: “Nothing in the cookbook matches “Aug”…”</div></div>${tabs('Cookbook')}</div>`;
+M[10]=`<div class="app"><div class="top"><span style="font:600 26px Fraunces,serif">Shop</span></div><div class="pad">
+<div class="seg"><span class="on">To buy</span><span>In the cupboard</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0"><b>17 to buy · 2 in the cupboard</b><span class="b" style="flex:none;width:130px;height:38px">Add recipes</span></div>
+<div class="lbl">Fruit and veg</div>
+${[['4','apples','Apple Pie'],['1 large','banana','Banana Pancakes']].map(([a,n,r])=>`<div class="ing" style="grid-template-columns:22px 62px 1fr"><i></i><b>${a}</b><span>${n} <small>for ${r}</small></span></div>`).join('')}
+<div class="lbl">Dairy and eggs</div>
+${[['250 ml','sour milk','Apple Pie'],['2 cups','buttermilk','Æbleskiver'],['','butter, for greasing','Æbleskiver']].map(([a,n,r])=>`<div class="ing" style="grid-template-columns:22px 62px 1fr"><i></i><b>${a}</b><span>${n} <small>for ${r}</small></span></div>`).join('')}
+<div class="lbl" style="color:#4e6a3c">You have these</div>
+${[['eggs','Apple Pie, Banana Pancakes, Æbleskiver'],['flour','Apple Pie, Æbleskiver']].map(([n,r])=>`<div class="ing" style="grid-template-columns:22px 1fr;color:#4e6a3c"><i style="background:#4e6a3c;border-color:#4e6a3c"></i><span><s>${n}</s> <small>for ${r}</small></span></div>`).join('')}</div>${tabs('Shop')}</div>`;
+const pairs=[
+['foundation',3,'mid-bake__regular-log-bake__light__w375__fold','The log sheet’s “Done” stops looking like “save”: the close reads “✕ Close” and keeps a draft. The writing comes before the photo box, and a change can be tied to a recipe line.','F-03','S','K-6 kept; K-16 gains one rule: “Close” on form sheets.'],
+['navigation',8,'librarian__regular-cookbook__light__w375__fold','The library reaches the first phone screen as an index: the resume card is compacted, recents become one strip, and the A–Z rail runs down the edge. Thumbnails are drawn as initial plates in the mock; the app would show the recipes’ photos.','F-09, F-19','M','K-5 kept as a card; K-13 counts kept in the jump control.'],
+['navigation',15,'librarian__regular-settings__light__w375__fold','Backup comes first, in plain words, and also gets an avatar row. The baking switches move to where they act.','F-17','M','K-17 strengthened.'],
+['navigation',11,'walk-lf-03-saved','Saving a shared recipe stays on the page, says where the copy went, and offers Undo. The back button says “Proof” for someone who arrived by a link.','F-12, F-14','S','K-10 kept: no account, one primary action.'],
+['screens',1,'mid-bake__regular-recipe__light__w375__fold','The phone recipe opens on a bake card: a 2:1 photo band, facts with the oven and the chill, Last time, both keys and the first ingredients above the tab bar. The bake in this data has only notes, so Last time shows one line.','F-01, F-02, F-20','M','K-7: the photo becomes a band; a thumbnail if the build test fails.'],
+['screens',6,'walk-ft-04-ingredients','Enter adds the next row and never saves. The form starts with the title, ingredients and method, and folds the rest under “More”. Save docks at the bottom.','F-07, F-08','S','K-20, K-9 kept.'],
+['screens',18,'mid-bake__regular-bakes-by-recipe__light__w375__fold','Every bake is numbered, photo or not. A flat record reads “★3 every time” in place of a flat line, and the header names which best it means.','F-04','M','K-3, K-4 kept.'],
+['screens',5,'verify__bake-step5-375','The step count is large ink. “You need” lists only this step’s line, and says where the other sugar went. The data has no step notes for this step, so no pencil note appears.','F-05, F-06','S + M','K-2 kept: no new controls.'],
+['screens',9,'verify__search-note-375','Search understands a month: “Aug” becomes a date chip, and each result says why it matched. The four recipes shown are the bakes this data really holds in August.','F-10','S','K-12 strengthened.'],
+['screens',10,'verify__shop-after-3-375','Several recipes at once, with the cupboard’s cover made visible. Eggs and flour are the cupboard items these three recipes really use. The odd lines are mended (“4 apples”, “butter, for greasing”).','F-11, F-22','M','K-15 strengthened.']];
+const ID={5:'P-05 + P-04'};
+document.getElementById('heroMock').innerHTML=M[1];
+let ph='';$('#pairs').innerHTML=pairs.map(([phase,n,img,why,F,cost,keep])=>{const h=phase!==ph?`<h3 style="margin-top:24px;text-transform:none">${phase==='foundation'?'Foundation: the shared parts every screen uses':phase==='navigation'?'Navigation: where things are and how you move':'Screens'}</h3>`:'';ph=phase;const pid=ID[n]||'P-'+String(n).padStart(2,'0');const row=PL.find(p=>p[0]===n);return h+`<article class="pair"><div class="frame"><div class="lab">Screenshot · now</div><div class="ph"><img src="img/${img}.jpg" alt="Current screen for ${pid}" loading="lazy"></div><div class="cap"><code>${img}</code></div></div><div class="frame"><div class="lab mock">Mock · after ${pid}</div><div class="ph">${M[n]}</div><div class="cap">Mock in the app’s own tokens and faces</div></div><div class="info"><h3>${pid}: ${esc(row[2])}</h3><p>${esc(why)}</p><p class="tags">Fixes ${F} · cost ${cost} · rank ${RK[PL.indexOf(row)]} (${row[4]} Borda) · ${row[7]==='within'?'within the rules':`<span class="rb">RULE-BREAK: ${row[7]}</span>`}<br>Keep list: ${esc(keep)}</p>${grid(n)}${n===5?grid(4):''}</div></article>`}).join('');
+/* keep */
+const K=[['K-1','Last time on the recipe','mid-bake__regular-recipe__light__w375__fold','P-01 makes it the first thing'],['K-2','Baking mode: one step, one Next','mid-bake__regular-baking-mode__light__w375__fold','P-19 dropped for it; P-05 adds no controls'],['K-18','The recipe’s working surface','mid-bake__regular-recipe__light__w1280__fold','P-01, P-16'],['K-5','Pick up where you left off','librarian__regular-cookbook__light__w375__fold','P-08 keeps it a card'],['K-6','The log sheet','mid-bake__regular-log-bake__light__w375__fold','P-03'],['K-3','Journal rows','mid-bake__regular-bakes-journal__light__w375__fold','P-02, P-18'],['K-4','By recipe, note cards','mid-bake__regular-bakes-by-recipe__light__w375__fold','P-18'],['K-7','Photo-led recipe top','mid-bake__regular-recipe__light__w375__fold','P-01: a plain band (the price, if its test fails)'],['K-8','One voice, one accent','mid-bake__regular-baking-mode__dark__w375__fold','D-1 keeps the look'],['K-9','Empty cookbook routes','first-timer__stranger-empty-cookbook__light__w375__fold','P-06, P-07'],['K-19','The landing promise','first-timer__stranger-landing__light__w375__fold','P-13 keeps its line'],['K-10','Shared recipe, no account','link-follower__stranger-shared-link__light__w375__fold','P-11'],['K-11','Four labelled destinations','mid-bake__regular-recipe__light__w1280__fold','D-1 keeps them'],['K-12','One search over notes','librarian__regular-cookbook__light__w375__fold','P-09, P-20'],['K-13','Contents with counts','librarian__regular-cookbook__light__w1280__fold','P-08'],['K-14','Absence and honesty','librarian__regular-not-found__light__w375__fold','P-12, P-17, P-18'],['K-16','Sheets and Undo','link-follower__regular-publish__light__w375__fold','P-03, P-06'],['K-17','Local-first, said','link-follower__stranger-sign-up__light__w375__fold','P-13, P-14, P-15'],['K-20','Desktop editor preview','librarian__regular-editor__light__w1280__fold','P-06, P-07'],['K-15','Shop’s two views','librarian__regular-shop__light__w375__fold','P-10']];
+$('#keepgrid').innerHTML=K.map(([id,t,img,by])=>`<article><img src="img/${img}.jpg" alt="${esc(t)}" loading="lazy"><div><b>${id} · ${esc(t)}</b><span class="tags">Protected by ${esc(by)}</span></div></article>`).join('');
+/* excluded */
+const X=[['MB-6 (blocker)','No way to log from baking mode','Next becomes “How did it go?” on the last step; ••• has “Finish and log”'],['MB-3 (part)','No step ingredients','Steps 2 and 4–7 show “You need”'],['MB-4 (part)','Step counts disagree','The recipe also numbers 11; “Plan this bake” counts a heading (kept in F-06)'],['MB-5','No Back key','Hidden on step 1 only'],['LB-4','Blank cookbook tiles','Lazy-loading in the page shot; every photo loads live'],['LB-6 (part)','No in-place editing','“Edit here” in the ••• menu'],['LB-8 (part, blocker)','Shop can’t make one list','Three recipes merged into one aisle-grouped list'],['FT-2 (part)','A pasted list doesn’t split','The fill fired no paste event; a real paste splits'],['LF-4','Share does nothing','The OS share dialog opened off-page'],['LF-7','“Be the first” vs “baked 40 times”','Stand-in server totals'],['LF-9','The maker reads as a brand','The fixture’s only author is the house account']];
+$('#excl').innerHTML=`<thead><tr><th>Claim</th><th>Said</th><th>Why it’s out</th></tr></thead><tbody>${X.map(r=>`<tr><td data-l="Claim">${r[0]}</td><td data-l="Said">${esc(r[1])}</td><td data-l="Why out">${esc(r[2])}</td></tr>`).join('')}</tbody>`;
+}
+</script>
+</body>
+</html>

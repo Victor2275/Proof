@@ -1,20 +1,20 @@
 # AI Features Setup
 
-Proof uses Google Gemini for three AI-powered features. All require a `GEMINI_API_KEY` in `server/.env`.
+Proof uses Google Gemini for three AI features. All require a `GEMINI_API_KEY` in `server/.env`. All three sit behind the AI allowance (`requireAi`).
 
 ## Features
 
-### 1. Recipe Extraction (`POST /api/extract`)
-Paste a URL from any recipe website and Gemini will scrape and structure it into the app's format (title, ingredients, instructions, tags).
+### Recipe import (`POST /api/extract`) — no AI
+Reads the page's schema.org `Recipe` data (JSON-LD) and maps it to the app's format. It uses no model; it shares the AI allowance because it fetches on the user's behalf.
 
-### 2. AI Restructuring (`POST /api/ai-restructure`)
-Paste raw, unstructured recipe text and Gemini will organize it into properly formatted ingredients and instructions.
+### Restructure and photograph a page (`POST /api/ai-restructure`, `POST /api/ai-photo`)
+Pasted text, the recipe already in the editor ("Tidy up with AI"), or a photographed page, read into the app's format. Both routes use the prompt and schema in `server/services/recipePrompt.ts`:
+- `RECIPE_RULES` — seven sections of rules (amounts and units; names, notes and weights; ingredient groups; method steps; method sections; title, description and tags; times and servings), each with 3–5 worked examples. Change the rules there and the examples beside them together.
+- `RECIPE_SCHEMA` — the answer's shape, enforced by Gemini's structured output (`responseSchema`). An ingredient's `quantity` may be null and it may carry a `group`.
+- `normaliseAiRecipe` — every answer passes through it before the editor sees it. It never trusts the model's shape.
 
-### 3. AI Substitutions (`POST /api/ai-substitutions`)
-Select any ingredient and Gemini will suggest substitutions based on dietary needs or availability.
-
-### 4. Photo Analysis (`POST /api/analyze-image`)
-Upload a bake photo and Gemini Vision will auto-generate descriptive hashtags for your bake log.
+### Substitutions (`POST /api/ai-substitutions`)
+Three substitutes for one ingredient, with a ratio and a note.
 
 ## Setup
 

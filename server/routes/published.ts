@@ -114,8 +114,8 @@ router.get('/:idOrSlug', guard(async (req, res) => {
 // POST /api/published
 router.post('/', requireVerified, publishLimiter, guard(async (req, res) => {
   const submission = readSubmission(req.body);
-  const { recipe, droppedPhotos } = await publish(req.user, submission);
-  res.status(200).json({ recipe: ownRecipe(recipe), droppedPhotos });
+  const { recipe, droppedPhotos, failedPhotos, photoProblem } = await publish(req.user, submission);
+  res.status(200).json({ recipe: ownRecipe(recipe), droppedPhotos, failedPhotos, photoProblem });
 }));
 
 // DELETE /api/published/:id

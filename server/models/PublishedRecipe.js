@@ -14,6 +14,8 @@ const ingredientSchema = new mongoose.Schema({
   name: { type: String, required: true },
   quantity: { type: Number, default: null },
   unit: { type: String, default: '' },
+  /** The heading the ingredient sits under ("Topping"); absent when the recipe has none. */
+  group: { type: String },
 }, { _id: false });
 
 const publishedRecipeSchema = new mongoose.Schema({

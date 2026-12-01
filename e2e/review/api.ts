@@ -90,7 +90,7 @@ export function answer(method: string, url: URL, authorized: boolean, server: Re
     if (id === 'logout' && method === 'POST') return ok({ ok: true });
   }
 
-  if ((head === 'extract' || head === 'ai-restructure') && method === 'POST') return ok(server.extracted);
+  if ((head === 'extract' || head === 'ai-restructure' || head === 'ai-photo') && method === 'POST') return ok(server.extracted);
   if ((head === 'reports' || head === 'ai-substitutions') && method === 'POST') return stub;
 
   return null;

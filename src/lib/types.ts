@@ -28,6 +28,8 @@ export interface Component {
   quantity: number | null;
   /** '' for a plain count: "2 eggs". */
   unit: string;
+  /** The heading it sits under, "Topping"; absent when the recipe's list has none. */
+  group?: string;
 }
 
 export interface InstructionLink {
@@ -156,6 +158,8 @@ export type ModerationState = 'approved' | 'pending' | 'rejected';
 export interface Publication extends PublishedRecipe {
   sourceLocalId: string;
   sourceUpdatedAt: string | null;
+  /** The author said the words are theirs, in place of a credit. Pushing an update says it again. */
+  ownWords?: boolean;
   moderation: { state: ModerationState; reason: string };
   unpublishedAt: string | null;
 }

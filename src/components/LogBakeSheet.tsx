@@ -7,6 +7,8 @@ import { useCreateBakeLog, useUpdateBakeLog } from '../lib/queries';
 import { savePhoto } from '../lib/repo/photos';
 import { methodSteps } from '../lib/recipeText';
 import { haptic } from '../lib/haptics';
+import { bakePhotoUrls } from '../lib/bakePhotos';
+import { useAutoPublish } from '../lib/autoPublish';
 import { toLocalInputValue } from './ReverseBakeScheduler';
 import { Button, Field, MarginNote, Sheet, StarRating, TextArea, useToast } from './ui';
 
@@ -41,6 +43,7 @@ interface NewPhoto {
 export default function LogBakeSheet({ open, onClose, recipe, stepNotes = [], log, onSaved }: LogBakeSheetProps) {
   const formId = useId();
   const toast = useToast();
+  const autoPublish = useAutoPublish();
   const createBakeLog = useCreateBakeLog();
   const updateBakeLog = useUpdateBakeLog();
   const [date, setDate] = useState('');
@@ -120,7 +123,11 @@ export default function LogBakeSheet({ open, onClose, recipe, stepNotes = [], lo
         });
       }
       haptic('success');
-      toast.show({ message: log ? 'Bake updated' : 'Bake logged' });
+      // A new bake's photo goes public only if the baker says so.
+      const photo = log ? undefined : bakePhotoUrls(saved)[0];
+      if (!photo || !autoPublish.offerBakePhoto(recipe._id, photo, 'Bake logged · publish its photo?')) {
+        toast.show({ message: log ? 'Bake updated' : 'Bake logged' });
+      }
       onSaved?.(saved);
       onClose();
     } catch (err) {

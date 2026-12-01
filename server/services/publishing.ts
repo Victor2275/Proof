@@ -40,7 +40,7 @@ export interface Submission {
   cookTime: string;
   tags: string[];
   folder: string;
-  ingredients: { name: string; quantity: number | null; unit: string }[];
+  ingredients: { name: string; quantity: number | null; unit: string; group?: string }[];
   instructions: string[];
   photos: string[];
   sourceUrl: string;
@@ -59,11 +59,15 @@ export function readSubmission(body: any): Submission {
 
   const ingredients = (Array.isArray(body.ingredients) ? body.ingredients : [])
     .slice(0, 100)
-    .map((i: any) => ({
-      name: text(i?.name, 200),
-      quantity: typeof i?.quantity === 'number' && Number.isFinite(i.quantity) ? i.quantity : null,
-      unit: text(i?.unit, 40),
-    }))
+    .map((i: any) => {
+      const group = text(i?.group, 60);
+      return {
+        name: text(i?.name, 200),
+        quantity: typeof i?.quantity === 'number' && Number.isFinite(i.quantity) ? i.quantity : null,
+        unit: text(i?.unit, 40),
+        ...(group ? { group } : {}),
+      };
+    })
     .filter((i: { name: string }) => i.name);
   const instructions = (Array.isArray(body.instructions) ? body.instructions : [])
     .slice(0, 80)
@@ -114,29 +118,50 @@ export function readSubmission(body: any): Submission {
  * Photographs travel with a published recipe only when they are the author's:
  * one taken on their device (sent as data, uploaded here) or one already in
  * the shared cookbook. A picture hot-linked from another site is someone
- * else's photograph and stays behind.
+ * else's photograph and stays behind — that is `dropped`, and expected.
+ *
+ * The author's own photograph failing to go up is something else, and was
+ * once counted with the hot-links, so the sheet told someone whose photo was
+ * too big, or whose server had no photo storage, that "only photographs taken
+ * on this device are published" — about a photo taken on that device. It is
+ * `failed` now, with the reason.
  */
+export type PhotoProblem = 'storage' | 'size' | 'upload';
+
 export async function publishablePhotos(photos: string[]) {
   const kept: string[] = [];
   let dropped = 0;
+  let failed = 0;
+  let problem: PhotoProblem | null = null;
   for (const photo of photos) {
     if (isCloudinaryUrl(photo)) {
       kept.push(photo);
       continue;
     }
     const match = photo.match(DATA_URL);
-    if (!match || !cloudinaryConfigured() || Buffer.byteLength(match[2], 'base64') > MAX_PHOTO_BYTES) {
+    if (!match) {
       dropped++;
+      continue;
+    }
+    if (!cloudinaryConfigured()) {
+      failed++;
+      problem = 'storage';
+      continue;
+    }
+    if (Buffer.byteLength(match[2], 'base64') > MAX_PHOTO_BYTES) {
+      failed++;
+      problem ??= 'size';
       continue;
     }
     try {
       const result = await cloudinary.uploader.upload(photo, { folder: 'published' });
       kept.push(result.secure_url);
     } catch {
-      dropped++;
+      failed++;
+      problem ??= 'upload';
     }
   }
-  return { kept, dropped };
+  return { kept, dropped, failed, problem };
 }
 
 async function uniqueSlug(title: string, exceptId?: string) {
@@ -150,7 +175,7 @@ async function uniqueSlug(title: string, exceptId?: string) {
 
 export async function publish(author: { _id: string; handle: string }, submission: Submission) {
   const existing = await PublishedRecipe.findOne({ authorId: author._id, sourceLocalId: submission.sourceLocalId });
-  const { kept, dropped } = await publishablePhotos(submission.photos);
+  const { kept, dropped, failed, problem } = await publishablePhotos(submission.photos);
   const screen = await screenRecipe(submission);
   const now = new Date();
 
@@ -190,7 +215,7 @@ export async function publish(author: { _id: string; handle: string }, submissio
   } else {
     doc = await PublishedRecipe.create({ ...content, slug: await uniqueSlug(submission.title), publishedAt: now });
   }
-  return { recipe: doc, droppedPhotos: dropped };
+  return { recipe: doc, droppedPhotos: dropped, failedPhotos: failed, photoProblem: problem };
 }
 
 /** Recounts a recipe's ratings and bakes from the ratings themselves. */
@@ -253,6 +278,7 @@ export function ownRecipe(doc: any) {
     ...publicRecipe(r),
     sourceLocalId: r.sourceLocalId,
     sourceUpdatedAt: r.sourceUpdatedAt,
+    ownWords: !!r.ownWords,
     moderation: { state: r.moderation?.state, reason: r.moderation?.reason ?? '' },
     unpublishedAt: r.unpublishedAt,
   };

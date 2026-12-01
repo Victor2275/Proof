@@ -8,6 +8,9 @@ import { useCreateRecipe, useDeleteRecipe, useRecipe, useRecipes, useRestoreReco
 import { useUndoableAction } from '../lib/useUndoableAction';
 import { amountForField, parseAmount, parseIngredientBlock } from '../lib/parseIngredient';
 import { cleanText, headnote, sectionHeading } from '../lib/recipeText';
+import { tidyGroups } from '../lib/ingredients';
+import { mergeAiFields, recipeForAi } from '../lib/aiRecipe';
+import { useAutoPublish } from '../lib/autoPublish';
 import { printedSections } from '../lib/method';
 import { factsLine } from '../lib/facts';
 import { friendlyAmountText } from '../lib/quantities';
@@ -38,7 +41,7 @@ import BasicInfoForm from './BasicInfoForm';
 import AIReviewSheet from './AIReviewSheet';
 import AiGateSheet, { AiAllowance } from './AiGateSheet';
 import { refreshAccount } from '../lib/useAccount';
-import { Panel, Button, Disclosure, Field, Menu, MenuItem, Photo, TextArea, Sheet, buttonClassName, cn } from './ui';
+import { Panel, Button, Disclosure, Field, IconButton, Menu, MenuItem, Photo, TextArea, Sheet, buttonClassName, cn } from './ui';
 
 /*
  * The recipe editor.
@@ -122,6 +125,7 @@ export default function RecipeEditor() {
   const createRecipe = useCreateRecipe();
   const updateRecipe = useUpdateRecipe();
   const deleteRecipe = useDeleteRecipe();
+  const autoPublish = useAutoPublish();
 
   // AI state
   const [isRestructuring, setIsRestructuring] = useState(false);
@@ -155,8 +159,10 @@ export default function RecipeEditor() {
     e.preventDefault();
     if (draggedIngredientIdx === null || draggedIngredientIdx === dropIdx) return;
     const newIngs = [...recipe.ingredients];
+    // A row dropped among another group's rows joins that group.
+    const target = recipe.ingredients[dropIdx];
     const [removed] = newIngs.splice(draggedIngredientIdx, 1);
-    newIngs.splice(dropIdx, 0, removed);
+    newIngs.splice(dropIdx, 0, { ...removed, group: target?.group });
     setRecipe({ ...recipe, ingredients: newIngs });
     setDraggedIngredientIdx(null);
   };
@@ -234,10 +240,11 @@ export default function RecipeEditor() {
     setSaving(true);
 
     try {
-      const saved = id
-        ? await updateRecipe.mutateAsync({ id, data: recipe })
-        : await createRecipe.mutateAsync(recipe);
+      const data = { ...recipe, ingredients: tidyGroups(recipe.ingredients) };
+      const saved = id ? await updateRecipe.mutateAsync({ id, data }) : await createRecipe.mutateAsync(data);
       clearRecipeDraft(draftKey);
+      // A public recipe follows its edits: the push runs on after the page changes.
+      autoPublish.afterSave(saved);
       navigate(`/recipe/${saved._id}`);
     } catch (err) {
       setSaveError(
@@ -280,7 +287,7 @@ export default function RecipeEditor() {
     setAiError('');
     try {
       const data = await api.restructureRecipe(pastedText);
-      setRecipe((prev) => ({ ...prev, ...data }));
+      setRecipe((prev) => mergeAiFields(prev, data));
       setPastedText('');
       void refreshAccount();
     } catch (err) {
@@ -306,7 +313,7 @@ export default function RecipeEditor() {
     try {
       const { blob } = await compressImage(file);
       const data = await api.readRecipePhoto(await blobToDataUrl(blob));
-      setRecipe((prev) => ({ ...prev, ...data }));
+      setRecipe((prev) => mergeAiFields(prev, data));
       void refreshAccount();
     } catch (err) {
       setExtractError(err instanceof Error ? err.message : 'Could not read a recipe from that photograph.');
@@ -345,17 +352,7 @@ export default function RecipeEditor() {
     setIsRestructuring(true);
     setAiError('');
     try {
-      const recipeText = `
-        Title: ${recipe.title}
-        Description: ${recipe.description}
-        Prep: ${recipe.prepTime}, Cook: ${recipe.cookTime}, Servings: ${recipe.servings}
-        Tags: ${recipe.tags.join(', ')}
-        Ingredients: ${recipe.ingredients.map((i) => [i.quantity, i.unit, i.name].filter((x) => x !== null && x !== '').join(' ')).join('\n')}
-        Instructions: ${recipe.instructions.join('\n')}
-        Lab Notes / Raw Text: ${recipe.labNotes}
-      `;
-
-      const aiData = await api.restructureRecipe(recipeText);
+      const aiData = await api.restructureRecipe(recipeForAi(recipe));
       setProposedRecipe(aiData);
       void refreshAccount();
     } catch (err: any) {
@@ -486,8 +483,40 @@ export default function RecipeEditor() {
     const target = index + by;
     if (target < 0 || target >= recipe.ingredients.length) return;
     const next = [...recipe.ingredients];
-    [next[target], next[index]] = [next[index], next[target]];
+    const moving = next[index];
+    const neighbour = next[target];
+    // Moved past a heading, a row joins the group on the other side of it.
+    if (moving.group !== neighbour.group) {
+      next[index] = { ...moving, group: neighbour.group };
+    } else {
+      [next[target], next[index]] = [moving, neighbour];
+    }
     setRecipe({ ...recipe, ingredients: next });
+  };
+
+  /* Ingredient groups: a heading over a run of rows, stored on each row. */
+  const runOf = (start: number) => {
+    // The stored value, not the tidied one: a heading cleared while typing stays a heading until Save.
+    const group = recipe.ingredients[start].group;
+    let end = start;
+    while (end + 1 < recipe.ingredients.length && recipe.ingredients[end + 1].group === group) end++;
+    return end;
+  };
+  const renameGroup = (start: number, name: string) => {
+    const end = runOf(start);
+    setRecipe({
+      ...recipe,
+      ingredients: recipe.ingredients.map((ing, i) => (i >= start && i <= end ? { ...ing, group: name } : ing)),
+    });
+  };
+  const removeGroup = (start: number) => {
+    const end = runOf(start);
+    // The rows stay, and join the group above them.
+    const above = start > 0 ? recipe.ingredients[start - 1].group : undefined;
+    setRecipe({
+      ...recipe,
+      ingredients: recipe.ingredients.map((ing, i) => (i >= start && i <= end ? { ...ing, group: above } : ing)),
+    });
   };
 
   const updateInstruction = (index: number, value: string) => {
@@ -693,7 +722,26 @@ export default function RecipeEditor() {
             <p className="py-2 text-sm text-ink-muted">Nothing yet. Add one, or paste a list.</p>
           ) : (
             <ul className="flex flex-col">
-              {recipe.ingredients.map((ing, i) => (
+              {recipe.ingredients.flatMap((ing, i) => [
+                // A heading wherever a group starts: "Topping" over the topping's rows.
+                ...(ing.group !== undefined && (i === 0 || recipe.ingredients[i - 1].group !== ing.group)
+                  ? [
+                      <li key={`group-${i}`} className="flex items-end gap-2 border-b border-rule pb-2 pt-4">
+                        <Field
+                          label="Heading"
+                          className="min-w-0 flex-1"
+                          value={ing.group}
+                          onChange={(e) => renameGroup(i, e.target.value)}
+                          placeholder="Topping"
+                        />
+                        <IconButton
+                          label={`Remove the heading ${ing.group ? `“${ing.group}”` : ''}`.trim()}
+                          icon={<X className="h-4 w-4" aria-hidden="true" />}
+                          onClick={() => removeGroup(i)}
+                        />
+                      </li>,
+                    ]
+                  : []),
                 <li
                   key={i}
                   draggable
@@ -730,7 +778,8 @@ export default function RecipeEditor() {
                       if (!rows) return;
                       e.preventDefault();
                       const next = [...recipe.ingredients];
-                      next.splice(i, 1, ...rows);
+                      // Rows before any heading in the paste stay in this row's group.
+                      next.splice(i, 1, ...rows.map((row) => (row.group ? row : { ...row, group: ing.group })));
                       setRecipe({ ...recipe, ingredients: next });
                     }}
                     placeholder="Ingredient"
@@ -741,18 +790,33 @@ export default function RecipeEditor() {
                     onDown={() => moveIngredient(i, 1)}
                     onRemove={() => removeIngredient(i)}
                   />
-                </li>
-              ))}
+                </li>,
+              ])}
             </ul>
           )}
-          <Button
-            variant="ghost"
-            className="self-start"
-            icon={<Plus className="h-4 w-4" aria-hidden="true" />}
-            onClick={() => setRecipe({ ...recipe, ingredients: [...recipe.ingredients, { name: '', quantity: null, unit: '' }] })}
-          >
-            Add an ingredient
-          </Button>
+          <div className="flex flex-wrap gap-1">
+            <Button
+              variant="ghost"
+              icon={<Plus className="h-4 w-4" aria-hidden="true" />}
+              onClick={() =>
+                setRecipe({
+                  ...recipe,
+                  // A new row joins the last group, under the heading it appears under.
+                  ingredients: [...recipe.ingredients, { name: '', quantity: null, unit: '', group: recipe.ingredients.at(-1)?.group }],
+                })
+              }
+            >
+              Add an ingredient
+            </Button>
+            <Button
+              variant="ghost"
+              aria-label="Add a heading to the ingredients"
+              icon={<Heading className="h-4 w-4" aria-hidden="true" />}
+              onClick={() => setRecipe({ ...recipe, ingredients: [...recipe.ingredients, { name: '', quantity: null, unit: '', group: '' }] })}
+            >
+              Add a heading
+            </Button>
+          </div>
         </section>
 
         <section aria-labelledby="edit-method" className="flex flex-col gap-2">
@@ -845,6 +909,7 @@ export default function RecipeEditor() {
             </Button>
             <Button
               variant="ghost"
+              aria-label="Add a heading to the method"
               icon={<Heading className="h-4 w-4" aria-hidden="true" />}
               onClick={() => setRecipe({ ...recipe, instructions: [...recipe.instructions, '--- New section ---'] })}
             >

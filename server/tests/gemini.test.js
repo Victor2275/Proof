@@ -2,10 +2,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const answers = new Map();
 const asked = [];
+const configs = [];
 
 vi.mock('@google/generative-ai', () => ({
   GoogleGenerativeAI: class {
-    getGenerativeModel({ model }) {
+    getGenerativeModel({ model, generationConfig }) {
+      configs.push(generationConfig);
       return {
         generateContent: async () => {
           asked.push(model);
@@ -27,6 +29,7 @@ describe('the Gemini model chain', () => {
     process.env.GEMINI_API_KEY = 'test-key';
     answers.clear();
     asked.length = 0;
+    configs.length = 0;
     resetRetiredModels();
   });
   afterEach(() => { delete process.env.GEMINI_API_KEY; });
@@ -36,6 +39,16 @@ describe('the Gemini model chain', () => {
       expect(model).toContain('flash');
       expect(model).not.toMatch(/^gemini-2\.5-/);
     }
+  });
+
+  it('asks for JSON, and in exactly the given shape when there is one', async () => {
+    const schema = { type: 'object', properties: { title: { type: 'string' } } };
+    await getFlashJsonModel().generateContent('hi');
+    await getFlashJsonModel(schema).generateContent('hi');
+    expect(configs).toEqual([
+      { responseMimeType: 'application/json' },
+      { responseMimeType: 'application/json', responseSchema: schema },
+    ]);
   });
 
   it('answers from the first model when it works', async () => {

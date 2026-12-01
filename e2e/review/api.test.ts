@@ -43,6 +43,7 @@ describe('the review server', () => {
   it('hands an import its recipe', () => {
     expect(ask('POST', '/extract')!.body).toEqual({ title: 'Imported scones' });
     expect(ask('POST', '/ai-restructure')!.body).toEqual({ title: 'Imported scones' });
+    expect(ask('POST', '/ai-photo')!.body).toEqual({ title: 'Imported scones' });
   });
 
   it('stands in for publishing with a named refusal, not silence', () => {

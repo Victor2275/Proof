@@ -1,0 +1,94 @@
+# Ledger, run 2026-11-30 (--extreme)
+
+*Every finding below was checked by the session against its shot, the capture's facts, the stand-in server and, where
+a still couldn't settle it, live in the browser or in the source. `verify__*.png` files are the session's live shots,
+in `audit-shots/review/2026-11-30/`. No blocker survived verification. Two claimed blockers were downgraded: MB-6 was
+contradicted live, and LB-8 turned out to be half-built (see the notes under F-11 and the excluded table).*
+
+*Context: the 2026-11-18 review's plan has not been built yet. F-01, F-03, F-04 (photo bakes unnumbered), F-10, F-13
+and F-16 repeat findings from that run (its F-01, F-04, F-08, P-25, F-11 and F-05).*
+
+| F-ID | Screens | Finding | Severity | Raised by | Evidence | Status |
+|---|---|---|---|---|---|---|
+| F-01 | Recipe page (own and shared), phone | The first phone screen holds the photo (~270 px), title, a 3-line headnote, facts and the privacy chip. "Last time" is cut off by the tab bar; "Start cooking", "Log a bake", the first ingredient and the oven temperature are all below the fold. On the shared page, Save sits on the fold but no cooking information does. | major | MB-1, MB-14, LF-1 | `mid-bake__regular-recipe__light__w375__fold.png`; `link-follower__stranger-shared-link__light__w375__fold.png`; walk-lf-01-fold.png | VERIFIED |
+| F-02 | Recipe page, "Last time" | The card shows the first line of the bake's notes and a "Next time" line only when that field is filled. "What I changed" is never shown on the recipe, so "what did I change last time?" has no glance answer. (In this data every note carries its next-time intent inside the notes, so the card shows one mixed quote.) | major | MB-2, MB-1 (part) | `mid-bake__regular-recipe__light__w375__fold.png`; source `src/components/RecipeBakes.tsx` (renders notes + nextTime, never `changes`) | VERIFIED |
+| F-03 | Log-a-bake sheet | Two ways to finish: "Done" in the header (it closes the sheet: every Sheet's close reads "Done") and "Log this bake" at the foot. Strangers and veterans both couldn't tell whether "Done" saves. The photo box sits above the writing, and "What I changed" / "Next time" fall below the sheet's first screen. | major | MB-7, FT-5 | `mid-bake__regular-log-bake__light__w375__fold.png`; walk-ft-10-log-sheet.png | VERIFIED |
+| F-04 | Bakes (Journal, By recipe) | The bake history doesn't show progress. No row says what changed from the attempt before. By recipe's trend line is drawn flat, and bakes with photos carry no number (only note cards are numbered). The header's "best: Braised stuffed cabbage" (the best-rated recipe) sits beside a "Best ★3" stamp on a cheesecake bake (the baker's own mark), two meanings of "best" on one screen. Compare exists but is a mode: tick two bakes in the journal. | major | MB-11, MB-12, MB-13 | `mid-bake__regular-bakes-by-recipe__light__w375__fold.png`; `mid-bake__regular-bakes-journal__light__w1280__fold.png`; `verify__compare-375.png`; source `src/lib/cookbook.ts:246` | VERIFIED |
+| F-05 | Baking mode, "You need" | The step's ingredient list matches by name across the whole recipe. On "Add sugar and stir again until creamy" it lists "2 tbsp sugar" and "1 cup sugar", but the 2 tbsp belongs to the crust. A baker following the screen could add both. (The recipe's ingredients carry no section headings, so the matcher has nothing to tell them apart by.) | major (misleading, not data-losing) | session | `verify__bake-step5-375.png`; recipe data (two "sugar" lines, no groups) | VERIFIED |
+| F-06 | Baking mode | Secondary weaknesses: on a step that names no ingredient (step 1, "Preheat oven…") about 1,000 px of the phone is empty paper; the step count "5 of 11" is small grey type; "Plan this bake" counts 12 steps (it counts the "--- Cheesecake ---" heading) while baking mode counts 11; in dark, the count, the inactive progress segment and the Note key's outline are faint. | minor | MB-3 (part), MB-4 (part), MB-8 | `mid-bake__regular-baking-mode__light__w375__fold.png`; `mid-bake__regular-baking-mode__dark__w375__fold.png`; `mid-bake__regular-recipe__light__w375__text.txt` ("3 of 12 steps…") | VERIFIED |
+| F-07 | New recipe | Pressing Enter in an ingredient or step field submits the whole form. The First-Timer saved a one-ingredient, one-step banana bread by accident. | major | FT-1 | walk step 3; walk-ft-04-ingredients.png; source `RecipeEditor.tsx:604` (`<form onSubmit>`, no Enter handling in rows) | VERIFIED |
+| F-08 | New recipe and editor | The form front-loads what a first recipe doesn't need: the import panel, "A line about it", Photographs and an open "More details" come before Ingredients and Method. A list can be pasted into a name and splits well, but the only cue is a grey hint. There are two editors with two ingredient models: the full editor's Amount / Unit / Ingredient rows, and "Edit here" (••• menu), one ingredient per line in a textarea. Save sits top-right on a phone, with the tab bar still showing under the form. | major | FT-2 (part), FT-3, LB-6 (part), LB-7, session | walk-ft-03-new-recipe.png; `librarian__regular-editor__light__w375__fold.png`; `verify__edit-here-375.png`; `verify__paste-list-375.png` | VERIFIED |
+| F-09 | Cookbook, phone | The first phone screen shows no recipe from the library: header, search, "Pick up where you left off", "Recently baked" and "Contents" fill it. Chapters, Sort, Filter and Grid/List are ~1.5 screens down. The 2-column grid fits ~4 recipes per screen (~50 screens for 203) and clamps long titles ("Rosemary braised red cabbage with…"). 5 of 12 chapters hide behind "5 more chapters and loose notes". | major | LB-1, LB-3, LB-15, LB-16 | `librarian__regular-cookbook__light__w375__fold.png`; `librarian__regular-cookbook__light__w375__page.png`; `verify__grid-55-375.png` | VERIFIED |
+| F-10 | Cookbook search | Search covers titles, ingredients and bake notes ("rye" → 3 recipes · 2 in bake notes) but not when: "Aug" and "summer" find nothing, and "Recently baked" stops at 5. "That rye loaf from the summer" can't be asked. | major | LB-2 | live: "summer" → "Nothing in the cookbook matches “summer”, in a title, an ingredient or a bake note." (`verify__search-note-375.png`) | VERIFIED |
+| F-11 | Shop and cupboard | Planning several bakes is one recipe per trip: "Add from a recipe" closes after each pick. The merged list itself is good (grouped by aisle, each line "for Apple Pie"), and cupboard items drop out, but silently: nothing says "you have flour". The cupboard is free-text chips with no search, an unlabelled scan icon, and copy that promises "recipes will tell you what's missing". An empty Shop says "Nothing to buy" twice. Odd lines: "4 unit Apples", "1 for greasing Butter". | major (downgraded from LB-8's blocker: the aggregated list exists) | LB-8, LB-9, LB-10, FT-7 | `verify__shop-after-3-375.png`; `librarian__regular-cupboard__light__w375__fold.png`; `librarian__regular-shop__light__w375__text.txt` | VERIFIED |
+| F-12 | Shared recipe → saved copy | "Save to my cookbook" navigates to the private copy with no toast and no "Saved" state. The only signs are "Adapted from @proof" and the chip. | major | LF-3 | `verify__saved-from-link-375.png`; source `RecipeViewer.tsx` `saveToCookbook` (haptic + navigate only) | VERIFIED |
+| F-13 | Recipe facts (own, shared, tiles, profile) | "Prep 20 min · Cook 1 h 15", and "Dessert · 1 h 35" on tiles and the profile, omit the method's "1-2 hours" cooling and "overnight or at least 6 hours" chilling. No total is given. | major | LF-2 | `link-follower__stranger-profile__light__w375__text.txt`; recipe data (cookTime 75; step 11 "at least 6 hours") | VERIFIED |
+| F-14 | Shared recipe | The shared page is a dead end. Its last block is "What bakers noticed / Be the first to bake this.", then a bare "Discover" link; there's no "more like this" or "more from @proof" strip. The back button reads "Discover" for someone who arrived from a message. | major | LF-8 | `link-follower__stranger-shared-link__light__w375__text.txt` (tail); walk step 4.1 | VERIFIED |
+| F-15 | Sign-in, sign-up, publish, My published | Nothing says what an account is for. Sign-up: "Only needed to publish recipes or sync between devices." then four fields (email, handle, display name, password). Publish for a signed-out baker: one line, "Publishing needs an account with a confirmed email." My published recipes: a page with one sentence and one button. The shared page has no account entry. | major | LF-6, LF-10 | `link-follower__stranger-sign-up__light__w375__fold.png`; `link-follower__regular-publish__light__w375__fold.png`; `link-follower__regular-published__light__w375__fold.png` | VERIFIED |
+| F-16 | Scaling | Scaled amounts print as decimals no one can measure: "1.08 cup", "2.17 tbsp", "7.58 tbsp". | minor (as filed; the 11-18 run rated it major) | LF-5 | walk-lf-02-servings.png; source `src/lib/ingredients.ts:14` (`toFixed(2)`) | VERIFIED |
+| F-17 | Settings and the shell's back rooms | Where things live: Settings opens with seven switches, and "Your cookbook" (storage, "Kept when space runs low: Not promised", Export, Import) sits mid-page. There's no units setting. The avatar sheet "You" is the only door to Settings, publishing and Help. On desktop two search fields are stacked (top bar "Search or jump to…" and page "Search 203 recipes…"). Loose notes have no place in the shell, only a "Loose notes 1" row at the end of Contents. | major | LB-11, LB-12, LB-14, FT-6 | `librarian__regular-settings__light__w375__text.txt`; `librarian__regular-cookbook__light__w1280__fold.png`; `librarian__regular-account-menu__light__w375__fold.png`; `librarian__regular-notes__light__w375__fold.png` | VERIFIED |
+| F-18 | Small copy and control slips | "Search 1 recipes, ingredients, notes". The 404's "Back to the cookbook" is a borderless ghost beside a bordered "Search". Leaving baking mode asks "Leave for now / Stop this bake / Keep baking" without saying what each keeps. The "Baking The BEST Cheesecake…" return pill floats over the content of every screen (it covers a grid title in `verify__grid-55-375.png`) and doesn't say it's tappable. | minor | FT-8, LF-11 (part), LB-13, FT-4, FT-7 (part), session | walk-ft-12-cookbook.png; `librarian__regular-not-found__light__w375__fold.png`; walk-ft-07-leave.png; `verify__grid-55-375.png` | VERIFIED |
+| F-19 | Cookbook with one recipe | A cookbook of one shows chapters, "All recipes", Sort, Filter and Grid/List. | minor | LF-11 | walk-lf-04-cookbook.png | VERIFIED |
+| F-20 | Recipe, dark | In dark the "Last time" card barely separates from the page and the meta line and chip are dim. | minor | MB-9 | `mid-bake__regular-recipe__dark__w375__fold.png` | VERIFIED |
+| F-21 | Plan this bake | The schedule fills 9 of 12 steps with "15 min · assumed". It labels them, and says "Check them before you trust the start time.", but it's a schedule built mostly from guesses. | minor | MB-10 | `mid-bake__regular-recipe__light__w375__text.txt` | VERIFIED |
+| F-22 | Shop, "Add from a recipe" | *Found by the session while preparing the report, after the checking rounds; not voted on.* When a second recipe needs an ingredient already on the list, its quantity is dropped, not added. Apple Pie (½ tsp salt) then Æbleskiver (1 tsp salt) leaves one line, "½ tsp Salt · for Apple Pie". The same happened to baking powder ("1 pinch" kept, Æbleskiver's "1 tsp" dropped). The list under-counts what to buy. | major (it misleads about quantity; each line still names the recipe it came from, so it isn't filed as a blocker) | session | live: three recipes → 17 lines (`verify__shop-after-3-375.png`); source `src/lib/shopping.ts:12–15` (`stillNeeded` skips names already waiting on the list) | VERIFIED |
+
+## Excluded: artifacts and claims the live app contradicted
+
+| Claim | Raised by | Why it's out | Evidence |
+|---|---|---|---|
+| No way to log from baking mode; after the last step nothing leads to logging (filed as a blocker) | MB-6 | On the last step Next becomes "How did it go?" and opens the log sheet in place; the ••• menu has "Finish and log" and "Stop without logging". | `verify__bake-last-375.png`, `verify__bake-after-last-375.png`, `verify__bake-menu-375.png` |
+| Baking mode shows no ingredients for the step | MB-3 (part) | Step 1 names none. Steps 2 and 4–7 show "You need" with amounts (one of them wrongly: F-05). Timers show as butter chips inside the step. | `verify__bake-step5-375.png`, `verify__bake-reopen-375.png` |
+| Baking mode's "1 of 11" disagrees with the recipe page | MB-4 (part) | The recipe page also numbers 11 steps. The "12" is "Plan this bake" counting a heading; that part is kept in F-06. | recipe data (12 lines, one a heading) |
+| No Back key in baking mode | MB-5 | Back is hidden on step 1 only, by design; it appears from step 2. | `verify__bake-step5-375.png` |
+| Most cookbook tiles are blank beige blocks | LB-4 | Lazy-loading in the full-page shot. Live, all 42 rendered photos load. | `verify__grid-55-375.png` |
+| No in-place editing; "Tidy up" is the editor's title | LB-6 (part) | "Edit here" in the ••• menu edits on the recipe page. "Tidy up" is the AI button. Discoverability and the two-editor split are kept in F-08. | `verify__edit-here-375.png` |
+| Shop can't make one list from several recipes (filed as a blocker) | LB-8 (part) | Three recipes merged into one list of 17, grouped by aisle, each line naming its recipe. What remains is kept in F-11 at major. | `verify__shop-after-3-375.png` |
+| A pasted list doesn't split into rows | FT-2 (part) | The walker filled the field programmatically, which fires no paste event. A real paste of six lines makes six rows with amounts parsed. | `verify__paste-list-375.png` |
+| Share does nothing | LF-4 | The automation browser has `navigator.share`, so the OS share dialog opened outside the page, where the walker couldn't see it. | source `src/lib/share.ts` |
+| "Be the first to bake this" vs "baked 40 times by others" | LF-7 | The profile's totals come from the stand-in server (`stats: { published: 12, baked: 40 }`). | `e2e/review/api.ts:81` |
+| The maker reads as a brand, not a person | LF-9 | The fixture's only author is the house account "Proof Kitchen". "Shared by @proof" is tappable and leads to the profile. | walk step 4.2 |
+
+Not a finding: LB-5 (the cookbook prints no placeholder timing) records something that works.
+
+Not walked: the Link Follower's step 6.3 (sign up, then check the saved recipe survives). The click was blocked by the
+permission system, and the session's own attempt was blocked the same way. Source shows sign-up touches only the
+session (`AccountSheet.tsx` → `api.signUp`) and nothing clears the device's database, so the saved copy survives.
+
+## Keep list (from the Keeper, unchanged)
+
+Ranked as the Keeper ranked them: K-1, K-2, K-18, K-5, K-6, K-3, K-4, K-7, K-8, K-9, K-19, K-10, K-11, K-12, K-13,
+K-14, K-16, K-17, K-20, K-15. Full text with evidence: [round-1/keeper.md](round-1/keeper.md).
+
+| ID | Screen | What works |
+|---|---|---|
+| K-1 | Recipe page | "Last time" note, stars, the baker's words and next-time intent, on the recipe above ingredients and method. |
+| K-2 | Baking mode | One step at a time in large serif, progress, one big Next in the thumb zone, Note beside it, no chrome. |
+| K-18 | Recipe page, below the fold | Start cooking + Log a bake; Plan this bake folded; have-it checks, servings stepper, grams beside cups, "Add 10 missing to Shop"; inline timer chips. |
+| K-5 | Cookbook home | "Pick up where you left off" with ribbon, last note, stars, bake count; "Recently baked" after it. |
+| K-6 | Log-a-bake sheet | "How did it go?", stars, When pre-filled, photos, What happened with Dictate, What I changed; one pinned "Log this bake"; a sheet over the recipe. |
+| K-3 | Bakes, Journal | Dated rows: photo or drop-cap initial, "Bake 5", stars, two-line quoted note, "Best" stamp. |
+| K-4 | Bakes, By recipe | Per-recipe row, "5 bakes", strip of bakes; a photo-less bake becomes a note card. |
+| K-7 | Recipe page, top | Photo, Fraunces title, italic headnote, one quiet facts line; named back button; two panes on desktop. |
+| K-8 | Whole app | Serif for reading, sans for controls, warm paper, ink controls, paprika only for the primary action and stars; dark is the same book. |
+| K-9 | Empty cookbook | "Write it / Paste a link or text / Photograph a page", starter recipes, "Stored on this device." |
+| K-19 | Landing | "Bake it. Write it down. Bake it better.", one action, "No account. It stays on your phone." |
+| K-10 | Shared recipe | Same layout as a private recipe, no chrome, one "Save to my cookbook", no account needed. |
+| K-11 | Navigation | Four labelled destinations; slim desktop bar with search, New, avatar; named back buttons; no chrome in baking mode or shared pages. |
+| K-12 | Cookbook search | One field over titles, ingredients and notes. |
+| K-13 | Cookbook, Contents | Chapters with counts, dot leaders, Chapters / A–Z toggle. (Not the grid.) |
+| K-14 | Absence and honesty | One-line empty states with the way on; "1 h 15"; "Best" only where there's a comparison; in-voice 404. |
+| K-16 | Overlays, menus, undo | Sheets and small menus in plain words; one primary action; Undo instead of "Are you sure?". |
+| K-17 | Local-first, visible | "Private · this device", "Stored on this device.", "No account. It stays on your phone." |
+| K-20 | Editor, desktop | Form beside a live "As it will read" preview; "Won't publish" on each photo; Save in the header. |
+| K-15 | Shop | "To buy" / "In the cupboard", quick add, "Add from a recipe". |
+
+### Where a verified finding presses on a keep item
+- **K-1 vs F-01 / F-02**: the Keeper defends "Last time" above the method; the finding is that on a phone it's cut off and shows only notes. Both want it *more* prominent, so there's no conflict in direction.
+- **K-7 vs F-01**: the Keeper defends the photo-led page top; F-01 needs the cooking start on the first screen, which means a shorter photo on a phone.
+- **K-6 vs F-03**: the Keeper defends the sheet's fields and pinned action; F-03 wants the two finishes made one and the writing moved above the photo.
+- **K-2 vs F-05 / F-06**: the Keeper defends the sparse step screen; F-06 calls the emptiness wasted, and F-05 says the "You need" list can mislead.
+- **K-13 vs F-09**: the Keeper defends Contents; F-09 says Contents sits between the baker and the library on a phone.
+- **K-15 vs F-11**: the Keeper defends Shop's two views; F-11 wants several recipes at once and visible cupboard coverage.
+- **K-3 / K-4 vs F-04**: the Keeper defends the journal and the note cards; F-04 wants each row to say what changed, and photo bakes numbered.
+- **K-16 vs F-03**: every sheet's close reads "Done", by design. F-03 shows that on a form sheet "Done" reads as "save".

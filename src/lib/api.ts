@@ -100,6 +100,14 @@ export interface ServerLibrary {
 }
 
 /** What publishing sends: the recipe as it stands on the device, photographs as data or URLs. */
+/** What publishing did with the photographs: `dropped` came from other sites; `failed` were the author's own. */
+export interface PublishResult {
+  recipe: Publication;
+  droppedPhotos: number;
+  failedPhotos?: number;
+  photoProblem?: 'storage' | 'size' | 'upload' | null;
+}
+
 export interface PublishBody {
   sourceLocalId: string;
   sourceUpdatedAt: string;
@@ -247,7 +255,7 @@ export const api = {
   getMyPublications: () => request<{ items: Publication[] }>('/published/mine', { auth: 'user' }),
 
   publishRecipe: (body: PublishBody) =>
-    request<{ recipe: Publication; droppedPhotos: number }>('/published', { method: 'POST', body, auth: 'user' }),
+    request<PublishResult>('/published', { method: 'POST', body, auth: 'user' }),
 
   unpublishRecipe: (id: string) =>
     request<{ recipe: Publication }>(`/published/${encodeURIComponent(id)}`, { method: 'DELETE', auth: 'user' }),

@@ -1,12 +1,15 @@
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { ImagePlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ApiError } from '../lib/api';
 import { usePlan, useSession } from '../lib/session';
 import { requestAccount } from '../lib/accountPrompt';
-import { usePublishRecipe, useUnpublishRecipe } from '../lib/queries';
-import { creditFromUrl, devicePhotoCount, publishBody } from '../lib/publication';
+import { usePublishRecipe, useUnpublishRecipe, useUpdateRecipe } from '../lib/queries';
+import { photoTrouble } from '../lib/autoPublish';
+import { savePhoto } from '../lib/repo/photos';
+import { creditFromUrl, publishBody, splitPhotos } from '../lib/publication';
 import type { Publication, Recipe } from '../lib/types';
-import { Button, Field, Sheet, buttonClassName } from './ui';
+import { Button, Field, Photo, Sheet, buttonClassName, cn } from './ui';
 
 /*
  * Publishing a recipe to the shared cookbook, or pushing an update to it.
@@ -17,6 +20,14 @@ import { Button, Field, Sheet, buttonClassName } from './ui';
  * An imported recipe is asked for its credit (the attribution rule), with the
  * site's name to start from. Afterwards it says where the recipe landed —
  * live, or waiting for a look — and what stayed behind.
+ *
+ * The photographs are shown, not counted: the ones that go, and the ones from
+ * other sites, dimmed, that never do. "1 from other sites stay behind" in
+ * small grey type was missed by the site's own owner, who then could not see
+ * why the public page had no picture. With none of the author's own going, the
+ * sheet offers to add one here. Saved edits to a public recipe update it on
+ * their own (autoPublish.ts), so this sheet is for the first publish and for
+ * taking a recipe down.
  */
 
 export interface PublishSheetProps {
@@ -26,7 +37,7 @@ export interface PublishSheetProps {
   publication?: Publication;
 }
 
-type Outcome = { state: 'approved' | 'pending' | 'rejected'; slug: string; reason: string; droppedPhotos: number };
+type Outcome = { state: 'approved' | 'pending' | 'rejected'; slug: string; reason: string; droppedPhotos: number; trouble: string | null };
 
 export default function PublishSheet({ open, onClose, recipe, publication }: PublishSheetProps) {
   const formId = useId();
@@ -34,6 +45,9 @@ export default function PublishSheet({ open, onClose, recipe, publication }: Pub
   const { can } = usePlan();
   const publish = usePublishRecipe();
   const unpublish = useUnpublishRecipe();
+  const updateRecipe = useUpdateRecipe();
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [addingPhoto, setAddingPhoto] = useState(false);
   const imported = !!recipe.sourceUrl;
   const [credit, setCredit] = useState('');
   const [ownWords, setOwnWords] = useState(false);
@@ -51,17 +65,35 @@ export default function PublishSheet({ open, onClose, recipe, publication }: Pub
   }, [open, publication, recipe.sourceUrl]);
 
   const live = !!publication && !publication.unpublishedAt;
-  const photos = devicePhotoCount(recipe.imageUrls ?? []);
-  const otherPhotos = Math.min(3, recipe.imageUrls?.length ?? 0) - photos;
+  const { going, staying } = splitPhotos(recipe.imageUrls ?? []);
+
+  const addPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setAddingPhoto(true);
+    setError(null);
+    try {
+      const ref = await savePhoto(file);
+      await updateRecipe.mutateAsync({ id: recipe._id, data: { imageUrls: [...(recipe.imageUrls ?? []), ref] } });
+    } catch {
+      setError({ message: "That photo couldn't be saved on this device. Try another." });
+    } finally {
+      setAddingPhoto(false);
+    }
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     try {
-      const { recipe: copy, droppedPhotos } = await publish.mutateAsync(
-        await publishBody(recipe, { sourceAttribution: imported ? credit : '', ownWords }),
-      );
-      setOutcome({ state: copy.moderation.state, slug: copy.slug, reason: copy.moderation.reason, droppedPhotos });
+      const result = await publish.mutateAsync(await publishBody(recipe, { sourceAttribution: imported ? credit : '', ownWords }));
+      const copy = result.recipe;
+      setOutcome({
+        state: copy.moderation.state,
+        slug: copy.slug,
+        reason: copy.moderation.reason,
+        droppedPhotos: result.droppedPhotos,
+        trouble: photoTrouble(result),
+      });
     } catch (err) {
       setError({
         message: err instanceof Error ? err.message : "That couldn't be published. Your recipe is unchanged.",
@@ -123,12 +155,12 @@ export default function PublishSheet({ open, onClose, recipe, publication }: Pub
               when it does.
             </p>
           )}
-          {outcome.droppedPhotos > 0 ? (
-            <p className="text-ink-muted">
-              {outcome.droppedPhotos === 1 ? 'One photograph' : `${outcome.droppedPhotos} photographs`} stayed behind:
-              only photographs taken on this device are published.
+          {outcome.trouble ? (
+            <p className="text-fault" role="alert">
+              Your photo wasn't published: {outcome.trouble}.
             </p>
           ) : null}
+          {outcome.droppedPhotos > 0 ? <p className="text-ink-muted">Photos from other sites weren't published.</p> : null}
         </div>
       </Sheet>
     );
@@ -187,15 +219,54 @@ export default function PublishSheet({ open, onClose, recipe, publication }: Pub
             ? 'The public copy is replaced with this recipe as it is now, at the same address.'
             : `A copy of "${recipe.title}" goes into the shared cookbook as @${session.user.handle}.`}
         </p>
-        <p className="text-sm text-ink-muted">
-          Later edits stay private until you publish again.
-        </p>
-        <p className="ui-label text-ink-muted">
-          {photos === 0
-            ? 'No photograph from this device'
-            : `${photos} ${photos === 1 ? 'photograph' : 'photographs'} from this device`}
-          {otherPhotos > 0 ? ` · ${otherPhotos} from other sites stay behind` : ''}
-        </p>
+        <p className="text-sm text-ink-muted">Saved edits update the public page.</p>
+
+        <div className="flex flex-col gap-2 border-t border-rule pt-4">
+          <p className="ui-label text-ink">Photos</p>
+          {going.length + staying.length > 0 ? (
+            <ul className="flex flex-wrap gap-2">
+              {[...going, ...staying].map((ref, i) => {
+                const stays = i >= going.length;
+                return (
+                  <li key={ref} className="flex w-16 flex-col gap-1">
+                    <Photo
+                      src={ref}
+                      alt={stays ? `Photo ${i + 1}, from another site` : `Photo ${i + 1}`}
+                      className={cn('h-16 w-16 rounded-key object-cover', stays && 'opacity-40')}
+                    />
+                    {stays ? <span className="text-[0.75rem] leading-tight text-ink-muted">Won&apos;t publish</span> : null}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+          {going.length === 0 ? (
+            <>
+              <p className="text-sm text-ink">
+                {staying.length > 0 ? "Photos from other sites aren't published. Add your own." : 'No photo.'}
+              </p>
+              <input
+                ref={photoInput}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                aria-label="Add a photo"
+                onChange={(e) => {
+                  void addPhoto(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+              <Button
+                className="self-start"
+                busy={addingPhoto}
+                icon={<ImagePlus className="h-4 w-4" aria-hidden="true" />}
+                onClick={() => photoInput.current?.click()}
+              >
+                Add a photo
+              </Button>
+            </>
+          ) : null}
+        </div>
 
         {imported ? (
           <div className="flex flex-col gap-3 border-t border-rule pt-4">

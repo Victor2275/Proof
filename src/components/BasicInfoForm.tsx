@@ -5,6 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import { Button, Disclosure, Field, Photo, Segmented, TextArea } from './ui';
 import { formatMinutes, parseDurationMinutes } from '../lib/duration';
 import { useFolders } from '../lib/queries';
+import { isPublishablePhoto } from '../lib/publication';
 
 /*
  * The top of the editor (changes 109, 112, 114, 115, 26): what the recipe is
@@ -95,6 +96,12 @@ export default function BasicInfoForm({
             {recipe.imageUrls.map((url, idx) => (
               <li key={idx} className="relative h-24 w-24 shrink-0 overflow-hidden rounded-key bg-paper-sunk">
                 <Photo src={url} alt={`Photograph ${idx + 1}`} loading="lazy" className="h-full w-full object-cover" />
+                {/* Someone else's picture, hot-linked from the page it was imported from: it never goes public. */}
+                {!isPublishablePhoto(url) ? (
+                  <span className="absolute inset-x-0 bottom-0 bg-paper px-1.5 py-0.5 text-[0.75rem] leading-tight text-ink-2">
+                    Won&apos;t publish
+                  </span>
+                ) : null}
                 <button
                   type="button"
                   aria-label={`Remove photograph ${idx + 1}`}

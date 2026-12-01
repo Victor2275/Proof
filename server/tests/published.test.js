@@ -140,8 +140,11 @@ describe('publishing', () => {
     expect(res.body.recipe.slug).toBe('dark-rye-2');
   });
 
-  it("publishes the author's own photographs only, and says how many stayed behind", async () => {
+  it("publishes the author's own photographs only, and tells a left-behind photo from a failed one", async () => {
     const { token } = await account('ada');
+    // No photo storage on this server: the device photo can't go up, and says why.
+    const cloud = process.env.CLOUDINARY_CLOUD_NAME;
+    delete process.env.CLOUDINARY_CLOUD_NAME;
     const res = await publish(token, {
       ...RYE,
       photos: [
@@ -150,9 +153,24 @@ describe('publishing', () => {
         'data:image/webp;base64,UklGRg==',
       ],
     });
-    // Cloudinary isn't configured in tests, so the device photo can't be uploaded either.
+    if (cloud !== undefined) process.env.CLOUDINARY_CLOUD_NAME = cloud;
     expect(res.body.recipe.imageUrls).toEqual(['https://res.cloudinary.com/demo/image/upload/rye.jpg']);
-    expect(res.body.droppedPhotos).toBe(2);
+    expect(res.body.droppedPhotos).toBe(1);
+    expect(res.body.failedPhotos).toBe(1);
+    expect(res.body.photoProblem).toBe('storage');
+  });
+
+  it('keeps the group each ingredient sits under, and drops an empty one', async () => {
+    const { token } = await account('ada');
+    const res = await publish(token, {
+      ...RYE,
+      ingredients: [
+        { name: 'Rye flour', quantity: 500, unit: 'g' },
+        { name: 'Heavy cream', quantity: 0.5, unit: 'cup', group: 'Topping' },
+        { name: 'Salt', quantity: null, unit: '', group: '   ' },
+      ],
+    });
+    expect(res.body.recipe.ingredients.map((i) => i.group)).toEqual([undefined, 'Topping', undefined]);
   });
 
   it("is unpublished by its author and nobody else", async () => {

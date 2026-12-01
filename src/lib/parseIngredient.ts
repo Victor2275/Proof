@@ -1,5 +1,6 @@
 import type { Component } from './types';
 import { kitchenFraction } from './quantities';
+import { sectionHeading } from './recipeText';
 
 /*
  * Reading amounts and ingredient lines as people type them (changes 113, 118).
@@ -66,9 +67,32 @@ export function parseIngredientLine(line: string): Component {
   return { quantity, unit, name: rest.replace(/^of\s+/i, '') || text };
 }
 
+/**
+ * Lines of ingredients as rows. A heading line — "--- Topping ---", or "For the
+ * topping:" — is not a row: it names the group of the rows after it.
+ * `keep` may hand back a stored row for a line that has not changed.
+ */
+export function parseIngredientLines(lines: string[], keep?: (line: string) => Component | undefined): Component[] {
+  let group: string | null = null;
+  const rows: Component[] = [];
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    const heading = sectionHeading(line);
+    if (heading) {
+      group = heading;
+      continue;
+    }
+    const { group: _stored, ...row } = keep?.(line) ?? parseIngredientLine(line);
+    void _stored;
+    rows.push(group ? { ...row, group } : row);
+  }
+  return rows;
+}
+
 /** A pasted block of lines as rows; a single line is left to the field it was pasted into. */
 export function parseIngredientBlock(text: string): Component[] | null {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   if (lines.length < 2) return null;
-  return lines.map(parseIngredientLine);
+  return parseIngredientLines(lines);
 }

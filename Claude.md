@@ -175,7 +175,8 @@ Whenever any changes are made to the codebase, you MUST:
 
 ### Data and distribution
 - **Local-first, not server-first**: A user's own cookbook lives in IndexedDB and works with no network and no account. Offline capability is structural and must never be traded away for a server-side convenience.
-- **Publishing snapshots, it does not flag**: Publishing copies a recipe into a separate `PublishedRecipe` collection. Do **not** implement it as a `visibility` field on the private record — editing a local recipe must never silently mutate a live public page, and private recipes must have no server-side representation at all.
+- **Publishing snapshots, it does not flag**: Publishing copies a recipe into a separate `PublishedRecipe` collection. Do **not** implement it as a `visibility` field on the private record — private recipes must have no server-side representation at all, and a public page changes only by a new snapshot.
+- **A public recipe follows its edits** (decided 2026-11-30, replacing "edits stay private until pushed"): saving an edit to a public recipe pushes a new snapshot at once, from the client (`src/lib/autoPublish.ts`), and says so in a toast — never silently. A bake's photo goes public only when the baker says yes to the prompt that follows the bake. Only content edits push; a favourite toggle does not.
 - **The free tier stores nothing server-side**: Free users must cost ~$0 to host. Cloud sync and backup are the paid tier. Never move free-tier data to the server for convenience.
 - **Client-generated IDs**: Records use client-generated ULIDs (`String` `_id`), not Mongo `ObjectId`, because offline-created records need identities before they reach a server.
 - **Soft deletes everywhere**: Every record carries `updatedAt` and `deletedAt`. Deletes are tombstones — sync depends on it.

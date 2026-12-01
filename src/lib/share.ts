@@ -1,5 +1,6 @@
 import type { Component } from './types';
 import { friendlyAmountText } from './quantities';
+import { ingredientSections } from './ingredients';
 import { cleanText, methodSteps } from './recipeText';
 
 /*
@@ -30,9 +31,12 @@ export function recipeAsText(
   scale = 1,
 ): string {
   const lines = [recipe.title, '', 'Ingredients'];
-  for (const ing of recipe.ingredients ?? []) {
-    const amount = friendlyAmountText(ing.quantity, ing.unit, scale);
-    lines.push(`- ${amount ? `${amount} ` : ''}${cleanText(ing.name)}`);
+  for (const { group, items } of ingredientSections(recipe.ingredients ?? [])) {
+    if (group) lines.push(group);
+    for (const { ing } of items) {
+      const amount = friendlyAmountText(ing.quantity, ing.unit, scale);
+      lines.push(`- ${amount ? `${amount} ` : ''}${cleanText(ing.name)}`);
+    }
   }
   const steps = methodSteps(recipe.instructions);
   if (steps.length) {
@@ -50,9 +54,12 @@ export function recipeAsText(
 /** The ingredients alone, as a checklist to paste into a notes app. */
 export function ingredientsAsText(recipe: { title: string; ingredients?: Component[] }, scale = 1): string {
   const lines = [recipe.title, ''];
-  for (const ing of recipe.ingredients ?? []) {
-    const amount = friendlyAmountText(ing.quantity, ing.unit, scale);
-    lines.push(`- [ ] ${amount ? `${amount} ` : ''}${cleanText(ing.name)}`);
+  for (const { group, items } of ingredientSections(recipe.ingredients ?? [])) {
+    if (group) lines.push(group);
+    for (const { ing } of items) {
+      const amount = friendlyAmountText(ing.quantity, ing.unit, scale);
+      lines.push(`- [ ] ${amount ? `${amount} ` : ''}${cleanText(ing.name)}`);
+    }
   }
   return lines.join('\n');
 }

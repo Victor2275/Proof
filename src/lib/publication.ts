@@ -31,26 +31,43 @@ export function creditFromUrl(url: string | undefined): string {
 }
 
 
+/** Already in the shared cookbook's photo store: the server keeps it as it is. */
+const SHARED_PHOTO = /(?:\/\/|\.)cloudinary\.com\//i;
+
+/** A photograph that can go public: the author's own from this device, or one already in the shared cookbook. */
+export const isPublishablePhoto = (ref: string) => isPhotoRef(ref) || SHARED_PHOTO.test(ref);
+
+/**
+ * Which photographs go public and which stay here. A picture hot-linked from
+ * another site is someone else's, and never goes. The author's own go first,
+ * so three imported pictures ahead of it cannot crowd out the one they took.
+ */
+export function splitPhotos(refs: string[], max = 3): { going: string[]; staying: string[] } {
+  const all = refs.filter(Boolean);
+  return {
+    going: all.filter(isPublishablePhoto).slice(0, max),
+    staying: all.filter((r) => !isPublishablePhoto(r)),
+  };
+}
+
 /**
  * The photographs as the server takes them: one stored on this device goes as
  * data (it is already compressed), a web address goes as itself — the server
  * keeps only the author's own, and says how many stayed behind.
  */
 export async function photosForPublishing(refs: string[], max = 3): Promise<string[]> {
+  const { going, staying } = splitPhotos(refs, max);
   const out: string[] = [];
-  for (const ref of refs.slice(0, max)) {
+  for (const ref of [...going, ...staying].slice(0, max)) {
     if (isPhotoRef(ref)) {
       const blob = await getPhotoBlob(ref);
       if (blob) out.push(await blobToDataUrl(blob));
-    } else if (ref) {
+    } else {
       out.push(ref);
     }
   }
   return out;
 }
-
-/** How many of a recipe's photographs are the author's own, from this device. */
-export const devicePhotoCount = (refs: string[]) => refs.slice(0, 3).filter((r) => isPhotoRef(r)).length;
 
 export async function publishBody(
   recipe: Recipe,

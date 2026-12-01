@@ -120,3 +120,29 @@ describe("baker's percentages", () => {
     expect(rows()[2]).toHaveTextContent('—');
   });
 });
+
+describe('a list the recipe divides into groups', () => {
+  const TRES_LECHES: Component[] = [
+    { name: 'vanilla extract', quantity: 1.5, unit: 'tsp' },
+    { name: 'heavy cream', quantity: 0.5, unit: 'cup', group: 'Leches topping' },
+    { name: 'vanilla extract', quantity: 0.5, unit: 'tsp', group: 'Leches topping' },
+    { name: 'vanilla extract', quantity: 0.5, unit: 'tsp', group: 'Whipped cream' },
+  ];
+
+  it('prints each group under its heading, and ticks the right row', async () => {
+    const user = userEvent.setup();
+    renderScreen(<Harness ingredients={TRES_LECHES} />);
+    const headings = screen.getAllByRole('heading', { level: 3 });
+    expect(headings.map((h) => h.textContent)).toEqual(['Leches topping', 'Whipped cream']);
+    // Still one tick per ingredient; the headings are not rows.
+    expect(rows()).toHaveLength(4);
+    await user.click(rows()[3]);
+    expect(rows()[3]).toHaveAttribute('aria-checked', 'true');
+    expect(rows()[2]).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('prints no heading for a list with no groups', () => {
+    renderScreen(<Harness />);
+    expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
+  });
+});

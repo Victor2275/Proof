@@ -16,6 +16,9 @@ vi.mock('../lib/api', async (importOriginal) => ({
     extractRecipe: vi.fn(),
     restructureRecipe: vi.fn(),
     readRecipePhoto: vi.fn(),
+    // The allowance is re-read after each AI call; a read that never answers leaves the account as it is.
+    me: vi.fn(() => new Promise(() => {})),
+    getMyPublications: vi.fn().mockResolvedValue({ items: [] }),
   },
 }));
 
@@ -122,9 +125,62 @@ describe('RecipeEditor', () => {
     expect(screen.getAllByRole('textbox', { name: 'Step 1 text' })).toHaveLength(1);
   });
 
+  it('groups ingredients under a heading, and a row moved past it joins the other group', async () => {
+    await seed('recipes', [
+      makeRecipe({
+        _id: 'r9',
+        title: 'Tres leches',
+        ingredients: [
+          { name: 'flour', quantity: 2, unit: 'cups' },
+          { name: 'heavy cream', quantity: 0.5, unit: 'cup', group: 'Topping' },
+        ],
+        instructions: ['Bake.'],
+      }),
+    ]);
+    renderExisting('r9');
+    const heading = await screen.findByRole('textbox', { name: 'Heading' });
+    expect(heading).toHaveValue('Topping');
+
+    // Renaming the heading renames the group of every row under it.
+    fireEvent.change(heading, { target: { value: 'Leches topping' } });
+    // A new row joins the last group; a new heading starts an empty one.
+    fireEvent.click(screen.getByRole('button', { name: 'Add an ingredient' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add a heading to the ingredients' }));
+    expect(screen.getAllByRole('textbox', { name: 'Heading' }).map((f) => (f as HTMLInputElement).value)).toEqual(['Leches topping', '']);
+
+    // Flour, moved down past the heading, joins the topping rather than swapping places.
+    fireEvent.click(screen.getAllByRole('button', { name: /Ingredient 1/ })[0]);
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Move down/ }));
+    expect(screen.getAllByRole('textbox', { name: 'Heading' })[0]).toHaveValue('Leches topping');
+    expect(screen.getByRole('textbox', { name: 'Ingredient 1' })).toHaveValue('flour');
+
+    // Removing a heading keeps its rows, under the group above.
+    fireEvent.click(screen.getByRole('button', { name: 'Remove the heading “Leches topping”' }));
+    expect(screen.getAllByRole('textbox', { name: 'Heading' })).toHaveLength(1);
+  });
+
+  it("marks a photo from another site as one that won't publish", async () => {
+    await seed('recipes', [makeRecipe({ _id: 'r8', title: 'Imported', imageUrls: ['https://someblog.example/cake.jpg'], instructions: ['Bake.'] })]);
+    renderExisting('r8');
+    expect(await screen.findByText("Won't publish")).toBeInTheDocument();
+  });
+
+  it('keeps what the form had where the AI answered nothing', async () => {
+    signInAs();
+    vi.mocked(api.restructureRecipe).mockResolvedValue({ title: 'Tidied', servings: null, description: '' } as never);
+    await renderNew();
+    fireEvent.change(screen.getByRole('textbox', { name: 'A line about it' }), { target: { value: 'Ours.' } });
+    fireEvent.click(screen.getByRole('button', { name: /Start from a link, text or a photograph/ }));
+    fireEvent.change(screen.getByRole('textbox', { name: "Or paste the recipe's text" }), { target: { value: 'Cake. Flour, eggs.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Tidy it into a recipe' }));
+    expect(await screen.findByDisplayValue('Tidied')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('Ours.')).toBeInTheDocument();
+    setAccount(null);
+  });
+
   it('adds a heading that groups the steps after it', async () => {
     await renderNew();
-    fireEvent.click(screen.getByRole('button', { name: 'Add a heading' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add a heading to the method' }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Section heading, line 1' }), { target: { value: 'The dough' } });
     expect(screen.getByRole('textbox', { name: 'Section heading, line 1' })).toHaveValue('The dough');
   });

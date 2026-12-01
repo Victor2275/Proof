@@ -5,6 +5,7 @@ import { bakePhotoUrls } from '../lib/bakePhotos';
 import { methodSteps } from '../lib/recipeText';
 import { useDeleteBakeLog, useRestoreRecord, useUpdateBakeLog, useUpdateRecipe } from '../lib/queries';
 import { useUndoableAction } from '../lib/useUndoableAction';
+import { useAutoPublish } from '../lib/autoPublish';
 import { Button, Field, MarginNote, Photo, Sheet, Stamp, Stars, useToast } from './ui';
 import SideBySideCompare from './SideBySideCompare';
 
@@ -33,6 +34,7 @@ const longDate = (iso: string) =>
 export default function BakeDetailSheet({ log, number, recipe, onClose, onEdit, onShareCard }: BakeDetailSheetProps) {
   const updateBakeLog = useUpdateBakeLog();
   const updateRecipe = useUpdateRecipe();
+  const autoPublish = useAutoPublish();
   const deleteBakeLog = useDeleteBakeLog();
   const restore = useRestoreRecord();
   const undoable = useUndoableAction();
@@ -76,7 +78,10 @@ export default function BakeDetailSheet({ log, number, recipe, onClose, onEdit, 
         id: recipe._id,
         data: { imageUrls: [photos[0], ...(recipe.imageUrls ?? []).filter((u) => u !== photos[0])] },
       });
-      toast.show({ message: 'This bake is now the cover photograph' });
+      // On a public recipe, a bake's photo goes public only if the baker says so.
+      if (!autoPublish.offerBakePhoto(recipe._id, photos[0], 'Cover set · publish it too?')) {
+        toast.show({ message: 'This bake is now the cover photograph' });
+      }
     } catch {
       toast.show({ message: "Couldn't set the cover photograph. Try again.", tone: 'fault' });
     }

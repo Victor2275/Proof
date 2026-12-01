@@ -1,5 +1,8 @@
 import { useMemo, useState, useEffect } from 'react';
-import type { Recipe } from '../lib/types';
+import type { Component, Recipe } from '../lib/types';
+import { ingredientSections } from '../lib/ingredients';
+import { amountForField } from '../lib/parseIngredient';
+import { sectionHeading } from '../lib/recipeText';
 import { Sheet, Button, cn } from './ui';
 
 /*
@@ -52,24 +55,42 @@ const FIELDS: FieldKey[] = [
   'instructions',
 ];
 
-/** The lines a value reads as, so current and proposed can be set side by side. */
-function toLines(key: FieldKey, value: unknown): string[] {
+/** One line of a reading; a heading prints as one, and is not counted. */
+interface Line {
+  text: string;
+  heading?: boolean;
+}
+
+/**
+ * The lines a value reads as, so current and proposed can be set side by side.
+ * Ingredient groups and method sections show as the headings they are: a
+ * proposal that only adds "Topping" over three rows must not read as two
+ * identical lists.
+ */
+function toLines(key: FieldKey, value: unknown): Line[] {
   if (value === undefined || value === null || value === '') return [];
   if (key === 'ingredients' && Array.isArray(value)) {
-    return value.map((i: any) => [i.quantity, i.unit, i.name].filter(Boolean).join(' ').trim());
+    return ingredientSections(value as Component[]).flatMap(({ group, items }) => [
+      ...(group ? [{ text: group, heading: true }] : []),
+      ...items.map(({ ing }) => ({ text: [amountForField(ing.quantity), ing.unit, ing.name].filter(Boolean).join(' ') })),
+    ]);
   }
   if (key === 'instructions' && Array.isArray(value)) {
-    return value.map((step: string, i: number) => `${i + 1}. ${step}`);
+    let n = 0;
+    return (value as string[]).map((step) => {
+      const heading = sectionHeading(step);
+      return heading ? { text: heading, heading: true } : { text: `${++n}. ${step}` };
+    });
   }
-  if (Array.isArray(value)) return value.map(String);
-  return [String(value)];
+  if (Array.isArray(value)) return value.map((v) => ({ text: String(v) }));
+  return [{ text: String(value) }];
 }
 
 function sameValue(a: unknown, b: unknown) {
   return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 }
 
-function Reading({ caption, lines }: { caption: string; lines: string[] }) {
+function Reading({ caption, lines }: { caption: string; lines: Line[] }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
       <span className="ui-label">{caption}</span>
@@ -77,11 +98,17 @@ function Reading({ caption, lines }: { caption: string; lines: string[] }) {
         <p className="text-sm text-ink-muted">Empty</p>
       ) : (
         <ul className="flex flex-col gap-1">
-          {lines.map((line, i) => (
-            <li key={i} className="break-words text-sm text-ink">
-              {line}
-            </li>
-          ))}
+          {lines.map((line, i) =>
+            line.heading ? (
+              <li key={i} className="font-title pt-2 text-[0.9375rem] italic text-ink-2">
+                {line.text}
+              </li>
+            ) : (
+              <li key={i} className="break-words text-sm text-ink">
+                {line.text}
+              </li>
+            ),
+          )}
         </ul>
       )}
     </div>

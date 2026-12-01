@@ -7,10 +7,13 @@ import RecipeHeader from './RecipeHeader';
 import { usePublications } from '../lib/queries';
 import { api, ApiError } from '../lib/api';
 import { setAccount, type Account } from '../lib/session';
-import { creditFromUrl, publicationState, publishBody } from '../lib/publication';
+import { creditFromUrl, photosForPublishing, publicationState, publishBody, splitPhotos } from '../lib/publication';
+import { pushedMessage, useAutoPublish } from '../lib/autoPublish';
+import { repo } from '../lib/repo';
+import { ToastProvider } from './ui';
 import { savePhoto } from '../lib/repo/photos';
 import type { Publication } from '../lib/types';
-import { makeRecipe, renderScreen } from '../test/utils';
+import { makeRecipe, renderScreen, seed } from '../test/utils';
 
 vi.mock('../lib/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/api')>()),
@@ -92,12 +95,12 @@ describe('the publish sheet', () => {
     renderScreen(<PublishSheet open onClose={() => {}} recipe={RYE} />);
 
     expect(screen.getByText(/goes into the shared cookbook as @ada/)).toBeInTheDocument();
-    expect(screen.getByText(/stay private until you publish again/)).toBeInTheDocument();
+    expect(screen.getByText('Saved edits update the public page.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Publish' }));
 
     expect(await screen.findByText('Live in the shared cookbook.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open the public page' })).toHaveAttribute('href', '/r/dark-rye');
-    expect(screen.getByText(/One photograph stayed behind/)).toBeInTheDocument();
+    expect(screen.getByText("Photos from other sites weren't published.")).toBeInTheDocument();
   });
 
   it('says a held recipe is waiting, with the reason', async () => {
@@ -184,5 +187,134 @@ describe('the publish chip and the sheet it opens', () => {
     renderChip();
     expect(screen.getByRole('button', { name: /Private · this device/ })).toBeInTheDocument();
     expect(api.getMyPublications).not.toHaveBeenCalled();
+  });
+});
+
+describe('photos on the publish sheet', () => {
+  it("shows a photo from another site as one that won't publish, and offers to add one", () => {
+    setAccount('tok', ADA);
+    renderScreen(<PublishSheet open onClose={() => {}} recipe={{ ...RYE, imageUrls: ['https://someblog.example/cake.jpg'] }} />);
+    expect(screen.getByText("Won't publish")).toBeInTheDocument();
+    expect(screen.getByText("Photos from other sites aren't published. Add your own.")).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add a photo' })).toBeInTheDocument();
+  });
+
+  it('asks for nothing more once a photo of your own will go', async () => {
+    setAccount('tok', ADA);
+    const ref = await savePhoto(new Blob(['crumb'], { type: 'image/webp' }));
+    renderScreen(<PublishSheet open onClose={() => {}} recipe={{ ...RYE, imageUrls: ['https://someblog.example/cake.jpg', ref] }} />);
+    expect(screen.queryByRole('button', { name: 'Add a photo' })).not.toBeInTheDocument();
+    expect(screen.getAllByText("Won't publish")).toHaveLength(1);
+  });
+
+  it("says your own photo failed, and why, instead of calling it someone else's", async () => {
+    const user = userEvent.setup();
+    setAccount('tok', ADA);
+    vi.mocked(api.publishRecipe).mockResolvedValue({ recipe: publication(), droppedPhotos: 0, failedPhotos: 1, photoProblem: 'storage' });
+    renderScreen(<PublishSheet open onClose={() => {}} recipe={RYE} />);
+    await user.click(screen.getByRole('button', { name: 'Publish' }));
+    expect(await screen.findByText("Your photo wasn't published: photo uploads are off on the server.")).toHaveClass('text-fault');
+    expect(screen.queryByText(/other sites/)).not.toBeInTheDocument();
+  });
+
+  it('sends your own photos first, so imported ones cannot crowd them out', async () => {
+    const ref = await savePhoto(new Blob(['crumb'], { type: 'image/webp' }));
+    const others = ['https://a.example/1.jpg', 'https://b.example/2.jpg', 'https://c.example/3.jpg'];
+    expect(splitPhotos([...others, ref, 'https://res.cloudinary.com/demo/x.jpg'])).toEqual({
+      going: [ref, 'https://res.cloudinary.com/demo/x.jpg'],
+      staying: others,
+    });
+    const photos = await photosForPublishing([...others, ref]);
+    expect(photos[0]).toMatch(/^data:image\/webp;base64,/);
+    expect(photos).toHaveLength(3);
+  });
+});
+
+describe('a public recipe follows its edits', () => {
+  beforeEach(() => {
+    vi.mocked(api.publishRecipe).mockReset();
+    vi.mocked(api.getMyPublications).mockResolvedValue({ items: [publication({ ownWords: true })] });
+  });
+
+  function Saver({ recipe }: { recipe: typeof RYE }) {
+    const autoPublish = useAutoPublish();
+    const [said, setSaid] = useState('');
+    return (
+      <>
+        <p>{autoPublish.isPublic(recipe._id) ? 'public' : 'private'}</p>
+        <button type="button" onClick={() => setSaid(String(autoPublish.afterSave(recipe)))}>
+          Save
+        </button>
+        <button type="button" onClick={() => autoPublish.offerBakePhoto(recipe._id, 'photo:bake', 'Bake logged · publish its photo?')}>
+          Log bake
+        </button>
+        <output>{said}</output>
+      </>
+    );
+  }
+  const renderSaver = (recipe = RYE) =>
+    renderScreen(
+      <ToastProvider>
+        <Saver recipe={recipe} />
+      </ToastProvider>,
+    );
+
+  it('pushes a saved edit under the credit it was published with, and says so', async () => {
+    const user = userEvent.setup();
+    setAccount('tok', ADA);
+    vi.mocked(api.publishRecipe).mockResolvedValue({ recipe: publication(), droppedPhotos: 0 });
+    renderSaver({ ...RYE, sourceUrl: 'https://someblog.example/rye' });
+    await screen.findByText('public');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Saved · public page updated')).toBeInTheDocument();
+    expect(api.publishRecipe).toHaveBeenCalledWith(expect.objectContaining({ sourceLocalId: 'r1', ownWords: true }));
+  });
+
+  it('leaves a private recipe alone', async () => {
+    const user = userEvent.setup();
+    setAccount('tok', ADA);
+    vi.mocked(api.getMyPublications).mockResolvedValue({ items: [] });
+    renderSaver();
+    await waitFor(() => expect(api.getMyPublications).toHaveBeenCalled());
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('false')).toBeInTheDocument();
+    expect(api.publishRecipe).not.toHaveBeenCalled();
+  });
+
+  it('says when the push failed, and offers to try again', async () => {
+    const user = userEvent.setup();
+    setAccount('tok', ADA);
+    vi.mocked(api.publishRecipe).mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ recipe: publication(), droppedPhotos: 0 });
+    renderSaver();
+    await screen.findByText('public');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Saved · public page not updated')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Saved · public page updated')).toBeInTheDocument();
+  });
+
+  it("asks before a bake's photo goes public, and publishes it only on yes", async () => {
+    const user = userEvent.setup();
+    setAccount('tok', ADA);
+    vi.mocked(api.publishRecipe).mockResolvedValue({ recipe: publication(), droppedPhotos: 0 });
+    await seed('recipes', [RYE]);
+    renderSaver();
+    await screen.findByText('public');
+    await user.click(screen.getByRole('button', { name: 'Log bake' }));
+    expect(screen.getByText('Bake logged · publish its photo?')).toBeInTheDocument();
+    expect(api.publishRecipe).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Publish photo' }));
+    expect(await screen.findByText('Cover set · public page updated')).toBeInTheDocument();
+    expect((await repo.getRecipe('r1'))?.imageUrls[0]).toBe('photo:bake');
+  });
+
+  it('reports where the public page stands after a push', () => {
+    const result = (over: Partial<Publication>, extra = {}) => ({ recipe: publication(over), droppedPhotos: 0, ...extra });
+    expect(pushedMessage(result({}))).toEqual({ message: 'Saved · public page updated', tone: 'ink' });
+    expect(pushedMessage(result({ moderation: { state: 'pending', reason: '' } })).message).toBe('Saved · public update waiting for review');
+    expect(pushedMessage(result({}, { failedPhotos: 1, photoProblem: 'size' }))).toEqual({
+      message: 'Saved · public page updated, but the photo is too large',
+      tone: 'fault',
+    });
   });
 });

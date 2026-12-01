@@ -4,6 +4,7 @@ import { Check, Minus, Plus, ShoppingBasket, Sparkles } from 'lucide-react';
 import type { Component, PantryItem, ShoppingItem } from '../lib/types';
 import { bakersMath } from '../lib/bakersMath';
 import { friendlyAmount, ingredientParts } from '../lib/quantities';
+import { ingredientSections } from '../lib/ingredients';
 import { cleanText } from '../lib/recipeText';
 import { usePantry, useShopping, useAddShoppingItems, useDeleteShoppingItems } from '../lib/queries';
 import { useUndoableAction } from '../lib/useUndoableAction';
@@ -22,7 +23,9 @@ import { Button, IconButton, cn } from './ui';
  * pantry" for someone who never set one up was ten lines of nothing.
  *
  * Serves is a stepper on the heading. Baker's percentages appear only for a
- * recipe whose flour is weighed, as a column of the same table.
+ * recipe whose flour is weighed, as a column of the same table. A list the
+ * recipe divides ("Topping", "Whipped cream") prints each group under its
+ * heading, in the same italic the method's sections use.
  */
 
 const EMPTY_PANTRY: PantryItem[] = [];
@@ -159,7 +162,15 @@ export default function IngredientList({ recipe, servings, onServingsChange, che
       ) : null}
 
       <ul className="flex flex-col">
-        {ingredients.map((ing, i) => {
+        {ingredientSections(ingredients).flatMap(({ group, items }, s) => [
+          ...(group
+            ? [
+                <li key={`group-${s}`} className="border-b border-rule pb-1.5 pt-5">
+                  <h3 className="font-title text-[1.1875rem] italic text-ink-2">{group}</h3>
+                </li>,
+              ]
+            : []),
+          ...items.map(({ ing, index: i }) => {
           const parts = ingredientParts(cleanText(ing.name), scale);
           const amount = friendlyAmount(ing.quantity, ing.unit, scale);
           const done = !!checked[i];
@@ -221,7 +232,8 @@ export default function IngredientList({ recipe, servings, onServingsChange, che
               ) : null}
             </li>
           );
-        })}
+          }),
+        ])}
       </ul>
 
       {percent && math.ok ? (

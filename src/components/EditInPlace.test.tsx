@@ -67,4 +67,32 @@ describe('the editor preview', () => {
     expect(preview).toHaveTextContent('⅔ cup');
     expect(preview).toHaveTextContent('Bake for 12 minutes.');
   });
+
+  it('writes groups as heading lines, and keeps them, even with the same line in two groups', async () => {
+    const user = userEvent.setup();
+    const cake = makeRecipe({
+      _id: 'r2',
+      title: 'Tres leches',
+      ingredients: [
+        { name: 'vanilla extract', quantity: 0.5, unit: 'tsp' },
+        { name: 'vanilla extract', quantity: 0.5, unit: 'tsp', group: 'Whipped cream' },
+      ],
+      instructions: ['Bake.'],
+    });
+    await seed('recipes', [cake]);
+    const onDone = vi.fn();
+    renderScreen(<EditInPlace recipe={cake} onDone={onDone} />);
+    const ingredients = screen.getByRole('textbox', { name: 'Ingredients' });
+    expect(ingredients).toHaveValue('½ tsp vanilla extract\n--- Whipped cream ---\n½ tsp vanilla extract');
+
+    await user.type(ingredients, '\n--- Garnish ---\npinch cinnamon');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    const saved = await repo.getRecipe('r2');
+    expect(saved?.ingredients.map((i) => [i.name, i.group ?? null])).toEqual([
+      ['vanilla extract', null],
+      ['vanilla extract', 'Whipped cream'],
+      ['pinch cinnamon', 'Garnish'],
+    ]);
+  });
 });

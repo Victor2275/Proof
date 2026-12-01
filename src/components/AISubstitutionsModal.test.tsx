@@ -10,6 +10,8 @@ vi.mock('../lib/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/api')>()),
   api: {
     getAISubstitutions: vi.fn(),
+    // The allowance is re-read after each AI call; a read that never answers leaves the account as it is.
+    me: vi.fn(() => new Promise(() => {})),
   },
 }));
 

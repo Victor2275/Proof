@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI, type GenerativeModel } from '@google/generative-ai';
+import { GoogleGenerativeAI, type GenerativeModel, type ResponseSchema } from '@google/generative-ai';
 
 /**
  * Models are tried in this order, all Flash-family so the free tier covers them.
@@ -22,10 +22,10 @@ const retired = new Set<string>();
 
 type Request = Parameters<GenerativeModel['generateContent']>[0];
 
-const getModel = (jsonMode = false) => {
+const getModel = (jsonMode = false, responseSchema?: ResponseSchema) => {
   if (!process.env.GEMINI_API_KEY) return null;
   const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-  const generationConfig = jsonMode ? { responseMimeType: 'application/json' } : undefined;
+  const generationConfig = jsonMode ? { responseMimeType: 'application/json', ...(responseSchema ? { responseSchema } : {}) } : undefined;
 
   return {
     async generateContent(request: Request) {
@@ -45,7 +45,8 @@ const getModel = (jsonMode = false) => {
   };
 };
 
-export const getFlashJsonModel = () => getModel(true);
+/** A model that answers in JSON; given a schema, in exactly that shape (structured output). */
+export const getFlashJsonModel = (responseSchema?: ResponseSchema) => getModel(true, responseSchema);
 
 export const isGeminiConfigured = (): boolean => !!process.env.GEMINI_API_KEY;
 

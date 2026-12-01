@@ -16,6 +16,7 @@ import { voiceCommandsEnabled, waveToAdvanceEnabled } from '../lib/settings';
 import { addActiveBakeNote, clearActiveBake, getActiveBake, restoreActiveBake, startActiveBake } from '../lib/activeBake';
 import { useActiveBake } from '../lib/useActiveBake';
 import { ingredientsForStep, scaleTargetGrams } from '../lib/stepIngredients';
+import { ingredientSections } from '../lib/ingredients';
 import { findTimers, startTimer } from '../lib/stepTimers';
 import { formatTimerClock, getRunningTimers, OPEN_TIMERS_EVENT, subscribeRunningTimers } from '../lib/timerBus';
 import RecipeDrawer from './RecipeDrawer';
@@ -167,7 +168,7 @@ export default function BakingMode() {
   };
 
   /* ── Voice ─────────────────────────────────────────────────────────── */
-  const stepIngredients = (s = step): Component[] => (recipe && s ? ingredientsForStep(s.text, recipe.ingredients) : []);
+  const stepIngredients = (s = step): Component[] => (recipe && s ? ingredientsForStep(s.text, recipe.ingredients, s.heading) : []);
   const speak = (text: string) => window.speechSynthesis?.speak(new SpeechSynthesisUtterance(text));
   const { listening, browserSupportsSpeechRecognition } = useSpeechRecognition({
     commands: [
@@ -619,7 +620,15 @@ export default function BakingMode() {
 
       <Sheet open={sheet === 'ingredients'} onClose={() => setSheet(null)} title="All ingredients" placement="bottom" detents flush>
         <ul className="divide-y divide-rule px-4">
-          {recipe.ingredients.map((ing, i) => (
+          {ingredientSections(recipe.ingredients).flatMap(({ group, items }, s) => [
+            ...(group
+              ? [
+                  <li key={`group-${s}`} className="font-title pb-1 pt-4 text-[1.0625rem] italic text-ink-2">
+                    {group}
+                  </li>,
+                ]
+              : []),
+            ...items.map(({ ing, index: i }) => (
             <li key={i}>
               <label className="flex min-h-12 cursor-pointer items-center gap-3 py-2">
                 <input
@@ -634,7 +643,8 @@ export default function BakingMode() {
                 </span>
               </label>
             </li>
-          ))}
+            )),
+          ])}
         </ul>
       </Sheet>
 

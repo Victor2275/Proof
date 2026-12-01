@@ -61,6 +61,41 @@ export const SCREENS: Screen[] = [
     },
   },
   { name: 'regular-recipe', who: 'regular', path: `/recipe/${regularRecipeId}`, owner: 'mid-bake', themes: ['light', 'dark'] },
+  {
+    name: 'regular-log-bake',
+    who: 'regular',
+    path: `/recipe/${regularRecipeId}`,
+    owner: 'mid-bake',
+    themes: ['light'],
+    steps: async (page) => {
+      await page.getByRole('button', { name: 'Log a bake' }).first().click();
+      await page.getByRole('dialog').first().waitFor();
+      await page.waitForTimeout(500);
+    },
+  },
+  {
+    name: 'regular-publish',
+    who: 'regular',
+    path: `/recipe/${regularRecipeId}`,
+    owner: 'link-follower',
+    themes: ['light'],
+    steps: async (page) => {
+      await page.getByRole('button', { name: /Private · this device|Public|Waiting for review|Held back/ }).first().click();
+      await page.getByRole('dialog').first().waitFor();
+      await page.waitForTimeout(500);
+    },
+  },
+  {
+    name: 'regular-recipe-menu',
+    who: 'regular',
+    path: `/recipe/${regularRecipeId}`,
+    owner: 'mid-bake',
+    themes: ['light'],
+    steps: async (page) => {
+      await page.getByRole('button', { name: 'More actions' }).first().click();
+      await page.waitForTimeout(400);
+    },
+  },
   { name: 'regular-baking-mode', who: 'regular', path: `/recipe/${regularRecipeId}/bake`, owner: 'mid-bake', themes: ['light', 'dark'] },
   { name: 'regular-bakes-journal', who: 'regular', path: '/bakes', owner: 'mid-bake', themes: ['light', 'dark'] },
   { name: 'regular-bakes-by-recipe', who: 'regular', path: '/bakes?view=recipe', owner: 'mid-bake', themes: ['light'] },
