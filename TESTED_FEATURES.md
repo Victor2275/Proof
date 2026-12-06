@@ -422,6 +422,7 @@ Rebuilt as the bake sheet: see section 18.
 - [ ] **Pasted list**: pasting three ingredient lines into one name makes three rows with amount, unit and name split.
 - [ ] **Row menu**: each ingredient and step row's ⋯ moves it up or down, links a recipe to it, or removes it; a `--- Crust ---` line shows as a heading.
 - [ ] **Start from a link, text or a photograph**: the disclosure imports a URL, tidies pasted text with the AI, and opens Photograph a page.
+- [ ] **Reset from a link**: editing a recipe imported from a URL, Reset from a link is filled in with that URL. Reset from the page asks first; Cancel changes nothing; Reset replaces the title, ingredients and method and keeps the notes. Leaving without Save leaves the recipe as it was.
 - [ ] **Two panes**: at 1280px and wider the editor shows "As it will read" beside the form, following each keystroke.
 - [ ] **Edit here**: on your own recipe, ⋯ → Edit here makes the title, headnote, ingredients and steps editable in place; Save keeps the changes, Cancel drops them.
 - [ ] **To buy by aisle**: add flour, milk and frozen peas; they appear under Flour, grains and bread, Dairy and eggs, and Frozen; "zzz" goes under Everything else.

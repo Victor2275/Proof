@@ -313,6 +313,49 @@ describe('RecipeEditor', () => {
     spy.mockRestore();
   });
 
+  describe('resetting an existing recipe from a link', () => {
+    beforeEach(async () => {
+      void signInAs();
+      await seed('recipes', [
+        { ...STIR_FRY, labNotes: 'Less chilli next time.', sourceUrl: 'https://example.com/stir-fry', ingredients: [{ name: 'prawns', quantity: 300, unit: 'g' }] },
+      ]);
+    });
+    afterEach(() => setAccount(null));
+
+    it('warns first, then replaces the recipe with the page and keeps the notes', async () => {
+      vi.mocked(api.extractRecipe).mockResolvedValue({ title: 'Better stir-fry', ingredients: [{ name: 'tofu', quantity: 200, unit: 'g' }] });
+      renderExisting();
+      await waitFor(() => expect(screen.getByPlaceholderText(/72-Hour Sourdough/i)).toHaveValue('Prawn stir-fry'));
+
+      fireEvent.click(screen.getByRole('button', { name: /Reset from a link/ }));
+      // The page it came from is filled in.
+      expect(screen.getByRole('textbox', { name: 'Recipe URL' })).toHaveValue('https://example.com/stir-fry');
+      fireEvent.click(screen.getByRole('button', { name: 'Reset from the page' }));
+
+      // Nothing is read until the warning is accepted.
+      expect(await screen.findByRole('dialog', { name: 'Reset this recipe?' })).toBeInTheDocument();
+      expect(api.extractRecipe).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+
+      await waitFor(() => expect(screen.getByPlaceholderText(/72-Hour Sourdough/i)).toHaveValue('Better stir-fry'));
+      expect(api.extractRecipe).toHaveBeenCalledWith('https://example.com/stir-fry');
+      expect(screen.getByRole('textbox', { name: 'Ingredient 1' })).toHaveValue('tofu');
+      expect(screen.queryByRole('textbox', { name: 'Ingredient 2' })).not.toBeInTheDocument();
+      expect(screen.getByDisplayValue('Less chilli next time.')).toBeInTheDocument();
+    });
+
+    it('leaves the recipe alone when the warning is cancelled', async () => {
+      renderExisting();
+      await waitFor(() => expect(screen.getByPlaceholderText(/72-Hour Sourdough/i)).toHaveValue('Prawn stir-fry'));
+      fireEvent.click(screen.getByRole('button', { name: /Reset from a link/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Reset from the page' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+
+      expect(api.extractRecipe).not.toHaveBeenCalled();
+      expect(screen.getByPlaceholderText(/72-Hour Sourdough/i)).toHaveValue('Prawn stir-fry');
+    });
+  });
+
   /*
    * The time fields were `type="number"` while 199 of the 203 live recipes
    * store "20 mins" / "30 mins", so the browser rendered them empty and any

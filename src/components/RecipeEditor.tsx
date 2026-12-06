@@ -89,6 +89,25 @@ function draftOf(recipe: Recipe): Draft<Recipe> {
   return draft;
 }
 
+/**
+ * An existing recipe reset from a web page: the page's title, ingredients,
+ * method and times replace the recipe's, and step links go with the old steps.
+ * The baker's own notes, folder and photos stay (the page's photo is used only
+ * when the recipe has none).
+ */
+function resetFromPage(prev: Draft<Recipe>, page: Partial<Recipe>, sourceUrl: string): Draft<Recipe> {
+  return {
+    ...BLANK,
+    ...page,
+    imageUrls: prev.imageUrls?.length ? prev.imageUrls : page.imageUrls ?? [],
+    labNotes: prev.labNotes,
+    folder: prev.folder,
+    forkedFrom: prev.forkedFrom,
+    instructionLinks: [],
+    sourceUrl,
+  };
+}
+
 /** "3:42 pm" today, "Oct 24, 3:42 pm" before. */
 function draftTime(iso: string) {
   const at = new Date(iso);
@@ -106,6 +125,8 @@ export default function RecipeEditor() {
   const [extractUrl, setExtractUrl] = useState('');
   const [extracting, setExtracting] = useState(false);
   const [extractError, setExtractError] = useState('');
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [showReset, setShowReset] = useState(false);
   const [searchParams] = useSearchParams();
   // New → "Paste a link or text" opens the editor with the import already open.
   const [showExtract, setShowExtract] = useState(() => ['paste', 'photo'].includes(searchParams.get('start') ?? ''));
@@ -329,12 +350,23 @@ export default function RecipeEditor() {
       setAiGate('Import from a URL');
       return;
     }
+    // An existing recipe is replaced, not merged: warn first.
+    if (id) {
+      setConfirmReset(true);
+      return;
+    }
+    await readPage();
+  };
+
+  const readPage = async () => {
+    setConfirmReset(false);
     setExtracting(true);
     setExtractError('');
     try {
       const data = await api.extractRecipe(extractUrl);
       // The source travels with the recipe: publishing it later asks for credit (Phase 3).
-      setRecipe((prev) => ({ ...prev, ...data, sourceUrl: data.sourceUrl || extractUrl }));
+      const sourceUrl = data.sourceUrl || extractUrl;
+      setRecipe((prev) => (id ? resetFromPage(prev, data, sourceUrl) : { ...prev, ...data, sourceUrl }));
       setExtractUrl('');
       void refreshAccount();
     } catch (err: any) {
@@ -699,7 +731,53 @@ export default function RecipeEditor() {
               <AiAllowance />
             </div>
           </Disclosure>
-        ) : null}
+        ) : (
+          <Disclosure
+            open={showReset}
+            onOpenChange={(open) => {
+              setShowReset(open);
+              // The page it came from is the likeliest one to reset from.
+              if (open && !extractUrl && recipe.sourceUrl) setExtractUrl(recipe.sourceUrl);
+            }}
+            summary={<span className="font-title text-xl text-ink">Reset from a link</span>}
+          >
+            <div className="flex flex-col gap-3 pt-3 sm:flex-row sm:items-end">
+              <Field
+                label="Recipe URL"
+                type="url"
+                className="flex-1"
+                placeholder="https://www.allrecipes.com/..."
+                value={extractUrl}
+                onChange={(e) => setExtractUrl(e.target.value)}
+                disabled={extracting}
+                error={extractError || undefined}
+              />
+              <Button onClick={handleExtract} busy={extracting} disabled={!extractUrl} icon={<Download className="h-4 w-4" aria-hidden="true" />}>
+                {extracting ? 'Reading' : 'Reset from the page'}
+              </Button>
+            </div>
+          </Disclosure>
+        )}
+
+        <Sheet
+          open={confirmReset}
+          onClose={() => setConfirmReset(false)}
+          title="Reset this recipe?"
+          size="sm"
+          footer={
+            <div className="flex justify-end gap-3">
+              <Button onClick={() => setConfirmReset(false)}>Cancel</Button>
+              <Button variant="danger" onClick={() => void readPage()}>
+                Reset
+              </Button>
+            </div>
+          }
+        >
+          <p className="font-prose text-ink-2">
+            The title, ingredients, method and times will be replaced with what the page says. Notes, folder and photos stay.
+            Nothing is saved until you press Save.
+          </p>
+        </Sheet>
 
         <BasicInfoForm
           recipe={recipe}

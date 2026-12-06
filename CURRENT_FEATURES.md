@@ -387,6 +387,7 @@ The editor, Shop, Discover, Settings and the 404 in the cookbook's own words, wi
 - **A pasted list splits into rows** (change 118): pasting "2 cups flour / ½ tsp salt / 3 eggs, beaten" into one ingredient name makes one row each, split into amount, unit and name.
 - **Section headings and rows**: a `--- Crust ---` line edits as a heading. Each row's ⋯ (`RowMenu`) offers Move up, Move down, Link a recipe to it and Remove.
 - **Start from a link, text or a photograph** (change 117): one disclosure for a URL import, pasted text read by the AI (`api.restructureRecipe`), and Photograph a page.
+- **Reset from a link**: an existing recipe's editor offers the same URL import, filled in with its `sourceUrl`. A sheet warns first; then the page's title, ingredients, method and times replace the recipe's, while its notes, folder and photos stay. Nothing is saved until Save.
 - **Two panes on a wide screen** (change 120): at `xl` the form sits beside a live "As it will read" preview (`RecipePreview`).
 
 **Edit here** (change 119, `EditInPlace`)
