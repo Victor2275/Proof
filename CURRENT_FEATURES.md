@@ -68,7 +68,7 @@ Rebuilt as the cookbook home in the UI overhaul, Phase 4: see section 19. Still 
 ## 2c. Photo plates (Phase 2a)
 - **`RecipePlate` primitive**: A square, fixed-ratio image plate bordered by the panel's own hairline rule — a specimen mounted on the faceplate, not a floating card with a shadow. Three sizes: `row` (beside a pattern row), `tile` (a smart-shelf tile), `hero` (the framed plate on a recipe, sized by its wrapper).
 - **Lazy and fault-tolerant**: Images are `loading="lazy"`, so a 203-row library does not fetch 203 photographs on first paint, and a dead URL falls back to the unlit plate instead of a broken-image glyph. The footprint is identical with or without a photograph, so a row's geometry never shifts.
-- **Adopted by gallery tiles, smart shelves and the Recipe Viewer**: The amendment behind this is recorded in [REWORK_PLAN.md](REWORK_PLAN.md) — every recipe in the live library has exactly one final-product photograph, so the original assumption of uneven coverage was paying for a cold first screen to solve a problem that does not exist.
+- **Adopted by gallery tiles, smart shelves and the Recipe Viewer**: The amendment behind this is recorded in [REWORK_PLAN.md](docs/archive/REWORK_PLAN.md) — every recipe in the live library has exactly one final-product photograph, so the original assumption of uneven coverage was paying for a cold first screen to solve a problem that does not exist.
 - **Step keys are capped as well as floored**: A recipe deriving only three phases used to stretch each key across a third of the row, where a 200px-wide rectangle stops reading as a key. Keys now have a maximum width, so the row shortens when there is less to play.
 
 ## 3a. Recipe Viewer (Phase 3)

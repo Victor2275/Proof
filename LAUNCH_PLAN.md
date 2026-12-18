@@ -211,7 +211,7 @@ because they are invisible until a second user exists. Known already:
 
 **A4. Design language — settled, but finish the cleanup.** This was an open contradiction
 until CLAUDE.md was rewritten; it is now decided and needs no re-litigation. The design
-language is the **Step Row system** ([REWORK_PLAN.md](REWORK_PLAN.md)) — an early-80s
+language is the **Step Row system** ([REWORK_PLAN.md](docs/archive/REWORK_PLAN.md)) — an early-80s
 rhythm machine, colour strictly temporal (red = happening *now*, one per screen), one ban
 (no glow except a lit key), two materials (`--faceplate`, `.scrim`). **Black & Gold and
 glassmorphism were deliberately removed. Do not restore any of it.**
