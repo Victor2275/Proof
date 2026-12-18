@@ -130,7 +130,7 @@ Rebuilt as the bake sheet: see section 18.
 - [ ] **375px floor**: no horizontal scroll on any of the ten routes.
 - [ ] **Safe areas on a real Android device**: the tab bar, the toast and the notice bars clear the gesture bar; the recipe drawer's last row is not under it. *(Only simulated so far.)*
 - [ ] **Signal control contrast**: "Start recipe" is legible at arm's length in both themes.
-- [ ] **App icon**: install the PWA and confirm the step-row mark appears; rebuild the APK and confirm the launcher icon is not the old chef's hat.
+- [ ] **App icon and share image**: the browser tab, an installed PWA and a rebuilt APK's launcher icon all show the ink book with the paprika ribbon; the APK's splash is the same mark on paper, or on charcoal in dark mode. `public/og.png` shows the mark, "Proof" and its one line.
 - [ ] **Offline fonts**: load with the network off and confirm no request to fonts.googleapis.com and no fallback typeface.
 - [ ] **PWA splash**: a cold start shows black, not a white flash.
 - [ ] **Baking Mode reports in the panel**: force a scale failure and a bake-log failure; both appear as a bar under the head, neither is a browser dialog, and typed notes survive.

@@ -147,6 +147,15 @@ describe('the themes', () => {
     expect(config).toMatch(/background_color: '#fbf7f0'/);
   });
 
+  it('draws the app icon in paper, ink and the accent', () => {
+    const favicon = read('public/favicon.svg').toLowerCase();
+    expect(favicon).toContain(token(lightBlock, 'paper').toLowerCase());
+    expect(favicon).toContain(token(lightBlock, 'ink').toLowerCase());
+    expect(favicon).toContain(token(lightBlock, 'accent').toLowerCase());
+    expect(favicon).not.toMatch(/#000000|#ff3b30/);
+    expect(read('index.html')).toMatch(/rel="mask-icon"[^>]*color="#b5391f"/);
+  });
+
   it('themes the browser surfaces it does not draw', () => {
     expect(indexCss).toMatch(/::selection/);
     expect(indexCss).toMatch(/caret-color/);

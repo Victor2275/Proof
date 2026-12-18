@@ -1,112 +1,98 @@
 /**
- * Generates Proof's app icons from the design tokens.
+ * Generates Proof's app icons and share image from the design tokens.
  *
- * Provenance for every shipping raster, which the direction contract requires:
- * nothing here is hand-painted, so re-running this reproduces the icons exactly
- * and changing a token changes them honestly.
+ * The mark is a closed book with a paprika ribbon bookmark: ink on paper, the
+ * same furniture as the ribbon on "Pick up where you left off". It is drawn once
+ * as SVG and rendered to every raster size by Chromium, so re-running this
+ * reproduces the files exactly and changing a token changes all of them.
  *
- * The mark is the step row — four keys, two complete, one lit red for *now*,
- * one not yet reached. It is the product's thesis in one glyph: a recipe is a
- * pattern and a bake is that pattern running. It also survives being shrunk,
- * because at 48px it is still four bars with one of them red, which no other
- * cookbook app's icon looks like.
- *
- * The icons it replaces were a gold chef's hat from the Black & Gold world this
- * design deliberately replaced — and they were not being served at all: the PWA
- * manifest named files that did not exist, so an installed Proof had no icon.
+ * The mark sits inside the 80% safe circle that Android masks adaptive icons
+ * to, so the maskable icon is the same file as the plain one.
  *
  *   node scripts/generate-icons.mjs
  */
-import { Jimp, intToRGBA, rgbaToInt } from 'jimp';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-/* Straight from src/index.css. Dark is the default theme, so it is the icon. */
-const GROUND = '#000000';
-const KEY_DONE = '#57564f';
-const KEY_NOW = '#ff3b30';
-const KEY_UNLIT = '#2a2a2a';
+/* From src/index.css. */
+const PAPER = '#FBF7F0';
+const INK = '#1F1A17';
+const INK_MUTED = '#6B6159';
+const PAPRIKA = '#B5391F';
+const LIGHT = { ground: PAPER, ink: INK, ribbon: PAPRIKA };
+const DARK = { ground: '#16120F', ink: '#F1E9DC', ribbon: '#E26A4A' };
+const MONO = { ground: null, ink: 'black', ribbon: 'black' };
 
-/** The row, left to right: what has happened, what is happening, what has not. */
-const KEYS = [KEY_DONE, KEY_DONE, KEY_NOW, KEY_UNLIT];
-
-const hex = (h) => {
-  const n = h.replace('#', '');
-  return rgbaToInt(
-    parseInt(n.slice(0, 2), 16),
-    parseInt(n.slice(2, 4), 16),
-    parseInt(n.slice(4, 6), 16),
-    255,
+/** The mark on a 64-unit grid. */
+function mark({ ink, ribbon } = LIGHT) {
+  return (
+    `<rect x="16" y="14" width="32" height="38" rx="3" fill="none" stroke="${ink}" stroke-width="4"/>` +
+    `<path d="M33 11h9v27l-4.5-4.5L33 38z" fill="${ribbon}"/>`
   );
-};
-
-/**
- * Draws the row at any size.
- *
- * Proportions are fractions of the canvas rather than fixed pixels, so the
- * 192px icon is the 512px icon and not a squashed cousin. The row occupies 70%
- * of the width, which keeps it inside the 80% safe circle Android masks
- * adaptive icons to.
- */
-function drawRow(image, size) {
-  const rowWidth = Math.round(size * 0.7);
-  const gap = Math.max(1, Math.round(size * 0.022));
-  const keyWidth = Math.round((rowWidth - gap * (KEYS.length - 1)) / KEYS.length);
-  const keyHeight = Math.round(size * 0.32);
-  const left = Math.round((size - (keyWidth * KEYS.length + gap * (KEYS.length - 1))) / 2);
-  const top = Math.round((size - keyHeight) / 2);
-
-  KEYS.forEach((colour, i) => {
-    const x0 = left + i * (keyWidth + gap);
-    const fill = hex(colour);
-    for (let y = top; y < top + keyHeight; y += 1) {
-      for (let x = x0; x < x0 + keyWidth; x += 1) {
-        image.setPixelColor(fill, x, y);
-      }
-    }
-  });
 }
 
-async function png(size, file) {
-  const image = new Jimp({ width: size, height: size, color: hex(GROUND) });
-  drawRow(image, size);
-  const buffer = await image.getBuffer('image/png');
-  await writeFile(resolve(root, file), buffer);
-  const { r, g, b } = intToRGBA(image.getPixelColor(Math.round(size / 2), Math.round(size / 2)));
-  console.log(`${file}  ${size}x${size}  centre rgb(${r},${g},${b})`);
+function iconSvg(theme = LIGHT) {
+  const ground = theme.ground ? `<rect width="64" height="64" fill="${theme.ground}"/>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${ground}${mark(theme)}</svg>\n`;
 }
 
-/* The favicon and the pinned-tab mark are vector: a favicon is drawn at 16px,
- * where four hand-placed rectangles beat four resampled ones. */
-function svg({ monochrome }) {
-  const keys = KEYS.map((colour, i) => {
-    const x = 6 + i * 13;
-    const fill = monochrome ? 'black' : colour;
-    return `<rect x="${x}" y="16" width="11" height="32" rx="1" fill="${fill}"/>`;
-  }).join('');
-  const ground = monochrome ? '' : `<rect width="64" height="64" fill="${GROUND}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${ground}${keys}</svg>\n`;
+async function fontFace(family, file, weight) {
+  const data = await readFile(resolve(root, 'public/fonts', file));
+  return `@font-face{font-family:'${family}';src:url(data:font/woff2;base64,${data.toString('base64')}) format('woff2');font-weight:${weight};}`;
 }
 
-await mkdir(resolve(root, 'public'), { recursive: true });
+/** The share card for links to the site: the mark, the name, one line. */
+async function shareHtml() {
+  const faces =
+    (await fontFace('Fraunces', 'fraunces-latin-variable.woff2', '100 900')) +
+    (await fontFace('Source Serif 4', 'source-serif-4-latin-variable.woff2', '200 900'));
+  return `<!doctype html><html><head><style>${faces}
+    html,body{margin:0;width:1200px;height:630px;background:${PAPER};}
+    body{display:flex;align-items:center;gap:48px;padding:0 96px;box-sizing:border-box;}
+    svg{width:220px;height:220px;flex:none;}
+    h1{font:600 120px/1 'Fraunces';color:${INK};margin:0 0 20px;}
+    p{font:400 36px/1.3 'Source Serif 4';color:${INK_MUTED};margin:0;}
+  </style></head><body>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${mark()}</svg>
+    <div><h1>Proof</h1><p>A cookbook and bake log for home bakers.</p></div>
+  </body></html>`;
+}
 
-/*
- * The Capacitor source. `npx capacitor-assets generate` reads assets/logo.png
- * and writes the Android launcher icons from it, so leaving the old artwork
- * there would have put the gold chef's hat back on the phone's home screen the
- * next time anyone built the APK.
- */
-await mkdir(resolve(root, 'assets'), { recursive: true });
-await png(1024, 'assets/logo.png');
+const browser = await chromium.launch();
 
-await png(512, 'public/pwa-512x512.png');
-await png(192, 'public/pwa-192x192.png');
-await png(180, 'public/apple-touch-icon.png');
+async function render(html, width, height, file) {
+  const page = await browser.newPage({ viewport: { width, height } });
+  await page.setContent(html);
+  await page.evaluate(() => document.fonts.ready);
+  await mkdir(dirname(resolve(root, file)), { recursive: true });
+  await page.screenshot({ path: resolve(root, file), type: 'png' });
+  await page.close();
+  console.log(`${file}  ${width}x${height}`);
+}
 
-await writeFile(resolve(root, 'public/favicon.svg'), svg({ monochrome: false }));
+async function icon(size, file, theme = LIGHT) {
+  const svg = iconSvg(theme).replace('<svg ', `<svg width="${size}" height="${size}" `);
+  await render(`<!doctype html><body style="margin:0">${svg}</body>`, size, size, file);
+}
+
+try {
+  // Capacitor's sources: `npm run icons:android` writes the Android launcher
+  // icons and splash screens from these two.
+  await icon(1024, 'assets/logo.png');
+  await icon(1024, 'assets/logo-dark.png', DARK);
+  await icon(512, 'public/pwa-512x512.png');
+  await icon(192, 'public/pwa-192x192.png');
+  await icon(180, 'public/apple-touch-icon.png');
+  await render(await shareHtml(), 1200, 630, 'public/og.png');
+} finally {
+  await browser.close();
+}
+
+await writeFile(resolve(root, 'public/favicon.svg'), iconSvg());
 console.log('public/favicon.svg');
-await writeFile(resolve(root, 'public/masked-icon.svg'), svg({ monochrome: true }));
+await writeFile(resolve(root, 'public/masked-icon.svg'), iconSvg(MONO));
 console.log('public/masked-icon.svg');
