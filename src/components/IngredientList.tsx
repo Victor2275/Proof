@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import Fuse from 'fuse.js';
 import { Check, Minus, Plus, ShoppingBasket, Sparkles } from 'lucide-react';
 import type { Component, PantryItem, ShoppingItem } from '../lib/types';
 import { bakersMath } from '../lib/bakersMath';
 import { friendlyAmount, ingredientParts } from '../lib/quantities';
 import { ingredientSections } from '../lib/ingredients';
 import { cleanText } from '../lib/recipeText';
+import { pantryMatcher } from '../lib/ingredientNames';
 import { usePantry, useShopping, useAddShoppingItems, useDeleteShoppingItems } from '../lib/queries';
 import { useUndoableAction } from '../lib/useUndoableAction';
 import { haptic } from '../lib/haptics';
@@ -58,9 +58,9 @@ export default function IngredientList({ recipe, servings, onServingsChange, che
   const have = useMemo(() => {
     const set = new Set<number>();
     if (!pantry.length) return set;
-    const fuse = new Fuse(pantry, { keys: ['name'], threshold: 0.35 });
+    const has = pantryMatcher(pantry);
     ingredients.forEach((ing, i) => {
-      if (fuse.search(ingredientParts(cleanText(ing.name)).name).length) set.add(i);
+      if (has(ing.name)) set.add(i);
     });
     return set;
   }, [ingredients, pantry]);

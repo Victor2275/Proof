@@ -86,6 +86,7 @@ export async function publishBody(
     folder: recipe.folder,
     ingredients: recipe.ingredients,
     instructions: recipe.instructions,
+    stepIngredients: recipe.stepIngredients ?? [],
     photos: await photosForPublishing(recipe.imageUrls ?? []),
     sourceUrl: recipe.sourceUrl,
     sourceAttribution: credit.sourceAttribution.trim() || undefined,

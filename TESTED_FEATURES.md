@@ -530,3 +530,27 @@ Rebuilt as the bake sheet: see section 18.
 - [ ] **Add a photo from the sheet**: Add a photo in the publish sheet saves the photo to the recipe; Publish puts it on the public page.
 - [ ] **Own photo first**: a recipe with three imported photos and one of your own publishes your own.
 - [ ] **Photo storage off**: with no Cloudinary on the server, publishing your own photo says "Your photo wasn't published: photo uploads are off on the server."
+
+## 29. Ingredient matching by words; a step's ingredients chosen by hand
+- [ ] **Only flour**: a recipe whose only flour is Bread flour, with a step "Add the flour": Baking Mode's You need lists the bread flour.
+- [ ] **Two flours**: with Bread flour and Whole wheat flour and no headings, "Add the flour" lists neither; under a method heading that matches one flour's ingredient group, it lists that one.
+- [ ] **Egg nog**: a recipe with Eggs and Egg nog: "Pour in the egg nog" lists only the egg nog; "Whisk the egg into the egg nog" lists both.
+- [ ] **Different product**: a recipe with Peanut butter and Sugar: "Cream the butter and sugar" lists only the sugar.
+- [ ] **Almond flour**: a recipe whose only flour is Almond flour, with a step "Fold in the flour": You need lists the almond flour.
+- [ ] **Squeeze the lemon**: a recipe with Lemon juice: "Squeeze in the lemon" lists the lemon juice; with Lemon juice and Lemon zest, "Grate the lemon" lists the zest.
+- [ ] **Sugar means granulated**: a recipe with Granulated sugar and Light brown sugar: "Add the sugar" lists the granulated sugar.
+- [ ] **Synonyms**: a step saying "AP flour" lists All-purpose flour; "icing sugar" lists Confectioners' sugar.
+- [ ] **Pantry kinds**: with Bread flour in the cupboard, a recipe's Flour reads "✓ have"; with Flour in the cupboard, Bread flour does too; Rye flour in the cupboard leaves Bread flour unticked.
+- [ ] **Pantry parts**: Eggs in the cupboard tick Egg yolks; Lemons tick Lemon juice.
+- [ ] **Pantry different products**: Peanut butter in the cupboard leaves Butter unticked; Oat milk leaves Milk unticked; Malt leaves Salt unticked.
+- [ ] **Pantry variety words**: Salted butter ticks Unsalted butter; Instant yeast ticks Active dry yeast.
+- [ ] **Can make now and Shop**: the cookbook's Can make now and Add missing to Shop agree with the "✓ have" marks above.
+- [ ] **Uses chips**: in the editor, each step shows "Uses" with its guessed ingredients, or "nothing".
+- [ ] **Choose by hand**: press a step's Uses, tick Salt, Save: the step reads "Salt · chosen by hand"; save the recipe; Baking Mode's You need on that step lists only the salt.
+- [ ] **Match automatically**: on a chosen step, Match automatically brings back the guess.
+- [ ] **Guess saved unchanged**: open a step's Uses and Save without changing anything: the step stays automatic (no "chosen by hand").
+- [ ] **Choice follows the step**: move a chosen step up or drag it elsewhere: its choice moves with it; remove a step: the choices of the steps after it stay on their steps.
+- [ ] **Choice follows a rename**: rename an ingredient a step chose: the chip shows the new name.
+- [ ] **Reset clears choices**: reset a recipe with chosen steps from a link: no step reads "chosen by hand".
+- [ ] **Published choices**: publish a recipe with a chosen step, save it to another account's cookbook, and open Baking Mode on the copy: that step lists the chosen ingredients.
+- [ ] **Synced choices**: on a Pro account, choose a step's ingredients on one device; after sync the other device's editor shows the same choice.

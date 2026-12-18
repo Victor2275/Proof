@@ -121,6 +121,7 @@ export interface PublishBody {
   folder?: string;
   ingredients: Recipe['ingredients'];
   instructions: string[];
+  stepIngredients?: Recipe['stepIngredients'];
   photos: string[];
   sourceUrl?: string;
   sourceAttribution?: string;

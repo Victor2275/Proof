@@ -15,7 +15,7 @@ import { useUndoableAction } from '../lib/useUndoableAction';
 import { voiceCommandsEnabled, waveToAdvanceEnabled } from '../lib/settings';
 import { addActiveBakeNote, clearActiveBake, getActiveBake, restoreActiveBake, startActiveBake } from '../lib/activeBake';
 import { useActiveBake } from '../lib/useActiveBake';
-import { ingredientsForStep, scaleTargetGrams } from '../lib/stepIngredients';
+import { scaleTargetGrams, stepUses } from '../lib/stepIngredients';
 import { ingredientSections } from '../lib/ingredients';
 import { findTimers, startTimer } from '../lib/stepTimers';
 import { formatTimerClock, getRunningTimers, OPEN_TIMERS_EVENT, subscribeRunningTimers } from '../lib/timerBus';
@@ -168,7 +168,7 @@ export default function BakingMode() {
   };
 
   /* ── Voice ─────────────────────────────────────────────────────────── */
-  const stepIngredients = (s = step): Component[] => (recipe && s ? ingredientsForStep(s.text, recipe.ingredients, s.heading) : []);
+  const stepIngredients = (s = step): Component[] => (recipe && s ? stepUses(recipe, s) : []);
   const speak = (text: string) => window.speechSynthesis?.speak(new SpeechSynthesisUtterance(text));
   const { listening, browserSupportsSpeechRecognition } = useSpeechRecognition({
     commands: [

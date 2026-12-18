@@ -97,6 +97,7 @@ describe('the repository', () => {
       _id: 'p1', slug: 'focaccia', title: 'Focaccia', description: 'Oily.', imageUrls: ['https://cdn.example/f.jpg'],
       servings: null, difficulty: '', prepTime: '20', cookTime: '25', tags: ['bread'], folder: 'Breads',
       ingredients: [{ name: 'Flour', quantity: 500, unit: 'g' }], instructions: ['Mix.'],
+      stepIngredients: [{ stepIndex: 0, ingredients: [{ name: 'Flour' }] }],
       authorHandle: 'proof', sourceAttribution: '', publishedAt: '2026-08-01T00:00:00.000Z',
     };
     const copy = await repo.forkPublished(published);
@@ -105,6 +106,8 @@ describe('the repository', () => {
     expect(copy.forkedFrom).toEqual({ publishedId: 'p1', slug: 'focaccia', authorHandle: 'proof', title: 'Focaccia' });
     expect(copy.servings).toBe(4);
     expect(copy.difficulty).toBeUndefined();
+    // Ingredients the author chose by hand for a step come with it.
+    expect(copy.stepIngredients).toEqual([{ stepIndex: 0, ingredients: [{ name: 'Flour' }] }]);
     // The host refused, so the web address is kept and loads when it can.
     expect(copy.imageUrls).toEqual(['https://cdn.example/f.jpg']);
   });

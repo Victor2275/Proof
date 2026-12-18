@@ -7,13 +7,14 @@ import { savePhoto } from '../lib/repo/photos';
 import { useCreateRecipe, useDeleteRecipe, useRecipe, useRecipes, useRestoreRecord, useUpdateRecipe } from '../lib/queries';
 import { useUndoableAction } from '../lib/useUndoableAction';
 import { amountForField, parseAmount, parseIngredientBlock } from '../lib/parseIngredient';
-import { cleanText, headnote, sectionHeading } from '../lib/recipeText';
+import { cleanText, headnote, methodSteps, sectionHeading } from '../lib/recipeText';
 import { tidyGroups } from '../lib/ingredients';
+import { choiceFor, moveStepRefs, pickOf, removeStepRefs, renamePicks, stepUses, tidyStepIngredients } from '../lib/stepIngredients';
 import { mergeAiFields, recipeForAi } from '../lib/aiRecipe';
 import { useAutoPublish } from '../lib/autoPublish';
 import { printedSections } from '../lib/method';
 import { factsLine } from '../lib/facts';
-import { friendlyAmountText } from '../lib/quantities';
+import { friendlyAmountText, ingredientParts } from '../lib/quantities';
 import { usePlan } from '../lib/session';
 import { clearRecipeDraft, draftKeyFor, readRecipeDraft, saveRecipeDraft, sameRecipe, type RecipeDraft } from '../lib/recipeDraft';
 import {
@@ -40,8 +41,9 @@ import EditorHeader from './EditorHeader';
 import BasicInfoForm from './BasicInfoForm';
 import AIReviewSheet from './AIReviewSheet';
 import AiGateSheet, { AiAllowance } from './AiGateSheet';
+import StepIngredientsSheet from './StepIngredientsSheet';
 import { refreshAccount } from '../lib/useAccount';
-import { Panel, Button, Disclosure, Field, IconButton, Menu, MenuItem, Photo, TextArea, Sheet, buttonClassName, cn } from './ui';
+import { Panel, Button, Disclosure, Field, IconButton, Menu, MenuItem, Photo, TextArea, Sheet, Tag, buttonClassName, cn } from './ui';
 
 /*
  * The recipe editor.
@@ -78,6 +80,7 @@ const BLANK: Draft<Recipe> = {
   ingredients: [],
   instructions: [],
   instructionLinks: [],
+  stepIngredients: [],
   labNotes: '',
   folder: 'Uncategorized',
 };
@@ -91,7 +94,8 @@ function draftOf(recipe: Recipe): Draft<Recipe> {
 
 /**
  * An existing recipe reset from a web page: the page's title, ingredients,
- * method and times replace the recipe's, and step links go with the old steps.
+ * method and times replace the recipe's, and step links and chosen ingredients
+ * go with the old steps.
  * The baker's own notes, folder and photos stay (the page's photo is used only
  * when the recipe has none).
  */
@@ -104,8 +108,14 @@ function resetFromPage(prev: Draft<Recipe>, page: Partial<Recipe>, sourceUrl: st
     folder: prev.folder,
     forkedFrom: prev.forkedFrom,
     instructionLinks: [],
+    stepIngredients: [],
     sourceUrl,
   };
+}
+
+/** A form whose method the AI has rewritten: ingredients chosen for the old steps no longer apply. */
+function withNewSteps(prev: Draft<Recipe>, next: Draft<Recipe>): Draft<Recipe> {
+  return next.instructions !== prev.instructions ? { ...next, stepIngredients: [] } : next;
 }
 
 /** "3:42 pm" today, "Oct 24, 3:42 pm" before. */
@@ -174,6 +184,8 @@ export default function RecipeEditor() {
 
   // Sub-recipe linking state
   const [linkingStepIdx, setLinkingStepIdx] = useState<number | null>(null);
+  // The step whose ingredients are being chosen by hand
+  const [pickingStepIdx, setPickingStepIdx] = useState<number | null>(null);
   const [linkSearch, setLinkSearch] = useState('');
 
   const handleIngredientDrop = (e: React.DragEvent, dropIdx: number) => {
@@ -194,20 +206,15 @@ export default function RecipeEditor() {
     const newInst = [...recipe.instructions];
     const [removed] = newInst.splice(draggedInstructionIdx, 1);
     newInst.splice(dropIdx, 0, removed);
-    setRecipe({ ...recipe, instructions: newInst });
-    // Reordering steps has to carry their links with them, or a sub-recipe
-    // attached to "shape the boule" ends up attached to whatever took its place.
-    const newLinks = (recipe.instructionLinks || []).map((link) => {
-      if (link.stepIndex === draggedInstructionIdx) return { ...link, stepIndex: dropIdx };
-      if (draggedInstructionIdx < dropIdx && link.stepIndex > draggedInstructionIdx && link.stepIndex <= dropIdx) {
-        return { ...link, stepIndex: link.stepIndex - 1 };
-      }
-      if (draggedInstructionIdx > dropIdx && link.stepIndex >= dropIdx && link.stepIndex < draggedInstructionIdx) {
-        return { ...link, stepIndex: link.stepIndex + 1 };
-      }
-      return link;
-    });
-    setRecipe((prev) => ({ ...prev, instructions: newInst, instructionLinks: newLinks }));
+    // Reordering steps has to carry their links and chosen ingredients with
+    // them, or a sub-recipe attached to "shape the boule" ends up attached to
+    // whatever took its place.
+    setRecipe((prev) => ({
+      ...prev,
+      instructions: newInst,
+      instructionLinks: moveStepRefs(prev.instructionLinks, draggedInstructionIdx, dropIdx),
+      stepIngredients: moveStepRefs(prev.stepIngredients, draggedInstructionIdx, dropIdx),
+    }));
     setDraggedInstructionIdx(null);
   };
 
@@ -261,7 +268,8 @@ export default function RecipeEditor() {
     setSaving(true);
 
     try {
-      const data = { ...recipe, ingredients: tidyGroups(recipe.ingredients) };
+      const ingredients = tidyGroups(recipe.ingredients);
+      const data = { ...recipe, ingredients, stepIngredients: tidyStepIngredients({ ...recipe, ingredients }) };
       const saved = id ? await updateRecipe.mutateAsync({ id, data }) : await createRecipe.mutateAsync(data);
       clearRecipeDraft(draftKey);
       // A public recipe follows its edits: the push runs on after the page changes.
@@ -282,6 +290,22 @@ export default function RecipeEditor() {
     let n = 0;
     return recipe.instructions.map((line) => (sectionHeading(line) === null ? ++n : null));
   }, [recipe.instructions]);
+
+  // What each step uses, as Baking Mode will read it: chosen by hand, or guessed.
+  const stepHeadings = useMemo(() => new Map(methodSteps(recipe.instructions).map((s) => [s.index, s.heading])), [recipe.instructions]);
+  const usesOf = (i: number) =>
+    stepUses(recipe, { index: i, text: recipe.instructions[i] ?? '', heading: stepHeadings.get(i) ?? null }).filter((ing) => ing.name.trim());
+  const choose = (stepIndex: number, indices: number[] | null) => {
+    const others = (recipe.stepIngredients ?? []).filter((s) => s.stepIndex !== stepIndex);
+    const chosen = indices === null ? [] : [{ stepIndex, ingredients: indices.map((k) => pickOf(recipe.ingredients[k])) }];
+    setRecipe({ ...recipe, stepIngredients: [...others, ...chosen] });
+  };
+  const savePicks = (stepIndex: number, indices: number[]) => {
+    // Saving the guess unchanged leaves the step automatic.
+    const guessed = usesOf(stepIndex).map((ing) => recipe.ingredients.indexOf(ing));
+    if (!choiceFor(recipe, stepIndex) && guessed.length === indices.length && guessed.every((k) => indices.includes(k))) return;
+    choose(stepIndex, indices);
+  };
 
   const handleDelete = () => {
     if (!id) return;
@@ -308,7 +332,7 @@ export default function RecipeEditor() {
     setAiError('');
     try {
       const data = await api.restructureRecipe(pastedText);
-      setRecipe((prev) => mergeAiFields(prev, data));
+      setRecipe((prev) => withNewSteps(prev, mergeAiFields(prev, data)));
       setPastedText('');
       void refreshAccount();
     } catch (err) {
@@ -334,7 +358,7 @@ export default function RecipeEditor() {
     try {
       const { blob } = await compressImage(file);
       const data = await api.readRecipePhoto(await blobToDataUrl(blob));
-      setRecipe((prev) => mergeAiFields(prev, data));
+      setRecipe((prev) => withNewSteps(prev, mergeAiFields(prev, data)));
       void refreshAccount();
     } catch (err) {
       setExtractError(err instanceof Error ? err.message : 'Could not read a recipe from that photograph.');
@@ -366,7 +390,7 @@ export default function RecipeEditor() {
       const data = await api.extractRecipe(extractUrl);
       // The source travels with the recipe: publishing it later asks for credit (Phase 3).
       const sourceUrl = data.sourceUrl || extractUrl;
-      setRecipe((prev) => (id ? resetFromPage(prev, data, sourceUrl) : { ...prev, ...data, sourceUrl }));
+      setRecipe((prev) => (id ? resetFromPage(prev, data, sourceUrl) : withNewSteps(prev, { ...prev, ...data, sourceUrl })));
       setExtractUrl('');
       void refreshAccount();
     } catch (err: any) {
@@ -502,7 +526,9 @@ export default function RecipeEditor() {
   const updateIngredient = (index: number, field: keyof Component, value: any) => {
     const newIngredients = [...recipe.ingredients];
     newIngredients[index] = { ...newIngredients[index], [field]: value };
-    setRecipe({ ...recipe, ingredients: newIngredients });
+    // A renamed ingredient keeps its place in the steps chosen by hand.
+    const stepIngredients = field === 'name' ? renamePicks(recipe.stepIngredients, recipe.ingredients[index], newIngredients[index]) : recipe.stepIngredients;
+    setRecipe({ ...recipe, ingredients: newIngredients, stepIngredients });
   };
 
   const removeIngredient = (index: number) => {
@@ -536,9 +562,12 @@ export default function RecipeEditor() {
   };
   const renameGroup = (start: number, name: string) => {
     const end = runOf(start);
+    let stepIngredients = recipe.stepIngredients;
+    for (let i = start; i <= end; i++) stepIngredients = renamePicks(stepIngredients, recipe.ingredients[i], { ...recipe.ingredients[i], group: name });
     setRecipe({
       ...recipe,
       ingredients: recipe.ingredients.map((ing, i) => (i >= start && i <= end ? { ...ing, group: name } : ing)),
+      stepIngredients,
     });
   };
   const removeGroup = (start: number) => {
@@ -560,10 +589,12 @@ export default function RecipeEditor() {
   const removeInstruction = (index: number) => {
     const newInst = [...recipe.instructions];
     newInst.splice(index, 1);
-    const newLinks = (recipe.instructionLinks || [])
-      .filter((l) => l.stepIndex !== index)
-      .map((l) => (l.stepIndex > index ? { ...l, stepIndex: l.stepIndex - 1 } : l));
-    setRecipe({ ...recipe, instructions: newInst, instructionLinks: newLinks });
+    setRecipe({
+      ...recipe,
+      instructions: newInst,
+      instructionLinks: removeStepRefs(recipe.instructionLinks, index),
+      stepIngredients: removeStepRefs(recipe.stepIngredients, index),
+    });
   };
 
   const moveInstruction = (index: number, by: -1 | 1) => {
@@ -571,12 +602,12 @@ export default function RecipeEditor() {
     if (target < 0 || target >= recipe.instructions.length) return;
     const next = [...recipe.instructions];
     [next[target], next[index]] = [next[index], next[target]];
-    const newLinks = (recipe.instructionLinks || []).map((link) => {
-      if (link.stepIndex === index) return { ...link, stepIndex: target };
-      if (link.stepIndex === target) return { ...link, stepIndex: index };
-      return link;
+    setRecipe({
+      ...recipe,
+      instructions: next,
+      instructionLinks: moveStepRefs(recipe.instructionLinks, index, target),
+      stepIngredients: moveStepRefs(recipe.stepIngredients, index, target),
     });
-    setRecipe({ ...recipe, instructions: next, instructionLinks: newLinks });
   };
 
   const attachSubRecipe = (recipeId: string, recipeTitle: string) => {
@@ -976,6 +1007,14 @@ export default function RecipeEditor() {
                           ))}
                       </div>
                     ) : null}
+                    {heading === null && (step.trim() || choiceFor(recipe, i)) ? (
+                      <StepUses
+                        stepNumber={number ?? i + 1}
+                        names={usesOf(i).map((ing) => ingredientParts(cleanText(ing.name)).name)}
+                        chosen={!!choiceFor(recipe, i)}
+                        onPress={() => setPickingStepIdx(i)}
+                      />
+                    ) : null}
                   </li>
                 );
               })}
@@ -1029,7 +1068,7 @@ export default function RecipeEditor() {
         proposed={proposedRecipe}
         onClose={() => setProposedRecipe(null)}
         onApply={(accepted) => {
-          setRecipe((prev) => ({ ...prev, ...accepted }));
+          setRecipe((prev) => withNewSteps(prev, { ...prev, ...accepted }));
           setProposedRecipe(null);
         }}
       />
@@ -1073,6 +1112,17 @@ export default function RecipeEditor() {
           )}
         </div>
       </Sheet>
+
+      <StepIngredientsSheet
+        open={pickingStepIdx !== null}
+        stepNumber={pickingStepIdx !== null ? stepNumbers[pickingStepIdx] : null}
+        ingredients={recipe.ingredients}
+        using={pickingStepIdx !== null ? usesOf(pickingStepIdx).map((ing) => recipe.ingredients.indexOf(ing)) : []}
+        chosen={pickingStepIdx !== null && !!choiceFor(recipe, pickingStepIdx)}
+        onSave={(indices) => pickingStepIdx !== null && savePicks(pickingStepIdx, indices)}
+        onAutomatic={() => pickingStepIdx !== null && choose(pickingStepIdx, null)}
+        onClose={() => setPickingStepIdx(null)}
+      />
 
       <Sheet
         open={cropImageSrc !== ''}
@@ -1195,6 +1245,38 @@ function AmountField({ label, value, onChange }: { label: string; value: number 
 }
 
 /** A row's controls in one ⋯: move, link a sub-recipe, remove. Keeps the row to its fields. */
+/** What a step uses, under it in the editor: pressed, it opens the list to choose from. */
+function StepUses({ stepNumber, names, chosen, onPress }: { stepNumber: number; names: string[]; chosen: boolean; onPress: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      aria-label={`Ingredients for step ${stepNumber}: ${names.length ? names.join(', ') : 'none'}${chosen ? ', chosen by hand' : ''}. Change`}
+      className="pressable ml-8 flex min-h-11 flex-wrap items-center gap-1.5 rounded-control px-1 text-left hover:bg-paper-sunk"
+    >
+      <span aria-hidden="true" className="ui-label text-ink-muted">
+        Uses
+      </span>
+      {names.length ? (
+        names.map((name, k) => (
+          <Tag key={k} className="text-sm">
+            {name}
+          </Tag>
+        ))
+      ) : (
+        <span aria-hidden="true" className="text-sm text-ink-muted">
+          nothing
+        </span>
+      )}
+      {chosen ? (
+        <span aria-hidden="true" className="text-sm text-ink-muted">
+          · chosen by hand
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
 function RowMenu({
   label,
   onUp,

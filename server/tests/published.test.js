@@ -173,6 +173,25 @@ describe('publishing', () => {
     expect(res.body.recipe.ingredients.map((i) => i.group)).toEqual([undefined, 'Topping', undefined]);
   });
 
+  it('keeps the ingredients chosen by hand for a step, following the step when blank lines are dropped', async () => {
+    const { token } = await account('ada');
+    const res = await publish(token, {
+      ...RYE,
+      ingredients: [{ name: 'Rye flour', quantity: 500, unit: 'g' }, { name: 'Salt', quantity: 10, unit: 'g', group: 'Dough' }],
+      instructions: ['Mix.', '', 'Bake.'],
+      stepIngredients: [
+        { stepIndex: 2, ingredients: [{ name: 'Salt', group: 'Dough' }, { name: '  ' }] },
+        { stepIndex: 1, ingredients: [{ name: 'Rye flour' }] }, // the blank line: dropped with it
+        { stepIndex: 'x', ingredients: [] },
+      ],
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.recipe.instructions).toEqual(['Mix.', 'Bake.']);
+    expect(res.body.recipe.stepIngredients).toEqual([{ stepIndex: 1, ingredients: [{ name: 'Salt', group: 'Dough' }] }]);
+    const shown = await request(app).get(`/api/published/${res.body.recipe.slug}`);
+    expect(shown.body.stepIngredients).toEqual([{ stepIndex: 1, ingredients: [{ name: 'Salt', group: 'Dough' }] }]);
+  });
+
   it("is unpublished by its author and nobody else", async () => {
     const ada = await account('ada');
     const bea = await account('bea');

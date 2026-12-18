@@ -38,6 +38,22 @@ export interface InstructionLink {
   recipeTitle: string;
 }
 
+/** An ingredient a step uses, by name, with its group where the list repeats the name. */
+export interface StepPick {
+  name: string;
+  group?: string;
+}
+
+/**
+ * The ingredients a baker chose by hand for one step. It replaces the guess
+ * read from the step's text; an empty list means the step needs nothing.
+ */
+export interface StepIngredients {
+  /** Index into the recipe's `instructions`, the same index baking mode uses. */
+  stepIndex: number;
+  ingredients: StepPick[];
+}
+
 /** Where a recipe saved from the shared cookbook came from. */
 export interface ForkedFrom {
   publishedId: string;
@@ -58,6 +74,8 @@ export interface Recipe extends RecordFields {
   ingredients: Component[];
   instructions: string[];
   instructionLinks?: InstructionLink[];
+  /** Steps whose ingredients the baker chose by hand. */
+  stepIngredients?: StepIngredients[];
   labNotes?: string;
   folder?: string;
   forkedFrom?: ForkedFrom | null;
@@ -142,6 +160,7 @@ export interface PublishedRecipe {
   folder: string;
   ingredients?: Component[];
   instructions?: string[];
+  stepIngredients?: StepIngredients[];
   authorHandle: string;
   sourceUrl?: string;
   sourceAttribution: string;

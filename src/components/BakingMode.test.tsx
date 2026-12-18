@@ -107,6 +107,14 @@ describe('baking mode, one step at a time', () => {
     expect(within(needs).getByText('½ cup')).toBeInTheDocument();
   });
 
+  it('lists the ingredients chosen by hand for a step, in place of the guess', async () => {
+    await seed('recipes', [{ ...RECIPE, stepIngredients: [{ stepIndex: 1, ingredients: [{ name: 'Flour' }] }] }]);
+    renderBaking();
+    const needs = (await screen.findAllByRole('heading', { name: 'You need' }))[0].closest('section')!;
+    expect(within(needs).getByText('500 g')).toBeInTheDocument();
+    expect(within(needs).queryByText('Butter')).not.toBeInTheDocument();
+  });
+
   it("offers the step's timer as one big press", async () => {
     const user = userEvent.setup();
     const spy = vi.spyOn(window, 'dispatchEvent');

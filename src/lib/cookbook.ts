@@ -1,7 +1,6 @@
 import Fuse from 'fuse.js';
 import type { BakeLog, PantryItem, Recipe } from './types';
-import { ingredientParts } from './quantities';
-import { cleanText } from './recipeText';
+import { pantryMatcher } from './ingredientNames';
 
 /*
  * Reading the cookbook with its bake log (UI overhaul Phase 4, changes 43–56).
@@ -143,8 +142,8 @@ export const CAN_MAKE_MISSING = 2;
 /** How many of a recipe's ingredients the cupboard does not have. */
 export function missingFromPantry(recipe: Pick<Recipe, 'ingredients'>, pantry: PantryItem[]): number {
   if (!pantry.length) return recipe.ingredients.length;
-  const fuse = new Fuse(pantry, { keys: ['name'], threshold: 0.35 });
-  return recipe.ingredients.filter((ing) => !fuse.search(ingredientParts(cleanText(ing.name)).name).length).length;
+  const has = pantryMatcher(pantry);
+  return recipe.ingredients.filter((ing) => !has(ing.name)).length;
 }
 
 export function filterRecipes(

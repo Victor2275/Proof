@@ -42,6 +42,7 @@ export interface Submission {
   folder: string;
   ingredients: { name: string; quantity: number | null; unit: string; group?: string }[];
   instructions: string[];
+  stepIngredients: { stepIndex: number; ingredients: { name: string; group?: string }[] }[];
   photos: string[];
   sourceUrl: string;
   sourceAttribution: string;
@@ -69,10 +70,27 @@ export function readSubmission(body: any): Submission {
       };
     })
     .filter((i: { name: string }) => i.name);
-  const instructions = (Array.isArray(body.instructions) ? body.instructions : [])
+  // Blank lines are dropped, so a step's place in the list is counted afresh
+  // and the hand-chosen ingredients follow their step to its new index.
+  const newIndex = new Map<number, number>();
+  const instructions: string[] = [];
+  (Array.isArray(body.instructions) ? body.instructions : []).slice(0, 80).forEach((s: unknown, i: number) => {
+    const line = text(s, 2000);
+    if (!line) return;
+    newIndex.set(i, instructions.length);
+    instructions.push(line);
+  });
+  const stepIngredients = (Array.isArray(body.stepIngredients) ? body.stepIngredients : [])
     .slice(0, 80)
-    .map((s: unknown) => text(s, 2000))
-    .filter(Boolean);
+    .filter((c: any) => Number.isInteger(c?.stepIndex) && newIndex.has(c.stepIndex) && Array.isArray(c.ingredients))
+    .map((c: any) => ({
+      stepIndex: newIndex.get(c.stepIndex)!,
+      ingredients: (c.ingredients as any[]).slice(0, 100).flatMap((p) => {
+        const name = text(p?.name, 200);
+        const group = text(p?.group, 60);
+        return name ? [group ? { name, group } : { name }] : [];
+      }),
+    }));
   if (ingredients.length === 0 || instructions.length === 0) {
     throw new PublishError('A published recipe needs its ingredients and its method.', 400, 'body');
   }
@@ -104,6 +122,7 @@ export function readSubmission(body: any): Submission {
     folder: text(body.folder, 60),
     ingredients,
     instructions,
+    stepIngredients,
     photos: (Array.isArray(body.photos) ? body.photos : []).filter((p: unknown) => typeof p === 'string').slice(0, MAX_PHOTOS),
     sourceUrl,
     sourceAttribution,
@@ -194,6 +213,7 @@ export async function publish(author: { _id: string; handle: string }, submissio
     folder: submission.folder,
     ingredients: submission.ingredients,
     instructions: submission.instructions,
+    stepIngredients: submission.stepIngredients,
     forkedFrom: submission.forkedFrom,
     sourceUrl: submission.sourceUrl,
     sourceAttribution: submission.sourceAttribution,
@@ -260,6 +280,7 @@ export function publicRecipe(doc: any) {
     folder: r.folder,
     ingredients: r.ingredients,
     instructions: r.instructions,
+    stepIngredients: r.stepIngredients ?? [],
     authorHandle: r.authorHandle,
     sourceUrl: r.sourceUrl,
     sourceAttribution: r.sourceAttribution,

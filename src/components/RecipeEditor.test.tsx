@@ -1,4 +1,4 @@
-import { screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -257,6 +257,65 @@ describe('RecipeEditor', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Ganache' }));
     expect(await screen.findByText('Ganache')).toBeInTheDocument();
+  });
+
+  describe("a step's ingredients", () => {
+    const BREAD = makeRecipe({
+      _id: 'r1',
+      title: 'Loaf',
+      ingredients: [
+        { name: 'Bread flour', quantity: 500, unit: 'g' },
+        { name: 'Water', quantity: 350, unit: 'g' },
+        { name: 'Salt', quantity: 10, unit: 'g' },
+      ],
+      instructions: ['Add the flour and water.', 'Rest.', 'Knead.'],
+    });
+
+    beforeEach(async () => {
+      await seed('recipes', [BREAD]);
+    });
+
+    it('shows under each step what it uses, guessed from its words', async () => {
+      renderExisting();
+      expect(await screen.findByRole('button', { name: 'Ingredients for step 1: Bread flour, Water. Change' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Ingredients for step 2: none. Change' })).toBeInTheDocument();
+    });
+
+    it('saves a list chosen by hand in place of the guess', async () => {
+      const user = userEvent.setup();
+      renderExisting();
+      await user.click(await screen.findByRole('button', { name: /^Ingredients for step 3/ }));
+      const sheet = await screen.findByRole('dialog', { name: 'Ingredients for step 3' });
+      await user.click(within(sheet).getByRole('checkbox', { name: /Salt/ }));
+      await user.click(within(sheet).getByRole('button', { name: 'Save' }));
+
+      expect(await screen.findByRole('button', { name: 'Ingredients for step 3: Salt, chosen by hand. Change' })).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: /^Save$/ }));
+      await screen.findByTestId('elsewhere');
+      expect((await repo.getRecipe('r1'))?.stepIngredients).toEqual([{ stepIndex: 2, ingredients: [{ name: 'Salt' }] }]);
+    });
+
+    it('leaves a step automatic when its guess is saved unchanged, and can go back to the guess', async () => {
+      const user = userEvent.setup();
+      await seed('recipes', [{ ...BREAD, stepIngredients: [{ stepIndex: 0, ingredients: [{ name: 'Salt' }] }] }]);
+      renderExisting();
+      await user.click(await screen.findByRole('button', { name: 'Ingredients for step 1: Salt, chosen by hand. Change' }));
+      await user.click(await screen.findByRole('button', { name: 'Match automatically' }));
+      expect(await screen.findByRole('button', { name: 'Ingredients for step 1: Bread flour, Water. Change' })).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: /^Ingredients for step 2/ }));
+      await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Save' }));
+      expect(await screen.findByRole('button', { name: 'Ingredients for step 2: none. Change' })).toBeInTheDocument();
+    });
+
+    it('carries a chosen list with its step when the steps are reordered', async () => {
+      const user = userEvent.setup();
+      await seed('recipes', [{ ...BREAD, stepIngredients: [{ stepIndex: 2, ingredients: [{ name: 'Salt' }] }] }]);
+      renderExisting();
+      await user.click(await screen.findByRole('button', { name: /Step 3: move, link or remove/ }));
+      await user.click(await screen.findByRole('menuitem', { name: /Move up/ }));
+      expect(await screen.findByRole('button', { name: 'Ingredients for step 2: Salt, chosen by hand. Change' })).toBeInTheDocument();
+    });
   });
 
   it('deletes at once, with Undo, rather than asking first', async () => {

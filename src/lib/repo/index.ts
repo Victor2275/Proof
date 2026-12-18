@@ -156,6 +156,7 @@ export const repo = {
       ingredients: published.ingredients ?? [],
       instructions: published.instructions ?? [],
       instructionLinks: [],
+      stepIngredients: published.stepIngredients ?? [],
       labNotes: '',
       folder: published.folder || 'Uncategorized',
       forkedFrom: {

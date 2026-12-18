@@ -18,6 +18,15 @@ const ingredientSchema = new mongoose.Schema({
   group: { type: String },
 }, { _id: false });
 
+/** The ingredients the author chose by hand for one step, by name (and group). */
+const stepIngredientsSchema = new mongoose.Schema({
+  stepIndex: { type: Number, required: true },
+  ingredients: {
+    type: [new mongoose.Schema({ name: { type: String, required: true }, group: { type: String } }, { _id: false })],
+    default: [],
+  },
+}, { _id: false });
+
 const publishedRecipeSchema = new mongoose.Schema({
   _id: { type: String, default: () => ulid() },
   authorId: { type: String, default: null },
@@ -36,6 +45,7 @@ const publishedRecipeSchema = new mongoose.Schema({
   folder: { type: String, default: '' },
   ingredients: { type: [ingredientSchema], default: [] },
   instructions: { type: [String], default: [] },
+  stepIngredients: { type: [stepIngredientsSchema], default: [] },
 
   forkedFrom: {
     type: new mongoose.Schema({

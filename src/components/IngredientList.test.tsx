@@ -81,6 +81,23 @@ describe('the pantry and the shopping list', () => {
     expect(rows()[1]).not.toHaveTextContent('have');
   });
 
+  it('reads the cupboard by words: a kind of an ingredient counts, a different product does not', async () => {
+    const list: Component[] = [
+      { name: 'Flour', quantity: 2, unit: 'cup' },
+      { name: 'Butter', quantity: 1, unit: 'cup' },
+      { name: 'Salt', quantity: 1, unit: 'tsp' },
+    ];
+    await seed('pantry', [
+      makePantryItem({ _id: 'p1', name: 'Bread flour' }),
+      makePantryItem({ _id: 'p2', name: 'Peanut butter' }),
+      makePantryItem({ _id: 'p3', name: 'Malt' }),
+    ]);
+    renderScreen(<Harness ingredients={list} />);
+    await waitFor(() => expect(rows()[0]).toHaveTextContent('✓ have'));
+    expect(rows()[1]).not.toHaveTextContent('have');
+    expect(rows()[2]).not.toHaveTextContent('have');
+  });
+
   it('adds what is missing to Shop in one press, and Undo takes it back', async () => {
     const user = userEvent.setup();
     await seed('pantry', [makePantryItem({ name: 'Eggs' })]);
