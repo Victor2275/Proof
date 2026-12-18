@@ -356,9 +356,9 @@ The cookbook reads like the front of a book — contents, an index, the last bak
 What a stranger meets — the landing page, an empty cookbook, a shared link, a baker's page, a card on a feed — rewritten in the cookbook's own words (AUDIT_REPORT changes 16, 32–42, 107, 117, 127–130).
 
 **The landing page** (`LandingPage`)
-- **"Bake it. Write it down. Bake it better."** over a real loaf: the library's own Danish rye, cropped to 4:3 and self-hosted (`public/landing/danish-rye.webp`, precached with the other assets), edge to edge on a phone, beside the words on a desktop.
-- **One solid action**, "Open my cookbook", at the top and again at the foot; under it, as a sentence, "No account. It stays on your phone."
-- **The bake log leads**: an example recipe page — facts, last time's bake with its stars and a pencilled note to next time, and three bakes as note cards with the best stamped — drawn with the app's own pieces, so it cannot promise more than the app does. Works offline, timers and sharing follow as three short lines. "See an example recipe" at the foot returns to it. The drum-machine demonstration and its chase light are gone.
+- **"Your recipes, and what happened each time you made them."** is the headline, over a real loaf: the library's own Danish rye, cropped to 4:3 and self-hosted (`public/landing/danish-rye.webp`, precached with the other assets), edge to edge on a phone, beside the words on a desktop.
+- **Two different asks**: "Open my cookbook" at the top, with "No account. It stays on your phone." under it as a sentence; "Add your first recipe" at the foot, which opens a blank recipe. Neither carries an icon.
+- **The bake log leads**: an example recipe page drawn with the app's own pieces, so it cannot promise more than the app does: the Share button, the "Private · this device" chip, last time's bake with its stars and a pencilled note to next time, a step with a butter timer on its time ("Tap a time in a step and it counts down."), and four bakes as note cards with the third, the one real best, stamped. "See an example recipe" at the foot returns to it. There is no separate strip of features.
 
 **First run** (changes 39–42)
 - **No onboarding tour**: the modal is deleted; the empty cookbook is the welcome.

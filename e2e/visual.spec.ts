@@ -91,7 +91,7 @@ test.describe('landing page', () => {
       await useTheme(page, theme);
       await pinEnvironment(page);
       await page.goto('/welcome');
-      await settle(page, 'text=Bake it. Write it down.');
+      await settle(page, 'text=Your recipes, and what happened');
 
       // No app chrome: a stranger has not entered the product yet.
       await expect(page.getByRole('navigation')).toHaveCount(0);

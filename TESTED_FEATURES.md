@@ -400,9 +400,9 @@ Rebuilt as the bake sheet: see section 18.
 - [ ] **Component lab**: `/lab` shows the ribbon, the letter rail and the sparkline.
 
 ## 20. UI overhaul — Phase 5: first run and sharing
-- [ ] **Landing**: a fresh browser opens on "Bake it. Write it down. Bake it better." over the rye loaf; the photo shows with the network off after one visit.
-- [ ] **One action**: "Open my cookbook" is the filled button at the top and the foot; "No account. It stays on your phone." reads at body size.
-- [ ] **Example recipe**: the landing shows a recipe page with last time's note and three bakes; "See an example recipe" scrolls to it.
+- [ ] **Landing**: a fresh browser opens on "Your recipes, and what happened each time you made them." over the rye loaf; the photo shows with the network off after one visit.
+- [ ] **Two asks**: "Open my cookbook" is the filled button at the top, with no icon; "No account. It stays on your phone." reads at body size. "Add your first recipe" at the foot opens a blank recipe.
+- [ ] **Example recipe**: the landing shows a recipe page with a Share button, the "Private · this device" chip, last time's note, a step with a butter timer, and four bakes with the third stamped Best; there is no three-column strip of features under it. "See an example recipe" scrolls to it.
 - [ ] **No tour**: opening the cookbook for the first time shows the empty cookbook, with no modal.
 - [ ] **Empty cookbook**: "Your cookbook is empty", the stored-on-device line, and three doors: Write it, Paste a link or text, Photograph a page.
 - [ ] **Starter shelf**: large photographs with a small Add; Add saves the recipe and opens it.
