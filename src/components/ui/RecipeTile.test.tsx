@@ -99,3 +99,27 @@ describe('RecipeTile', () => {
     expect(container.innerHTML).not.toMatch(/hover:scale|group-hover:scale/);
   });
 });
+
+describe('RecipeTile captions', () => {
+  it('prints the line it is given, and stamps the recipe with a best bake', () => {
+    render(
+      <MemoryRouter>
+        <RecipeTile recipe={{ _id: 'r', title: 'Rye', imageUrls: [], prepTime: '', cookTime: '', folder: 'Bread' }} caption="Baked yesterday · ★4" best />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Baked yesterday · ★4')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Personal best' })).toBeInTheDocument();
+  });
+
+  it('never falls back to an ingredient count', () => {
+    render(
+      <MemoryRouter>
+        <RecipeTile
+          recipe={{ _id: 'r', title: 'Rye', imageUrls: [], prepTime: '20 mins', cookTime: '30 mins', folder: 'Bread', ingredients: [{ name: 'Flour', quantity: 1, unit: 'kg' }] }}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Bread')).toBeInTheDocument();
+    expect(screen.queryByText(/ingredient/)).not.toBeInTheDocument();
+  });
+});

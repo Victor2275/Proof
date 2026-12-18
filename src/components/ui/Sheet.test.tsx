@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { useRef, useState } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Sheet } from './Sheet';
 
@@ -224,5 +224,76 @@ describe('Sheet', () => {
     }
     render(<WithField />);
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'PIN' })).toHaveFocus());
+  });
+});
+
+function DetentSheet({ onClose = vi.fn() }: { onClose?: () => void }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <Sheet
+      open={open}
+      onClose={() => {
+        onClose();
+        setOpen(false);
+      }}
+      title="New recipe"
+      placement="bottom"
+      detents
+    >
+      <a href="#write">Write it</a>
+    </Sheet>
+  );
+}
+
+describe('Sheet detents', () => {
+  it('opens at half height, and its grabber is a button that cycles the detents', async () => {
+    const user = userEvent.setup();
+    render(<DetentSheet />);
+    const dialog = await screen.findByRole('dialog', { name: 'New recipe' });
+    expect(dialog.style.height).toContain('50dvh');
+    await user.click(screen.getByRole('button', { name: 'Expand sheet' }));
+    expect(dialog.style.height).toContain('92dvh');
+    await user.click(screen.getByRole('button', { name: 'Shrink sheet' }));
+    expect(dialog.style.height).toContain('50dvh');
+  });
+
+  it('always has a visible Done', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<DetentSheet onClose={onClose} />);
+    await user.click(await screen.findByRole('button', { name: 'Done' }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('closes when dragged down past a third of the screen, and keeps focus inside while dragged', async () => {
+    const onClose = vi.fn();
+    render(<DetentSheet onClose={onClose} />);
+    const grabber = await screen.findByRole('button', { name: 'Expand sheet' });
+    grabber.focus();
+    fireEvent.pointerDown(grabber, { clientY: 400, pointerId: 1 });
+    fireEvent.pointerMove(grabber, { clientY: 500, pointerId: 1 });
+    expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement);
+    fireEvent.pointerUp(grabber, { clientY: 700, pointerId: 1 });
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
+  it('snaps to the nearer detent when let go', async () => {
+    render(<DetentSheet />);
+    const grabber = await screen.findByRole('button', { name: 'Expand sheet' });
+    // Dragged up by most of the screen: it rests nearly full.
+    fireEvent.pointerDown(grabber, { clientY: 600, pointerId: 1 });
+    fireEvent.pointerUp(grabber, { clientY: 300, pointerId: 1 });
+    expect(screen.getByRole('dialog').style.height).toContain('92dvh');
+  });
+
+  it('leaves a sheet without detents as it was: a close control, no resizing', async () => {
+    render(
+      <Sheet open onClose={() => {}} title="Plain" placement="bottom">
+        body
+      </Sheet>,
+    );
+    await screen.findByRole('dialog', { name: 'Plain' });
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /expand sheet/i })).not.toBeInTheDocument();
   });
 });
