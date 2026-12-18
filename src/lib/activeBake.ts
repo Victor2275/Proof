@@ -1,10 +1,9 @@
 /**
  * The currently running bake, if any.
  *
- * Nothing in the app tracked this before Phase 2: `currentStep` lived as local
- * React state inside BakingMode and vanished the moment you navigated away. The
- * dashboard's signature behavior — one row lit red because a bake is running —
- * needs that state to survive navigation, so it is lifted here.
+ * Baking mode's current step has to outlive the screen: the cookbook home, the
+ * timer pill and the command palette all point back to a bake that is running,
+ * so the state lives here rather than inside BakingMode.
  *
  * Backed by localStorage rather than a query cache: this is a single device's
  * notion of "what I am doing right now," not server state, and it has to work

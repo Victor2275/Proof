@@ -13,12 +13,12 @@ import { Panel, PanelRow, Button, Meter, PageHeader, Segmented, Switch, buttonCl
 import { applyTheme, readTheme, type ThemeChoice } from '../lib/theme';
 
 /*
- * Settings (change 131).
+ * Settings.
  *
  * Laid out by what a person comes here for: how the book looks, how it
  * behaves while baking, the cookbook kept on this device, the account, and
  * help. One plain line under each setting says what it does, and every on/off
- * is the platform's own switch (`Switch`) rather than a latching key.
+ * is the platform's own switch (`Switch`).
  *
  * The owner's tools come last, and only the owner account sees them.
  */
@@ -308,7 +308,7 @@ export default function Settings() {
               />
             </div>
             {/* Being offline is the normal case, so it is one line here rather
-              * than a bar across every screen (B29). */}
+              * than a bar across every screen. */}
             {server.isError ? (
               <p className="text-sm text-ink-muted">
                 Discover and the AI need the server. Your cookbook doesn't.

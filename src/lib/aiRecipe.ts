@@ -5,10 +5,10 @@ import { ingredientsAsLines } from './ingredients';
 /*
  * The recipe as the AI reads it, and its answer laid over the form.
  *
- * The AI only sees what it is sent: the editor's recipe used to go as a
- * flattened list, so an imported tres leches lost its groups before the model
- * ever saw it. Groups now go as "--- Topping ---" lines, the same form the
- * prompt asks it to keep, and an amount goes as the cook would write it.
+ * The AI only sees what it is sent, so a flattened list would lose a recipe's
+ * groups before the model ever saw them. Groups go as "--- Topping ---" lines,
+ * the same form the prompt asks it to keep, and an amount goes as the cook
+ * would write it.
  */
 
 /** The editor's recipe as labelled text for the restructure route. */

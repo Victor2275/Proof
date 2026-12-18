@@ -4,7 +4,7 @@ import { Search } from 'lucide-react';
 import { Button, Field, buttonClassName } from './ui';
 
 /*
- * 404 (change 133): a page the book doesn't have.
+ * 404: a page the book doesn't have.
  *
  * Said the way a cookbook would say it, then two ways on: look for the recipe
  * by name — most broken links are to a recipe that was renamed or deleted —

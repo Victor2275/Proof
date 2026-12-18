@@ -5,8 +5,7 @@ import { PublishedRecipe, LIVE } from '../models/PublishedRecipe.js';
 import { publicUser } from '../services/accounts.js';
 
 /*
- * GET /api/profiles/:handle — a baker's public page (LAUNCH_PLAN.md, Phase 3
- * item 6): who they are, what they have published, how often it has been
+ * GET /api/profiles/:handle — a baker's public page: who they are, what they have published, how often it has been
  * baked. These are the pages people paste into Discord.
  */
 const router = Router();

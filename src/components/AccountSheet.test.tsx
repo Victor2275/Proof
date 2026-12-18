@@ -112,7 +112,7 @@ describe('Settings → Account', () => {
     window.removeEventListener(ACCOUNT_PROMPT_EVENT, asked);
   });
 
-  it("signed in, reads the account and says the cookbook didn't move (B18)", async () => {
+  it("signed in, reads the account and says the cookbook didn't move", async () => {
     setAccount('tok', ADA);
     renderScreen(<AccountPanel />);
     expect(screen.getByText('@ada')).toBeInTheDocument();

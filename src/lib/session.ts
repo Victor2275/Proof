@@ -4,9 +4,8 @@ import type { PublishedRecipe, Recipe } from './types';
 /*
  * Who is here, what is theirs, and what they may do.
  *
- * The UI used to ask one question everywhere: "is this the admin?" In a
- * multi-user app that is three different questions, and they have different
- * shapes (LAUNCH_PLAN.md, Phase 0 C2):
+ * "Is this the admin?" is three different questions in a multi-user app, and
+ * they have different shapes:
  *
  *   useSession()     who am I — anonymous or an account, and whether it is staff
  *   useOwnership(r)  is this record mine — per record

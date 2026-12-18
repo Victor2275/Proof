@@ -4,14 +4,14 @@
  * Every route but /api answers with the built index.html. Two things are
  * added on the way out:
  *
- *   - a Content-Security-Policy. Sessions are bearer tokens kept on the device
- *     (LAUNCH_PLAN.md, Phase 2), so script injected into the page could read
- *     one; the policy allows only the app's own scripts. The single inline
+ *   - a Content-Security-Policy. Sessions are bearer tokens kept on the
+ *     device, so script injected into the page could read one; the policy
+ *     allows only the app's own scripts. The single inline
  *     script, the theme bootstrap that has to run before first paint, is
  *     allowed by its hash, computed from the built file so it can't drift.
- *   - for a shared recipe, its own title, description and structured data
- *     (Phase 3), so a link pasted into a chat or found by a search engine says
- *     what it is. That is meta injection into a static file — no server render.
+ *   - for a shared recipe, its own title, description and structured data,
+ *     so a link pasted into a chat or found by a search engine says what it
+ *     is. That is meta injection into a static file — no server render.
  */
 import crypto from 'crypto';
 import fs from 'fs';

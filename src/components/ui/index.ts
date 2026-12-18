@@ -3,7 +3,7 @@
  *
  * These primitives are the whole vocabulary of the cookbook. Screens compose
  * them; they do not hand-roll inline Tailwind for a section, a control or a
- * figure, which is how a previous design drifted into forty button styles.
+ * figure, which is how a design system drifts into forty button styles.
  */
 export { Panel, PanelRow, type PanelProps } from './Panel';
 export { Button, buttonClassName, type ButtonProps } from './Button';

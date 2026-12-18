@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { dataset, publishedFrom } from './datasets';
 
 /*
- * A stranger's first session, end to end (LAUNCH_PLAN.md, A2 and B15).
+ * A stranger's first session, end to end.
  *
  * The matrix pre-dismisses the landing redirect and the onboarding modal so it
  * can shoot each surface on its own. This walks them instead, with nothing on

@@ -57,7 +57,7 @@ const EMPTY_LOGS: BakeLog[] = [];
 const EMPTY_RECIPES: Recipe[] = [];
 
 /*
- * A recipe, read like a page of a cookbook (UI overhaul Phase 3, changes 58–86).
+ * A recipe, read like a page of a cookbook.
  *
  * Top to bottom, in the order a cook uses it: the photograph and title, one
  * line of facts, what happened last time, Start cooking, the ingredients, the
@@ -65,7 +65,7 @@ const EMPTY_RECIPES: Recipe[] = [];
  * two-page spread — the photograph, facts and ingredients on the left page,
  * the method on the right — with the bakes across both.
  *
- * Two routes, one page (B4): /recipe/:id is a recipe in this cookbook, read
+ * Two routes, one page: /recipe/:id is a recipe in this cookbook, read
  * from the device, with its owner's controls and bakes. /r/:slug is one from
  * the shared cookbook, read from the server, whose one primary action is to
  * save it.
@@ -144,8 +144,8 @@ export default function RecipeViewer() {
   const photographed = useMemo(() => bakes.filter((b) => bakePhotoUrls(b).length > 0), [bakes]);
 
   if (slug ? sharedQuery.isPending : localQuery.isPending) {
-    // Read from the device in milliseconds: nothing drawn rather than a flash
-    // (B30). A shared recipe comes over the network and gets its skeleton.
+    // Read from the device in milliseconds: nothing drawn rather than a flash.
+    // A shared recipe comes over the network and gets its skeleton.
     if (!slug) return null;
     return (
       <div className="mx-auto flex max-w-3xl flex-col gap-4 pb-20" role="status" aria-label="Opening the recipe">

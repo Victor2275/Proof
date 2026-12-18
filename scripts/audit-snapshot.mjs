@@ -1,5 +1,5 @@
 /*
- * Snapshots the live library for the Phase 0 UI audit (LAUNCH_PLAN.md, A1b).
+ * Snapshots the live library for the UI audit.
  *
  * The audit's "typical" column has to be the real data — 203 recipes, most of
  * them carrying the seed script's placeholder timings, and three bake logs —

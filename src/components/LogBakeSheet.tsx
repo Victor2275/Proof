@@ -13,7 +13,7 @@ import { toLocalInputValue } from './ReverseBakeScheduler';
 import { Button, Field, MarginNote, Sheet, StarRating, TextArea, useToast } from './ui';
 
 /*
- * Log a bake: "How did it go?" (changes 64, 95, 102).
+ * Log a bake: "How did it go?"
  *
  * Reachable from the recipe page without going through baking mode, and the
  * last step of baking mode. Everything but the date is optional, so a bake can

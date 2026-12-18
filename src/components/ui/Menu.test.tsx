@@ -42,7 +42,7 @@ describe('Menu', () => {
     expect(screen.getByRole('menuitem', { name: 'Open' })).toHaveFocus();
   });
 
-  // The three hand-rolled dropdowns it replaced stayed open until clicked again.
+  // A menu that only its own button could close would trap a keyboard user.
   it('closes on Escape and hands focus back to the trigger', async () => {
     const user = userEvent.setup();
     render(<Harness />);

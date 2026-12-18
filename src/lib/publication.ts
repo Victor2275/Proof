@@ -1,8 +1,7 @@
 /*
  * A recipe on this device, and its copy in the shared cookbook.
  *
- * The copy is a snapshot (LAUNCH_PLAN.md §1), so the two drift apart the
- * moment the recipe is edited. The snapshot remembers the recipe's updatedAt
+ * The copy is a snapshot, so the two can drift apart. The snapshot remembers the recipe's updatedAt
  * when it was taken; a later one on the device means edits not yet pushed.
  */
 import type { PublishBody } from './api';

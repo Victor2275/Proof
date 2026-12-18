@@ -6,7 +6,7 @@ import { firstLine } from '../lib/recipeText';
 import { MarginNote, Photo, Stamp, Stars, cn } from './ui';
 
 /*
- * The bake log, on the recipe it belongs to (changes 62–65).
+ * The bake log, on the recipe it belongs to.
  *
  * "Last time" sits under the title: the date, the stars, what happened, and
  * the note the baker left for this attempt, pencilled. The whole card is one

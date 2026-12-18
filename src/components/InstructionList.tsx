@@ -6,9 +6,9 @@ import StepText from './StepText';
 import { MarginNote } from './ui';
 
 /*
- * The method, printed in full (changes 77–80, 84, 93).
+ * The method, printed in full.
  *
- * Every step is shown whole; "Read more" truncated about half of them. Steps
+ * Every step is shown whole, never truncated. Steps
  * are grouped under the recipe's own headings ("--- Crust ---" lines), or,
  * for a bread whose wording proves its phases, under those. A recipe that
  * names neither is one run of numbered steps rather than three invented

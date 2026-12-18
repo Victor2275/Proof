@@ -4,7 +4,7 @@
  * A phone photo is 3–5 MB. At 1600px on its long edge, as WebP, it is about
  * 200 KB and still sharp on any screen the app draws it on — and the difference
  * decides whether a free tier that stores everything on the device stays
- * viable (LAUNCH_PLAN.md, Phase 1 item 4).
+ * viable.
  *
  * Safari's canvas cannot encode WebP; asked for it, it hands back a PNG, which
  * is larger than the original. Anything that comes back as neither WebP nor

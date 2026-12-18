@@ -95,9 +95,9 @@ function assign(
   let floor = 0;
   /*
    * Steps before the first one that names anything. In the bread vocabulary
-   * they used to fall into its first phase, Levain — a specific claim — so
-   * "Dissolve the yeast in the milk" opened a challah on LEVAIN — NOW. There
-   * they belong to the phase the recipe actually starts in: the first one its
+   * its first phase, Levain, is a specific claim: filing them there would
+   * open a challah's "Dissolve the yeast in the milk" on Levain. There they
+   * belong to the phase the recipe actually starts in: the first one its
    * own words name. The generic vocabulary's first phase is Prep, which is an
    * honest home for an unnamed opening step, so it keeps them.
    */
@@ -179,10 +179,9 @@ export function derivePhasesWithReading(
    *
    * Phase words on their own prove nothing. `mix`, `bake` and `rest` appear in
    * almost any recipe; arepas, dumplings and kebabs are all divided and shaped;
-   * a steak can sit overnight. The looser rule this replaced filed eighteen of
-   * the live library's recipes as bread and most of them were dinners, while
-   * the Danish rye read generic because it said "let the dough rise" rather
-   * than "bulk". Below the test the recipe reads generic, which is true of it.
+   * a steak can sit overnight. A rule built on phase words files dinners as
+   * bread, and misses a Danish rye that says "let the dough rise" rather than
+   * "bulk". Below the test the recipe reads generic, which is true of it.
    *
    * The rise is looked for in any step, not only in the steps assignment
    * credited: "Mix the dough, shape it and let it rise" is filed under Mix,

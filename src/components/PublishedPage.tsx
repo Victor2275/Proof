@@ -7,7 +7,7 @@ import { requestAccount } from '../lib/accountPrompt';
 import { BackButton, Button, PageHeader, PublishState, Skeleton } from './ui';
 
 /*
- * My published recipes (change 132): the copies of your recipes that other
+ * My published recipes: the copies of your recipes that other
  * people can find, and where each one stands. Each row opens the recipe on
  * this device, where publishing is managed.
  */

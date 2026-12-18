@@ -2,9 +2,8 @@
  * The cookbook's records.
  *
  * These live on the device, in IndexedDB (src/lib/repo). Every record carries
- * a client-minted id and the three fields sync will need in Phase 4 —
- * `createdAt`, `updatedAt` and a `deletedAt` tombstone — even though nothing
- * syncs yet: retrofitting them later means rewriting every record.
+ * a client-minted id and the three fields sync works from — `createdAt`,
+ * `updatedAt` and a `deletedAt` tombstone.
  *
  * Photograph references (`imageUrls`, `images[].url`) are either a web address
  * or `photo:<id>`, a compressed image held in the device's photo store.
@@ -173,7 +172,7 @@ export interface PublishedRecipe {
 
 export type ModerationState = 'approved' | 'pending' | 'rejected';
 
-/** One of the signed-in author's own published copies, in any state (B6, B7). */
+/** One of the signed-in author's own published copies, in any state. */
 export interface Publication extends PublishedRecipe {
   sourceLocalId: string;
   sourceUpdatedAt: string | null;

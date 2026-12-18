@@ -8,11 +8,9 @@ import mongoose from 'mongoose';
  * Kitchen timers, synced live between one account's devices.
  *
  * A timer started on the iPad in the kitchen shows on the phone in the living
- * room — but only the same baker's phone. They used to be one list shared by
- * every connected client, which with strangers on the site would have put
- * anyone's timers on everyone's screen and let anyone stop them. Each account
- * has its own list and its own socket room now, and a socket must present a
- * signed-in session to join one. Without an account, timers run on the device
+ * room — but only the same baker's phone. Each account has its own list and
+ * its own socket room, and a socket must present a signed-in session to join
+ * one, so nobody sees or stops a stranger's timers. Without an account, timers run on the device
  * alone (src/components/TimerManager.tsx), which is all most bakes need.
  */
 const router = Router();

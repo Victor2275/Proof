@@ -1,5 +1,5 @@
 /*
- * Rewrites pre-Phase-1 records from Mongo ObjectIds to string ids.
+ * Rewrites the oldest records from Mongo ObjectIds to string ids.
  *
  * The device minted its own copy of each record's id from the ObjectId's hex
  * string when the library was copied over (src/lib/repo/legacy.ts), so the

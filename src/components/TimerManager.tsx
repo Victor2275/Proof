@@ -24,10 +24,9 @@ export interface Timer {
 const socketUrl = API_URL.replace('/api', '');
 
 /*
- * Timers run on the device. They used to exist only as a round trip through
- * the server, so with no connection a step's timer simply never started — in
- * a kitchen, which is where the connection drops. Now each change lands here
- * first and is kept in localStorage, so a reload mid-bake resumes it.
+ * Timers run on the device, because a kitchen is where the connection drops.
+ * Each change lands here first and is kept in localStorage, so a reload
+ * mid-bake resumes it.
  *
  * Signed in, the same timers sync between the account's devices over a socket
  * room of their own (server/routes/timers.ts). Signed out, nothing is sent.
@@ -85,7 +84,7 @@ function ring(t: Timer, open: (href: string, inBake: boolean) => void) {
     }
   });
 
-  // The notification says what is done and, pressed, opens the step (change 31).
+  // The notification says what is done and, pressed, opens the step.
   if ('Notification' in window && Notification.permission === 'granted') {
     const title = `${t.name} is up`;
     const body = t.from ? `Tap to go back to step ${t.from.step}.` : 'Back to the kitchen.';
@@ -134,8 +133,8 @@ export default function TimerManager() {
   const [isFlashing, setIsFlashing] = useState(false);
   // The timers' own sheet, opened from the pill when no bake is open.
   const [listOpen, setListOpen] = useState(false);
-  // The websocket used to be opened at module scope, so every page load connected
-  // one and nothing ever closed it. Own it here so it's torn down on unmount.
+  // The socket belongs to the component, so it is closed on unmount rather than
+  // left open for the life of the page.
   const socketRef = useRef<Socket | null>(null);
 
   useEffect(() => {
@@ -158,10 +157,9 @@ export default function TimerManager() {
 
   /*
    * A timer reaching zero is marked rung first — saved, so a reload never
-   * rings it again — and only then rings. The ringing used to run inside the
-   * state update, during render, so one alarm that threw (a browser that
-   * refuses `new Notification`) took the whole app down, and the unsaved
-   * timer brought it down again on every reload.
+   * rings it again — and only then rings, outside the state update. An alarm
+   * that throws (a browser that refuses `new Notification`) must not take the
+   * app down, or the unsaved timer would bring it down again on every reload.
    */
   useEffect(() => {
     const interval = setInterval(() => {
@@ -276,9 +274,8 @@ export default function TimerManager() {
   return (
     <>
       {/*
-        * The running timers. They used to float as a stack of panels over
-        * whatever screen was open; the pill at the top of the screen now
-        * reports them, and this sheet is where they are paused and removed.
+        * The running timers. The pill at the top of the screen reports them,
+        * and this sheet is where they are paused and removed.
         * A timer past its end keeps the butter of every timer and counts up
         * with a minus sign.
         */}

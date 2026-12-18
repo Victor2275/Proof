@@ -1,5 +1,5 @@
 /*
- * Sync (LAUNCH_PLAN.md, Phase 4): deliberately boring.
+ * Sync: deliberately boring.
  *
  * A device pushes the records it changed; each is kept if it is newer, by its
  * own `updatedAt`, than the copy already here — last write wins, tombstones

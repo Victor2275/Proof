@@ -134,7 +134,7 @@ router.post('/ai-restructure', aiLimiter, requireAi, async (req: Request, res: R
 
 /*
  * POST /api/ai-photo — a photographed page of a cookbook, or a recipe card,
- * read into a recipe (change 117, "Photograph a page"). The photograph is
+ * read into a recipe ("Photograph a page"). The photograph is
  * sent to the model once and kept nowhere on the server.
  */
 router.post('/ai-photo', aiLimiter, requireAi, async (req: Request, res: Response) => {

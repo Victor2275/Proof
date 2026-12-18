@@ -5,12 +5,12 @@ import { STORED_ON_DEVICE } from '../lib/storage';
 import { Button, Field, Sheet } from './ui';
 
 /*
- * Signing in, and making an account (decision B20).
+ * Signing in, and making an account.
  *
- * A sheet, opened from whatever needed an account — Publish, the account row
- * in More and Settings — never a permanent button in the chrome. Making an
+ * A sheet, opened from whatever needed an account — Publish, the avatar menu,
+ * Settings — never a permanent button in the chrome. Making an
  * account moves nothing: the cookbook on this device is already there and
- * stays exactly as it is (B18), which the sheet says before anyone has to
+ * stays exactly as it is, which the sheet says before anyone has to
  * wonder.
  */
 

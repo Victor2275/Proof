@@ -31,8 +31,8 @@ describe('stepDurations', () => {
   });
 
   /*
-   * The seed's "20 mins" / "30 mins" used to be parsed as real, and an empty
-   * field became an invented 30 or 45.
+   * The seed's "20 mins" / "30 mins" are placeholders, not timings, and an
+   * empty field is not an invented 30 or 45.
    */
   it('does not spread the seed placeholder as if it were a measured total', () => {
     const durations = stepDurations({

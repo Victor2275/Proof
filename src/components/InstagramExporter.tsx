@@ -11,7 +11,7 @@ import { usePhotoSrc } from '../lib/usePhotoSrc';
 import { Button, Segmented, Sheet } from './ui';
 
 /*
- * Sharing as a picture (UI overhaul Phase 5, changes 107, 127–130).
+ * Sharing as a picture.
  *
  * A card is the one piece of Proof a stranger sees out of context — a picture
  * on a feed, no navigation, nothing to explain it — so it is drawn as what the

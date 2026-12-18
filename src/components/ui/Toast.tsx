@@ -7,9 +7,9 @@ import { TOAST_MS, ToastContext, type ToastOptions } from './toastContext';
 /*
  * A one-line report of something that just happened, with a way back.
  *
- * "Recipe deleted · Undo". It replaces the confirmation that used to stand in
- * front of a destructive action: the action happens at once, and the toast
- * holds the door open for six seconds. The timer pauses while the pointer is
+ * "Recipe deleted · Undo". A destructive action happens at once, with no
+ * confirmation in front of it, and the toast holds the door open for six
+ * seconds. The timer pauses while the pointer is
  * over the toast or focus is inside it, so reaching for Undo never races it.
  *
  * It is announced politely: it reports, it does not interrupt. It sits above

@@ -91,7 +91,7 @@ export interface PublishedPage {
   limit: number;
 }
 
-/** What the server's legacy library endpoints hold: the owner's records from before Phase 1. */
+/** What the server's legacy library endpoints hold: the owner's records from before the cookbook moved onto the device. */
 export interface ServerLibrary {
   recipes: unknown[];
   bakeLogs: unknown[];

@@ -1,6 +1,5 @@
 /*
- * What a shared link says before anyone opens it (LAUNCH_PLAN.md, Phase 3
- * item 9): a title, a description and a picture for a chat preview, and
+ * What a shared link says before anyone opens it: a title, a description and a picture for a chat preview, and
  * schema.org Recipe data so a search engine can show the recipe as a rich
  * result. Each published recipe becomes a page that brings people in.
  *

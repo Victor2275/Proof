@@ -2,9 +2,8 @@
  * Times written into a step: "bake for 50–60 minutes", "rest 1 hour",
  * "30 seconds". Each one is a timer a cook can start from the sentence.
  *
- * A range is one timer, not two: "50–60 min" used to become "50–" and a
- * sixty-minute timer, which rings ten minutes after the cake should have been
- * checked. A range starts at its shorter end, because that is when to look.
+ * A range is one timer, not two: a sixty-minute timer for "50–60 min" rings
+ * ten minutes after the cake should have been checked. A range starts at its shorter end, because that is when to look.
  */
 export interface StepTimer {
   /** Where the phrase starts and ends in the text. */
@@ -48,7 +47,7 @@ export interface TimerOrigin {
 
 /**
  * Asks TimerManager to start a timer. `ask` puts up its confirmation first.
- * `from` is the recipe and step it belongs to (change 31).
+ * `from` is the recipe and step it belongs to.
  */
 export function startTimer(seconds: number, name: string, { ask = false, from }: { ask?: boolean; from?: TimerOrigin } = {}): void {
   window.dispatchEvent(new CustomEvent('add-timer', { detail: { durationSecs: seconds, name, forceStart: !ask, from } }));

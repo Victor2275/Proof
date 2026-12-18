@@ -8,7 +8,7 @@ import { useSyncStatus } from '../lib/useSync';
 import { Button, Field, Panel, PanelRow, Sheet, TextArea } from './ui';
 
 /*
- * Settings → Account (decisions B18, B23).
+ * Settings → Account.
  *
  * Signed out, it is one line and the way in: an account is for publishing, and
  * the cookbook never needs one. Signed in, it is the account's readings — who,

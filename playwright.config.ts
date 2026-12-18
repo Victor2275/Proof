@@ -1,11 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /*
- * Visual regression baselines for the Step Row world.
- *
- * Phase 8 of REWORK_PLAN.md. Nine phases moved every surface in the app onto a
- * new design language by hand; these are what stop the tenth change quietly
- * undoing one of them.
+ * Visual regression baselines: what stops a change quietly undoing the look of
+ * a surface it never meant to touch.
  *
  * Two rules make the baselines worth having:
  *
@@ -22,7 +19,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   testDir: './e2e',
-  // The Phase 0 audit and the overhaul and /ui-review sets record rather than compare; each has its own config.
+  // The audit, overhaul and /ui-review sets record rather than compare; each has its own config.
   testIgnore: ['**/audit/**', '**/overhaul/**', '**/review/**'],
   // The whole point is comparing against a committed image, so a run that
   // silently wrote new baselines would be worthless.

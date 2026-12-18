@@ -1,5 +1,5 @@
 /*
- * Amounts as a cook writes them (changes 70, 71, 113).
+ * Amounts as a cook writes them.
  *
  * "0.13 tsp" and "0.51 fl oz" are what a unit converter leaves behind; a
  * cookbook says "⅛ tsp" and "1 tbsp". Spoons, cups and counts print as kitchen

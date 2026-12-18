@@ -7,12 +7,11 @@ import { Note } from '../models/Note.js';
 import { Pantry } from '../models/Pantry.js';
 
 /*
- * The owner's library from before Phase 1, read once per device.
+ * The owner's library from before the cookbook lived on the device, read once
+ * per device.
  *
- * Before the cookbook moved onto the device, every recipe, bake, note and
- * pantry item was written here, and read publicly. The device is the source of
- * truth now and nothing writes to these collections, so all that remains is
- * the one read the owner needs to bring the library across
+ * Nothing writes to these collections; the device is the source of truth. All
+ * that is left is the one read the owner needs to bring the library across
  * (Settings → Owner → Copy the server library here). It is the owner's
  * private library, so it is the owner's to read.
  */

@@ -3,7 +3,7 @@ import { CAN_MAKE_MISSING, NO_FILTER, type CookbookFilter } from '../lib/cookboo
 import { Button, Segmented, Select, Sheet } from './ui';
 
 /*
- * Narrowing the cookbook (change 52): by chapter, by difficulty, by whether it
+ * Narrowing the cookbook: by chapter, by difficulty, by whether it
  * has been baked yet, to the favourites, to what is published, and to what the
  * cupboard can nearly make now. Each change applies at once, so the count on
  * the page behind moves as the sheet is used; Done closes it.

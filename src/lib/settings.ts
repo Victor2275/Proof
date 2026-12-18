@@ -29,7 +29,7 @@ export const voiceCommandsEnabled = () => readDisabledByDefault(SETTINGS_KEYS.vo
 export const waveToAdvanceEnabled = () => readDisabledByDefault(SETTINGS_KEYS.waveToAdvance);
 export const handwritingEnabled = () => readDisabledByDefault(SETTINGS_KEYS.handwriting);
 
-/** Sets bake notes in the handwriting face, or back in the reading face (change 18). */
+/** Sets bake notes in the handwriting face, or back in the reading face. */
 export function applyHandwriting(on: boolean) {
   if (on) document.documentElement.dataset.hand = 'on';
   else delete document.documentElement.dataset.hand;

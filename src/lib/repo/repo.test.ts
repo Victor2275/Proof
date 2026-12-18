@@ -172,7 +172,7 @@ describe('photo garbage collection', () => {
   });
 });
 
-describe('bakes as Phase 3 logs them', () => {
+describe('bakes as the log sheet saves them', () => {
   it('keeps stars, what changed, the note to next time and the step notes', async () => {
     const log = await repo.createBakeLog({
       recipeId: 'r1',

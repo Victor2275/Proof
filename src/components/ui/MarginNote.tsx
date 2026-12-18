@@ -7,7 +7,7 @@ import { cn } from '../../lib/cn';
  * pencilled beside the print. Pencil is its colour and nothing else's, and it
  * is set in the reading face's italic so it reads as handwriting next to type
  * without pretending to be handwriting — unless Settings → Handwritten notes
- * is on, when `.hand` sets it in Caveat (change 18).
+ * is on, when `.hand` sets it in Caveat.
  */
 export interface MarginNoteProps {
   /** A short lead: "Oct 17", "Next time". */

@@ -15,8 +15,8 @@ interface RecipeDrawerProps {
  * printed the way the recipe page prints: a ruled ingredient list with the
  * quantities in mono, then the method.
  *
- * It is read from the device, so there is nothing to wait for and no skeleton
- * (B30). A sub-recipe deleted since it was linked says so.
+ * It is read from the device, so there is nothing to wait for and no skeleton.
+ * A sub-recipe deleted since it was linked says so.
  */
 export default function RecipeDrawer({ isOpen, onClose, recipeId }: RecipeDrawerProps) {
   const { data: recipe, isPending, isError, refetch } = useRecipe(isOpen ? recipeId : undefined);

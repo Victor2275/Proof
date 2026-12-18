@@ -5,10 +5,9 @@ import { AccountSheetButton } from './AccountMenu';
 import { PageHeader, Segmented } from './ui';
 
 /*
- * Shop: what to buy, and what is already in the cupboard (change 23). The
- * grocery list and the pantry were two destinations for one errand; they are
- * two views of one place now, switched in place and kept in `?view=`. The
- * list is saved on the device and grouped by aisle (changes 121–124).
+ * Shop: what to buy, and what is already in the cupboard. They are one errand,
+ * so they are two views of one place, switched in place and kept in `?view=`.
+ * The list is saved on the device and grouped by aisle.
  */
 type View = 'buy' | 'cupboard';
 

@@ -12,7 +12,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { makeBakeLog, makeRecipe, renderScreen, seed, testQueryClient } from '../test/utils';
 
 /*
- * The recipe page (UI overhaul Phase 3): its reading order, the bake log on
+ * The recipe page: its reading order, the bake log on
  * the page, and the shared variant whose one action is to save it.
  */
 
@@ -269,7 +269,7 @@ describe('the toolbar', () => {
 });
 
 describe('a recipe from the shared cookbook', () => {
-  it('reads like the product, with whose it is and no owner controls (B4)', async () => {
+  it('reads like the product, with whose it is and no owner controls', async () => {
     vi.mocked(api.getPublishedRecipe).mockResolvedValue(SHARED);
     renderShared();
     expect(await screen.findByRole('heading', { level: 1, name: 'Focaccia' })).toBeInTheDocument();

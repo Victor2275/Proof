@@ -3,7 +3,7 @@
  *
  * Every hook and screen asks the repository for the cookbook, never the
  * server. The repository reads and writes the device database, so the
- * cookbook works with no network and no account (LAUNCH_PLAN.md, Phase 1).
+ * cookbook works with no network and no account.
  * The server is asked only for what is genuinely remote — the shared
  * cookbook, and the AI — and that goes through src/lib/api.ts.
  *

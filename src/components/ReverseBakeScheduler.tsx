@@ -22,9 +22,9 @@ export interface ScheduleStep {
 }
 
 /*
- * A `datetime-local` input reads and writes wall-clock time with no zone. The
- * default used to come from toISOString(), which is UTC, so "tomorrow at 9:00"
- * appeared as 16:00 in California and 10:00 in Paris.
+ * A `datetime-local` input reads and writes wall-clock time with no zone, so
+ * the default is built from local time. toISOString() is UTC: "tomorrow at
+ * 9:00" would appear as 16:00 in California and 10:00 in Paris.
  */
 export function toLocalInputValue(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');

@@ -1,5 +1,5 @@
 /*
- * The pre-screen (LAUNCH_PLAN.md, Phase 3 item 2).
+ * The pre-screen.
  *
  * Every recipe published and every comment posted is read by Gemini before
  * strangers see it. A clean one goes live at once; anything else is held for

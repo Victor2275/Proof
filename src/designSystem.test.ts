@@ -5,8 +5,7 @@ import { resolve } from 'node:path';
 /*
  * Foundation guards for the cookbook.
  *
- * Every previous design in this codebase drifted because its rules lived in
- * prose; these live in CI. They hold the things that make the paper-and-ink
+ * A design whose rules live only in prose drifts; these live in CI. They hold the things that make the paper-and-ink
  * world what it is: two warm themes with paper as the default, three
  * self-hosted faces, one accent that means the primary action, no glow and no
  * gradient, contrast that holds at arm's length, and the reduced-motion and

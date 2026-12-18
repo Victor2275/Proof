@@ -1,9 +1,8 @@
 /*
- * Account email: confirm an address, reset a password (LAUNCH_PLAN.md, Phase 2
- * item 3).
+ * Account email: confirm an address, reset a password.
  *
  * Sent through Resend's HTTP API. Resend sends only from a domain whose DNS is
- * yours; until Proof has one (§3, deferred), the default sender is Resend's
+ * yours; until Proof has one, the default sender is Resend's
  * test address, which delivers only to the Resend account's own inbox. So an
  * unsent email is an ordinary outcome, not an error: the caller is told, and
  * the operator can confirm an account by hand (scripts/verify-account.js).

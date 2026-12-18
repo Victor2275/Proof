@@ -3,7 +3,7 @@
  *
  *   npx tsx scripts/verify-account.js --email=<address>
  *
- * For while the site cannot send email (no domain yet, LAUNCH_PLAN.md §3):
+ * For while the site cannot send email (it has no domain yet):
  * the operator checks the person is who they say, then confirms them here so
  * they can publish, comment and use the AI.
  */

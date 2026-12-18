@@ -7,7 +7,7 @@ import { ulid } from '../services/ulid.js';
  * belongs to; and a tombstone, because sync has to tell "deleted" from "never
  * existed". Timestamps come from each schema's `timestamps` option.
  *
- * Records created before Phase 1 had Mongo ObjectIds. scripts/migrate-string-ids.js
+ * The oldest records had Mongo ObjectIds. scripts/migrate-string-ids.js
  * rewrites them as their hex strings, which is the id the device already holds
  * for them.
  */

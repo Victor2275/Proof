@@ -21,7 +21,7 @@ import RecipePickerSheet from './RecipePickerSheet';
 import { Button, Field, IconButton, cn, useToast } from './ui';
 
 /*
- * To buy (changes 121–124): one list, kept on the device, in the order a shop
+ * To buy: one list, kept on the device, in the order a shop
  * is walked.
  *
  * Things arrive three ways — a recipe page's "Add missing to Shop", "Add from
@@ -155,7 +155,7 @@ export default function ToBuy() {
           <Button variant="ghost" onClick={() => setPicking(true)} disabled={!recipes.length} icon={<BookOpen className="h-4 w-4" aria-hidden="true" />}>
             Add from a recipe
           </Button>
-          {/* Nothing to share is not a list worth sending (change 124). */}
+          {/* Nothing to share is not a list worth sending. */}
           {toBuy.length > 0 ? (
             <Button variant="ghost" onClick={share} icon={<Share2 className="h-4 w-4" aria-hidden="true" />}>
               Share list

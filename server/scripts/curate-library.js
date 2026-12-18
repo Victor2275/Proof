@@ -7,8 +7,8 @@
  *   ... --handle=<name>                                author handle on the published copies (default: proof)
  *
  * Both writes back up the collections they touch to server/backups/ first.
- * --fix-library belongs to the Phase 1 cutover: it writes ingredient amounts
- * of null ("to serve") that the client before Phase 1 draws as "0".
+ * --fix-library writes ingredient amounts of null ("to serve"), which only a
+ * client that reads the cookbook from the device draws correctly.
  */
 import fs from 'fs';
 import path from 'path';

@@ -7,8 +7,7 @@ import { ModerationLog } from '../models/ModerationLog.js';
 import { logAction, type Staff } from '../services/moderationLog.js';
 
 /*
- * The moderation queue (LAUNCH_PLAN.md, Phase 3 item 10), for moderators and
- * the owner.
+ * The moderation queue, for moderators and the owner.
  *
  *   GET  /api/moderation/queue              held recipes, held comments, open reports
  *   POST /api/moderation/recipes/:id        { action: approve | reject | takedown, reason }
@@ -18,7 +17,7 @@ import { logAction, type Staff } from '../services/moderationLog.js';
  *
  * Every decision is written to the log (services/moderationLog.ts).
  * A rejection keeps the recipe with its reason, so the author sees what to fix
- * and can resubmit (B7); a takedown also removes a live recipe from view.
+ * and can resubmit; a takedown also removes a live recipe from view.
  */
 const router = Router();
 

@@ -149,7 +149,7 @@ function App() {
 /*
  * There is no offline bar. The cookbook lives on the device, so being offline
  * changes nothing about it, and a permanent amber strip for the normal case
- * would train people to ignore the one that matters (decision B29). Each
+ * would train people to ignore the one that matters. Each
  * network feature says so itself when it can't be reached, and Settings
  * reports whether the server is reachable.
  */

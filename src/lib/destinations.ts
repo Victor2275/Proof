@@ -1,8 +1,7 @@
 /*
  * The four places in the app, and which one a screen belongs to.
  *
- * Cookbook, Bakes, Shop and Discover replace thirteen entries spread over a
- * sidebar and a More drawer (UI overhaul, changes 19–25). A screen that is not
+ * Cookbook, Bakes, Shop and Discover. A screen that is not
  * itself a destination still belongs to one — a recipe is a page of the
  * cookbook, so the Cookbook tab stays lit while you read it — and a few belong
  * to none: Settings and the moderation queue sit behind the avatar.
@@ -35,7 +34,7 @@ export function isDestinationRoot(pathname: string): boolean {
  * Pages a stranger reaches from a shared link: a published recipe and a
  * baker's profile. They render without the app's navigation — a tab bar of a
  * cookbook the visitor does not have yet is chrome for a product they have not
- * chosen (change 28). Baking mode is chrome-free too, for its own reason: the
+ * chosen. Baking mode is chrome-free too, for its own reason: the
  * whole screen is the step.
  */
 export function isChromeFree(pathname: string): boolean {

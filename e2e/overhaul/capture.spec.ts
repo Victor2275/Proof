@@ -127,9 +127,8 @@ const slug = shared[0].slug;
 
 type Shot = { name: string; who: 'stranger' | 'regular'; path: string; themes: ('dark' | 'light')[]; visited?: boolean };
 /*
- * Light (paper) is the default theme since Phase 1, so every screen is shot in
- * both. The paths are the four destinations' own since Phase 2; the names keep
- * their numbers so sets from different phases line up.
+ * Every screen is shot in both themes. The names keep their numbers so sets
+ * taken at different times line up.
  */
 const BOTH: ('dark' | 'light')[] = ['light', 'dark'];
 const SHOTS: Shot[] = [

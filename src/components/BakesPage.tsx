@@ -14,7 +14,7 @@ import RecipePickerSheet from './RecipePickerSheet';
 import { Button, PageHeader, Photo, Segmented, Sparkline, Stamp, Stars, cn } from './ui';
 
 /*
- * Bakes: the bake log's own place (UI overhaul Phase 4, changes 98–108).
+ * Bakes: the bake log's own place.
  *
  * Two readings of one log. The journal runs by month, newest first: each bake
  * a line with its photograph or a note card, the recipe, the date and its
@@ -24,8 +24,7 @@ import { Button, PageHeader, Photo, Segmented, Sparkline, Stamp, Stars, cn } fro
  * short list rather than a row each.
  *
  * Above both, one line of what the log can say — "17 bakes · 6 recipes · best:
- * Cheesecake" — in place of the totals page and its "6 of 203 baked" meter.
- * Compare turns the bakes into ticks; two ticked, a bar offers to set them
+ * Cheesecake". Compare turns the bakes into ticks; two ticked, a bar offers to set them
  * side by side. `?recipe=` narrows the page to one recipe's bakes.
  */
 

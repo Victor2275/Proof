@@ -9,17 +9,17 @@ import { AccountSheetButton } from './AccountMenu';
 import { Button, Field, PageHeader, RecipePlate, RecipeTile, Select, Sheet, Skeleton } from './ui';
 
 /*
- * Discover: the shared cookbook (decisions B21, B22; changes 125, 126).
+ * Discover: the shared cookbook.
  *
  * A destination of its own, apart from the cookbook, so "is this mine?" always
  * has an answer: everything here is someone else's until it is saved. The
  * whole index comes down once and is searched, filtered and sorted on the
- * device (LAUNCH_PLAN.md, Phase 3 item 5).
+ * device.
  *
  * Laid out as a magazine rather than a catalogue: one search and one Sort,
  * then the first recipe across the page with its headnote, then two to a row.
- * Tags were a clipped row of chips; they are a filter sheet now, and the one
- * in force shows as a chip that takes itself off.
+ * Tags are a filter sheet, and the one in force shows as a chip that takes
+ * itself off.
  */
 
 type Sort = 'recent' | 'baked' | 'rating' | 'title';

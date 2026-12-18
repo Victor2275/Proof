@@ -3,7 +3,7 @@ import { ulid } from '../services/ulid.js';
 
 /*
  * One account's verdict on a published recipe: stars, and whether they baked
- * it. No free text, so nothing to moderate (LAUNCH_PLAN.md, Phase 3 item 7).
+ * it. No free text, so nothing to moderate.
  * One per account per recipe; rating again replaces it.
  */
 const ratingSchema = new mongoose.Schema({

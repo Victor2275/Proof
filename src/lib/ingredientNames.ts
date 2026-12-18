@@ -5,8 +5,8 @@
  * a step ("add the flour"), and the pantry, reading the cupboard ("Bread
  * flour" in, "Flour" needed). Both read names the same way, from here:
  *
- *  - Words, not spelling. The pantry used to compare with a fuzzy string
- *    search, so Malt was Salt, Ice was Rice and Buttermilk was butter.
+ *  - Words, not spelling. A fuzzy string search makes Malt into Salt, Ice
+ *    into Rice and Buttermilk into butter.
  *  - Preparation and variety words are left off ("fresh", "chopped",
  *    "unsalted", "instant"): the step says "butter", not the label on the pack.
  *  - A short list of baking synonyms, so "AP flour" is all-purpose flour and

@@ -3,7 +3,7 @@ import type { BakeLog, PantryItem, Recipe } from './types';
 import { pantryMatcher } from './ingredientNames';
 
 /*
- * Reading the cookbook with its bake log (UI overhaul Phase 4, changes 43–56).
+ * Reading the cookbook with its bake log.
  *
  * The cookbook home, its filters and sorts and its search all ask the same few
  * questions of a recipe — when was it last baked, how did it go, is it the one
@@ -61,7 +61,7 @@ export function bakedPhrase(iso: string, now = Date.now()): string {
   return /^(Today|Yesterday|\d)/.test(when) ? `baked ${when.charAt(0).toLowerCase()}${when.slice(1)}` : `baked on ${when}`;
 }
 
-/** A tile's line: last baked and stars when baked, else its chapter (change 51). */
+/** A tile's line: last baked and stars when baked, else its chapter. */
 export function tileCaption(recipe: Pick<Recipe, 'folder'>, reading: RecipeReading): string {
   if (reading.lastBaked) {
     const stars = reading.rating ? ` · ★${Math.round(reading.rating * 10) / 10}` : '';
@@ -71,7 +71,7 @@ export function tileCaption(recipe: Pick<Recipe, 'folder'>, reading: RecipeReadi
   return recipe.folder && recipe.folder !== 'Uncategorized' ? recipe.folder : 'Not baked yet';
 }
 
-/* ── Sorting (change 53) ──────────────────────────────────────────────── */
+/* ── Sorting ──────────────────────────────────────────────────────────── */
 
 export type SortKey = 'recent' | 'az' | 'baked' | 'rating';
 
@@ -110,7 +110,7 @@ export function sortRecipes(recipes: Recipe[], key: SortKey, readings: Map<strin
   }
 }
 
-/* ── Filtering (change 52) ────────────────────────────────────────────── */
+/* ── Filtering ────────────────────────────────────────────────────────── */
 
 export interface CookbookFilter {
   chapter: string | null;
@@ -164,7 +164,7 @@ export function filterRecipes(
   });
 }
 
-/* ── Chapters and the index (changes 47, 48) ──────────────────────────── */
+/* ── Chapters and the index ───────────────────────────────────────────── */
 
 /** Chapters with their counts, largest first; ties alphabetical. */
 export function chapters(recipes: Recipe[]): { name: string; count: number }[] {
@@ -196,7 +196,7 @@ export function indexByLetter(recipes: Recipe[]): { letter: string; recipes: Rec
     .map(([letter, list]) => ({ letter, recipes: list }));
 }
 
-/* ── Search (changes 43, 54) ──────────────────────────────────────────── */
+/* ── Search ───────────────────────────────────────────────────────────── */
 
 export interface NoteMatch {
   log: BakeLog;
@@ -240,7 +240,7 @@ export function searchBakeNotes(bakeLogs: BakeLog[], recipes: Map<string, Recipe
   return out;
 }
 
-/* ── The bake log in one line (change 103) ────────────────────────────── */
+/* ── The bake log in one line ─────────────────────────────────────────── */
 
 /** "17 bakes · 6 recipes · best: Cheesecake", saying only what the log supports. */
 export function summaryLine(bakes: BakeLog[], recipes: Map<string, Recipe>): string {

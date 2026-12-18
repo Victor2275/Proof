@@ -1,10 +1,9 @@
 /*
  * Bringing the server library onto this device.
  *
- * Before Phase 1 every recipe, bake log, note and pantry item lived on the
- * server. That library belongs to the operator, and moving it onto the
- * operator's own device is the one-time step that makes the local cookbook
- * theirs. It keeps every record's id, so links and bake-log references still
+ * The server's library holds the operator's records from before the cookbook
+ * lived on the device. Moving it onto the operator's own device is the
+ * one-time step that makes the local cookbook theirs. It keeps every record's id, so links and bake-log references still
  * resolve, and merges like an import: run it twice and nothing doubles.
  */
 import { api, type ServerLibrary } from '../api';

@@ -3,7 +3,7 @@ import { requestAccount } from '../lib/accountPrompt';
 import { Button, Sheet } from './ui';
 
 /*
- * What an AI control says when it can't run yet (decision B10).
+ * What an AI control says when it can't run yet.
  *
  * The control stays visible and works up to this point; reaching for it says
  * what the feature does, why it is not open to this person yet, and what would
@@ -40,7 +40,7 @@ export function AiGateNotice({ feature }: { feature: string }) {
   );
 }
 
-/** "3 of 5 left this month", in the foot of an AI sheet (B11). Nothing for a stranger. */
+/** "3 of 5 left this month", in the foot of an AI sheet. Nothing for a stranger. */
 export function AiAllowance() {
   const { session } = useSession();
   const line = aiAllowanceLine(session.user);

@@ -114,7 +114,7 @@
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* The optional handwriting face for bake notes (change 18). Only fetched once
+/* The optional handwriting face for bake notes. Only fetched once
  * Settings → Handwritten notes is on and a note is drawn with it. */
 @font-face {
   font-family: 'Caveat Variable';
@@ -404,7 +404,7 @@
 }
 
 /*
- * Printed (change 16): the recipe as a page you can cook from and write on.
+ * Printed: the recipe as a page you can cook from and write on.
  * Light paper whatever the screen's theme, the app's chrome left off (each
  * piece of it carries `print:hidden`), the ingredients beside the method, and
  * at the foot ruled lines for your own notes and a code back to the recipe.
@@ -466,7 +466,7 @@
   }
 }
 
-/* A note in the baker's own hand, when they ask for it (change 18); otherwise
+/* A note in the baker's own hand, when they ask for it; otherwise
  * whatever face the note already wears. Unlayered on purpose: it has to win
  * over the italic and size utilities the note carries. Caveat runs small, so
  * it is set larger. */

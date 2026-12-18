@@ -8,13 +8,13 @@ import { useFolders } from '../lib/queries';
 import { isPublishablePhoto } from '../lib/publication';
 
 /*
- * The top of the editor (changes 109, 112, 114, 115, 26): what the recipe is
+ * The top of the editor: what the recipe is
  * called, a line about it, its photographs — and, folded under "More
  * details", its times, servings, difficulty, chapter and tags. An open paper
  * form: headings and whitespace, one style for every field, no panels.
  *
  * Times are stored as strings and the library is not disciplined about them:
- * 199 of the 203 live recipes carry "20 mins" / "30 mins" from an old import.
+ * 199 of the 203 live recipes carry "20 mins" / "30 mins" from the seed import.
  * The fields read through the same parser as the rest of the app, write back
  * bare minutes, and print what was typed the way the recipe page will
  * ("75" → "1 h 15").

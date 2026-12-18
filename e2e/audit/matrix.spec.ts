@@ -5,13 +5,13 @@ import { dataset, publishedFrom, recipeIdFor, type DatasetName } from './dataset
 import { seedDevice } from '../seed';
 
 /*
- * Phase 0, Stage A — the screenshot matrix (LAUNCH_PLAN.md, A1 and A1b).
+ * The UI audit's screenshot matrix.
  *
  * An inventory, not an assertion suite: nothing here fails on what it finds.
  * Every cell writes a full-page shot and a facts file to audit-shots/, and
  * scripts/audit-report.mjs turns the facts into tables and the shots into
- * contact sheets for review. The audit is meant to be re-run at C4, after every
- * new multi-user surface exists, so it is scripted rather than clicked through.
+ * contact sheets for review. The audit is meant to be re-run as new surfaces
+ * arrive, so it is scripted rather than clicked through.
  *
  *   width  375 · 768 · 1280      — the projects in playwright.audit.config.ts
  *   theme  light · dark
@@ -121,7 +121,7 @@ async function settle(page: Page, state: State): Promise<number | null> {
     await page.waitForTimeout(1500);
     return null;
   }
-  // How long a skeleton stands is itself a reading: a local read should never flash one (B30).
+  // How long a skeleton stands is itself a reading: a local read should never flash one.
   const started = Date.now();
   /*
    * Rest means the route has rendered and no skeleton is standing, held for

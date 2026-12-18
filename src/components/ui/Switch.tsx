@@ -3,8 +3,8 @@ import { cn } from '../../lib/cn';
 import { haptic } from '../../lib/haptics';
 
 /*
- * A setting that is on or off (change 131): the platform's own switch, the one
- * every thumb and screen reader already knows, rather than a latching key.
+ * A setting that is on or off: the platform's own switch, the one every thumb
+ * and screen reader already knows.
  *
  * The whole row is the target — the words and the switch — so it is never a
  * 28px track to aim at. `role="switch"` with `aria-checked` announces it as a

@@ -2,7 +2,7 @@ import { MoreHorizontal, Sparkles } from 'lucide-react';
 import { BackButton, Button, Menu, MenuItem } from './ui';
 
 /*
- * The editor's bar (changes 109–111).
+ * The editor's bar.
  *
  * Back on the left, named for where it goes; on the right the one primary
  * action, Save, in paprika, and beside it "Tidy up with AI" in words rather

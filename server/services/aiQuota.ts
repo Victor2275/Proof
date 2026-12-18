@@ -1,6 +1,6 @@
 /*
- * Who may use the AI, and how much (LAUNCH_PLAN.md §5: "a small free monthly
- * quota, unlimited on paid").
+ * Who may use the AI, and how much: a small free monthly quota, unlimited on
+ * paid.
  *
  * Every AI call costs money, so the routes are open without limit to Pro
  * accounts (the owner's among them), and to other accounts with a confirmed

@@ -49,7 +49,7 @@ import {
 } from './ui';
 
 /*
- * The cookbook (UI overhaul Phase 4, changes 43–57).
+ * The cookbook.
  *
  * Search first, full width. Then one card to pick up where you left off — the
  * bake running now, or the last one baked with its note to next time — then
@@ -120,7 +120,7 @@ export default function Dashboard() {
     [published],
   );
 
-  /* ── Pick up where you left off, and Recently baked (changes 44–46) ─── */
+  /* ── Pick up where you left off, and Recently baked ─────────────────── */
   const resume = useMemo(() => {
     if (activeBake && byId.has(activeBake.recipeId)) return { recipe: byId.get(activeBake.recipeId)!, running: true as const };
     const last = bakeLogs[0];
@@ -226,7 +226,7 @@ export default function Dashboard() {
         </div>
       ) : emptyCookbook ? (
         /*
-         * The empty cookbook is the welcome (changes 39–42): no tour, just the
+         * The empty cookbook is the welcome: no tour, just the
          * three ways in and a shelf of recipes to start from, with where it is
          * all kept said once, near the top, in plain words.
          */
@@ -243,7 +243,7 @@ export default function Dashboard() {
           <StarterShelf />
         </div>
       ) : !settled ? null : searching ? (
-        /* ── Search results, grouped (change 54) ───────────────────────── */
+        /* ── Search results, grouped ───────────────────────────────────── */
         <section aria-label="Search results" className="flex flex-col gap-8">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-2.5">
             <p className="text-sm text-ink-2" aria-live="polite">
@@ -467,7 +467,7 @@ function ResumeCard({
   );
 }
 
-/* ── Contents: chapters, or the index A–Z (changes 47, 48) ───────────── */
+/* ── Contents: chapters, or the index A–Z ─────────────────────────────── */
 
 function Contents({
   view,
@@ -571,7 +571,7 @@ function Contents({
   );
 }
 
-/* ── The grid or the list, a page at a time (changes 49, 56) ─────────── */
+/* ── The grid or the list, a page at a time ───────────────────────────── */
 
 function Paged({
   items,

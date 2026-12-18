@@ -1,5 +1,5 @@
 /*
- * Which aisle a thing is in (change 121), so the list reads in the order a
+ * Which aisle a thing is in, so the list reads in the order a
  * shop is walked rather than the order recipes happened to name things. A
  * guess from the words, deliberately plain: an item that matches nothing goes
  * under "Everything else", never into a wrong aisle with confidence.

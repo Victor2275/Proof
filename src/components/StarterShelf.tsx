@@ -5,7 +5,7 @@ import { haptic } from '../lib/haptics';
 import { Button, RecipeTile, Skeleton } from './ui';
 
 /*
- * The starter shelf on an empty cookbook (decisions B15–B17, change 41).
+ * The starter shelf on an empty cookbook.
  *
  * A handful of recipes from the shared cookbook, each one press from being
  * yours: the photograph large, the name under it, and a small "Add" beside

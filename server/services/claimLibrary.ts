@@ -1,9 +1,9 @@
 /*
- * The operator becomes user #1 (LAUNCH_PLAN.md, Phase 2 item 6).
+ * The operator becomes user #1.
  *
  * The seeded library was published under the handle "proof" before accounts
- * existed, so its copies have no author account, and the pre-Phase-1 records
- * have no owner. Claiming gives the operator's account the reserved handle,
+ * existed, so its copies have no author account, and the oldest records have
+ * no owner. Claiming gives the operator's account the reserved handle,
  * makes it the author of every copy published under that handle, and the
  * owner of every unowned library record — so the seeded recipes are the
  * operator's to edit and unpublish like anyone else's.

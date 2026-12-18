@@ -352,9 +352,8 @@ describe('RecipeEditor', () => {
   });
 
   /*
-   * Audit #1: the editor used to render a blank form, with live Save and
-   * Delete, over a recipe it had failed to load. Saving wrote the blank over
-   * the real recipe.
+   * A blank form with live Save and Delete over a recipe that failed to load
+   * would let a save write the blank over the real recipe.
    */
   it('offers no form, and no Save or Delete, for a recipe that is not here', async () => {
     renderExisting('missing');

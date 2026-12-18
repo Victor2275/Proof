@@ -110,7 +110,7 @@ export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 }
 
 /*
- * The field grows with what is written in it (change 116), from `rows` lines
+ * The field grows with what is written in it, from `rows` lines
  * up, where the browser can size a field to its content; elsewhere it keeps
  * its handle to be dragged taller.
  */

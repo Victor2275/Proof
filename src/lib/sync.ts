@@ -1,5 +1,5 @@
 /*
- * Keeping a Pro account's devices in step (LAUNCH_PLAN.md, Phase 4).
+ * Keeping a Pro account's devices in step.
  *
  * The device stays the source of truth: everything here runs after the fact,
  * and a cookbook with no network, no account or no Pro works exactly as

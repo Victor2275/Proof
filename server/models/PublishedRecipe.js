@@ -4,7 +4,7 @@ import { ulid } from '../services/ulid.js';
 /*
  * A recipe in the global cookbook.
  *
- * Publishing copies, it does not flag (LAUNCH_PLAN.md §1): this is a snapshot
+ * Publishing copies, it does not flag: this is a snapshot
  * taken at publish time, separate from the author's own record, so editing a
  * private recipe never silently changes a page other people are baking from.
  * `sourceLocalId` points back at the record it was taken from, which is how a
@@ -59,9 +59,9 @@ const publishedRecipeSchema = new mongoose.Schema({
   sourceAttribution: { type: String, default: '' },
   /** The author declared the method and headnote are in their own words (the attribution rule). */
   ownWords: { type: Boolean, default: false },
-  /** The local record's updatedAt when this snapshot was taken: newer means unpushed edits (B6). */
+  /** The local record's updatedAt when this snapshot was taken: newer means unpushed edits. */
   sourceUpdatedAt: { type: Date, default: null },
-  /** Offered on a stranger's empty cookbook as a first thing to save (decision B15/B16). */
+  /** Offered on a stranger's empty cookbook as a first thing to save. */
   featured: { type: Boolean, default: false },
 
   moderation: {

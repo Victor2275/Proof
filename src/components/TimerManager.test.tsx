@@ -101,7 +101,7 @@ describe('TimerManager start prompt', () => {
   });
 });
 
-describe('a timer that leads back to its step (change 31)', () => {
+describe('a timer that leads back to its step', () => {
   const notes: { title: string; body?: string; onclick: (() => void) | null; close: () => void }[] = [];
 
   beforeEach(() => {
@@ -155,7 +155,7 @@ describe('a timer that leads back to its step (change 31)', () => {
     expect(notes[0]).toMatchObject({ title: 'Proof is up', onclick: null });
   });
 
-  // Chrome on Android refuses `new Notification`; reaching zero used to crash the app there, on every reload.
+  // Chrome on Android refuses `new Notification`; reaching zero must not crash the app there.
   it('runs past zero without crashing where the browser refuses a notification', async () => {
     const shown = vi.fn(() => Promise.resolve());
     vi.stubGlobal(

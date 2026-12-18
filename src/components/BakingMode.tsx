@@ -25,7 +25,7 @@ import StepText from './StepText';
 import { Button, IconButton, MarginNote, Menu, MenuItem, Readout, Sheet, StepRow, TextArea, cn, useToast } from './ui';
 
 /*
- * Baking mode: one step at a time, at arm's length (changes 87–97).
+ * Baking mode: one step at a time, at arm's length.
  *
  * One baker, a phone propped against the mixer, hands in the dough. The step
  * is set in the reading face, large, in the top third; under it, what this
@@ -39,8 +39,8 @@ import { Button, IconButton, MarginNote, Menu, MenuItem, Readout, Sheet, StepRow
  * whether the bake waits or stops, since a stopped bake loses its notes. Under it, a
  * thin line of the bake's named phases: where you are, and a way to jump.
  *
- * Kept from before, all of it: swipe, the arrow keys, voice commands, wave to
- * advance, the Bluetooth scale, the screen kept awake, haptics. On a wide
+ * Swipe, the arrow keys, voice commands, wave to advance, the Bluetooth scale,
+ * the screen kept awake and haptics all work here. On a wide
  * screen the step's ingredients, timers, last note and a quick note sit in a
  * column beside it instead of under it.
  */

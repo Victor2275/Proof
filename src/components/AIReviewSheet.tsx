@@ -6,18 +6,12 @@ import { sectionHeading } from '../lib/recipeText';
 import { Sheet, Button, cn } from './ui';
 
 /*
- * Reviewing what the AI proposes.
- *
- * This replaced a git-style line diff of the recipe serialised to JSON, in a
- * purple panel, with green additions and red deletions. Three things were
- * wrong with it. Colour in this world is temporal — red means happening now,
- * and spending it on "a line was deleted" breaks the one rule the palette has.
- * Git-style versioning was removed from this product deliberately. And the
- * whole thing was one decision: accept everything the model said, or nothing,
- * when in practice it is right about the title and wrong about the ingredients.
- *
- * So: one panel per field that actually differs, each kept or rejected on its
- * own, and nothing drawn for a field the model left alone.
+ * Reviewing what the AI proposes: one panel per field that actually differs,
+ * each kept or rejected on its own, and nothing drawn for a field the model
+ * left alone. The model is often right about the title and wrong about the
+ * ingredients, so the choice is never all or nothing. Changes are not coloured
+ * as additions and deletions: recipes have no version history to diff, and
+ * each colour in the palette already has one job.
  */
 
 type FieldKey =

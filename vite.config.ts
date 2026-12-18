@@ -8,8 +8,6 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // Files that exist. The previous list named favicon.ico and friends,
-      // none of which were ever in public/, so the installed app had no icon.
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'masked-icon.svg'],
       manifest: {
         name: 'Proof',

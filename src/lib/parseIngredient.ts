@@ -3,7 +3,7 @@ import { kitchenFraction } from './quantities';
 import { sectionHeading } from './recipeText';
 
 /*
- * Reading amounts and ingredient lines as people type them (changes 113, 118).
+ * Reading amounts and ingredient lines as people type them.
  *
  * An amount field takes "1½", "1 1/2", "2/3", "0.5" or "½" and keeps a number;
  * it shows the number back as a kitchen fraction, so "0.6666" is never what an

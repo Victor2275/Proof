@@ -2,16 +2,14 @@ import { test, expect, type Page } from '@playwright/test';
 import { pinEnvironment, useTheme } from './fixtures';
 
 /*
- * Visual regression baselines — REWORK_PLAN.md Phase 8.
+ * Visual regression baselines.
  *
- * One image per surface per theme, at both a desktop and a phone width. Nine
- * phases rebuilt every one of these by hand; the baselines are what stop the
- * tenth change quietly undoing one.
+ * One image per surface per theme, at both a desktop and a phone width, so a
+ * change elsewhere cannot quietly undo one of them.
  *
  * These are deliberately whole-page shots. The unit suite already asserts
  * behaviour in detail; what it cannot see is a panel losing its rule, a row
- * wrapping at 390px, or light mode turning to soup — which is exactly what a
- * design rework regresses.
+ * wrapping at 390px, or a theme losing its contrast.
  */
 
 const SURFACES = [
@@ -67,7 +65,7 @@ for (const theme of ['dark', 'light'] as const) {
 
 /*
  * A stranger's cookbook: empty, and offered a shelf from the shared cookbook
- * (decisions B15–B17). It is the first screen most people will ever judge.
+ * It is the first screen most people will ever judge.
  */
 for (const theme of ['dark', 'light'] as const) {
   test(`starter shelf (${theme})`, async ({ page }) => {
@@ -102,9 +100,8 @@ test.describe('landing page', () => {
 });
 
 /*
- * Overlays. The Sheet primitive replaced eleven hand-rolled scrims, so the
- * scrim's blur, the panel's head and the foot's controls are worth a baseline
- * of their own.
+ * Overlays. Every one is a Sheet, so the scrim, the panel's head and the
+ * foot's controls are worth a baseline of their own.
  */
 test.describe('overlays', () => {
   /*

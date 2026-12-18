@@ -1,10 +1,10 @@
 /*
- * Publishing a recipe to the shared cookbook (LAUNCH_PLAN.md, Phase 3).
+ * Publishing a recipe to the shared cookbook.
  *
  * Publishing copies, it does not flag: the server keeps a snapshot, keyed by
  * the author and the id of the recipe on their device, so publishing the same
- * recipe again is "push update" — the same address, a new snapshot — and
- * editing the recipe on the device never changes the public page by itself.
+ * recipe again is "push update" — the same address, a new snapshot. The
+ * public page changes only when a new snapshot arrives.
  */
 import { v2 as cloudinary } from 'cloudinary';
 import { PublishedRecipe } from '../models/PublishedRecipe.js';

@@ -9,7 +9,7 @@ import { formatTimerClock, getRunningTimers, leadTimer, OPEN_TIMERS_EVENT, subsc
  * "Oven · 12:04": the bake you left, from anywhere in the app.
  *
  * While a bake runs or a timer counts, a small butter pill sits at the top of
- * every screen (change 27). It names the timer nearest its end — the one you
+ * every screen. It names the timer nearest its end — the one you
  * will need first — and how many others are running. Pressed, it goes back to
  * baking mode; with no bake open, it opens the timers themselves. Baking mode
  * shows its own timers, so the pill stays out of it.

@@ -9,16 +9,15 @@ import { haptic } from '../lib/haptics';
 import { Button, Field, TextArea, buttonClassName, useToast } from './ui';
 
 /*
- * Edit here (change 119): the recipe page, writable where it stands.
+ * Edit here: the recipe page, writable where it stands.
  *
- * The step you are reading is the step you meant to fix — "Can't edit the
- * step you're reading" was the regular's complaint — so the title, the line
+ * The step you are reading is the step you meant to fix, so the title, the line
  * about it, the ingredients and the method turn into fields in the same
  * spread, in the same order, and Save puts them back. Ingredients are one per
  * line, read the way a pasted list is ("1½ cups flour"), with a group's
  * heading as a "--- Topping ---" line; a step is a field of its own. A recipe
- * that is public is updated there too. Everything else — photographs, times, chapter — stays in the full
- * editor, one press away.
+ * that is public is updated there too. Everything else — photographs, times,
+ * chapter — stays in the full editor, one press away.
  */
 
 const lineOf = (ing: Recipe['ingredients'][number]) => [amountForField(ing.quantity), ing.unit, ing.name].filter(Boolean).join(' ');

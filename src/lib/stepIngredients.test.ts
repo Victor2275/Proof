@@ -222,7 +222,7 @@ describe('scaleTargetGrams', () => {
   });
 
   it('has no target when any ingredient is not weighed, rather than mixing units', () => {
-    // 280 g of grain and 0.75 cup of water used to be a "280.75 g" target.
+    // 280 g of grain and 0.75 cup of water is not a "280.75 g" target.
     expect(scaleTargetGrams([ing('Rye Grain', 280), ing('Water', 0.75, 'cup')])).toBeNull();
     expect(scaleTargetGrams([])).toBeNull();
   });

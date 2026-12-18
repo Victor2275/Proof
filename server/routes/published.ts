@@ -9,11 +9,11 @@ import { publish, PublishError, publicRecipe, ownRecipe, readSubmission, recount
 import { screenComment } from '../services/moderation.js';
 
 /*
- * The global cookbook (LAUNCH_PLAN.md, Phase 3).
+ * The global cookbook.
  *
  *   GET    /api/published                 browse: ?sort=recent|baked|rating|title &tag= &author= &featured=1
  *   GET    /api/published/index           every live recipe in brief, for searching on the device
- *   GET    /api/published/mine            the signed-in author's copies, every state (B6, B7)
+ *   GET    /api/published/mine            the signed-in author's copies, every state
  *   GET    /api/published/:idOrSlug       one live recipe
  *   POST   /api/published                 publish, or push an update (confirmed email)
  *   DELETE /api/published/:id             unpublish (the author)

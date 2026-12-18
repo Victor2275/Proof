@@ -14,13 +14,13 @@ import { baseServings } from '../lib/facts';
 import { Button, IconButton, cn } from './ui';
 
 /*
- * The ingredients, as a cookbook prints them (changes 70–76).
+ * The ingredients, as a cookbook prints them.
  *
  * One tick per row, for mise en place: the whole row is the control. The
  * amount is a kitchen fraction in its own column; a weight the recipe wrote
  * into the name moves to a quiet column on the right. The pantry only speaks
- * when there is one, and only to say "have" — ten lines of "Not in your
- * pantry" for someone who never set one up was ten lines of nothing.
+ * when there is one, and only to say "have": "not in your pantry" on every
+ * line would say nothing to someone who never set one up.
  *
  * Serves is a stepper on the heading. Baker's percentages appear only for a
  * recipe whose flour is weighed, as a column of the same table. A list the

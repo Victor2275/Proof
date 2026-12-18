@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
 
 /*
- * One record of a Pro account's cookbook, kept so its devices stay in step
- * (LAUNCH_PLAN.md, Phase 4). The device is still the source of truth; this is
+ * One record of a Pro account's cookbook, kept so its devices stay in step.
+ * The device is still the source of truth; this is
  * the copy the other devices pull from.
  *
  * Any record store syncs through this one collection, the record kept whole in

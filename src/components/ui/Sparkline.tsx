@@ -1,8 +1,7 @@
 import { cn } from '../../lib/cn';
 
 /*
- * How a recipe's bakes have gone, oldest to newest, as one small line
- * (change 104). Drawn only from three rated bakes up: two points are a pair,
+ * How a recipe's bakes have gone, oldest to newest, as one small line. Drawn only from three rated bakes up: two points are a pair,
  * not a trend, and the page says nothing rather than draw one.
  *
  * One series, so no legend: the line is ink on the paper's own axis, 2px,

@@ -21,7 +21,7 @@ beforeEach(async () => {
   for (const name of ['recipes', 'bakelogs', 'notes', 'pantries']) await raw(name).deleteMany({});
 });
 
-/** The library as it was before Phase 1: ObjectIds everywhere, no sync fields. */
+/** The oldest library: ObjectIds everywhere, no sync fields. */
 async function seedLegacy() {
   const recipeId = new mongoose.Types.ObjectId();
   const frostingId = new mongoose.Types.ObjectId();

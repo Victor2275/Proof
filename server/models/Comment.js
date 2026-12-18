@@ -3,7 +3,7 @@ import { ulid } from '../services/ulid.js';
 
 /*
  * A comment on a published recipe — the one free-text surface open to every
- * account, so the unguarded flank (LAUNCH_PLAN.md, Accepted risk 1). It takes
+ * account, so the one most open to abuse. It takes
  * a confirmed email, an account a day old, a screen of the text, and a rate
  * limit. A held comment is visible to its author only, until the operator
  * decides.

@@ -47,12 +47,12 @@ export default function Moderation() {
 }
 
 /*
- * The queue (LAUNCH_PLAN.md, Phase 3 item 10).
+ * The moderation queue.
  *
  * Three lists, oldest first: recipes the screen held, comments the screen
  * held, and reports. Each item carries what is needed to decide it, and each
  * decision is one press. A rejection takes a reason, because the author sees
- * it and needs to know what to fix (B7).
+ * it and needs to know what to fix.
  */
 function Queue() {
   const queue = useModerationQueue(true);

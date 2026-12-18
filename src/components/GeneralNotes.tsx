@@ -5,18 +5,12 @@ import { Plus, Trash2, List } from 'lucide-react';
 import { BackButton, Panel, Button, Field, TextArea, Sheet, cn } from './ui';
 
 /*
- * General notes.
+ * Loose notes.
  *
- * The markdown editor that used to live here is gone. It shipped its own
- * toolbar, its own split pane and its own colour system — a second design
- * system inside the faceplate — and it tracked the app's theme by watching the
- * document element with a MutationObserver to keep the two in step. A note in
- * this product is a thing you wrote at the bench, not a document you publish,
- * so it is a panel and a textarea.
- *
- * The notes list was `hidden md:flex`, which meant a phone could see whichever
- * note happened to load first and reach no other. On a phone the same list is
- * a bottom sheet now.
+ * A note here is a thing you wrote at the bench, not a document you publish, so
+ * it is a panel and a plain textarea, with no markdown and no toolbar. On a
+ * desktop the list of notes sits beside the open one; on a phone the same list
+ * is a bottom sheet, so every note is reachable.
  */
 
 export default function GeneralNotes() {
@@ -146,14 +140,14 @@ export default function GeneralNotes() {
     </div>
   );
 
-  // Notes are read from the device: nothing is drawn while they arrive (B30).
+  // Notes are read from the device: nothing is drawn while they arrive.
   if (loading) return null;
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8 pb-20">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-6">
         <div className="flex flex-col gap-2">
-          {/* Loose notes are a page of the Cookbook (change 24), so back leads there. */}
+          {/* Loose notes are a page of the Cookbook, so back leads there. */}
           <BackButton to="/" label="Cookbook" />
           <h1 className="font-title text-3xl leading-none text-ink sm:text-4xl">
             Loose notes

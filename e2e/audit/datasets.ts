@@ -2,12 +2,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /*
- * The data axis of the Phase 0 matrix (LAUNCH_PLAN.md, A1).
+ * The data axis of the audit matrix.
  *
  *   empty       — a stranger's first session. Nothing anywhere.
  *   typical     — the live library, snapshotted by scripts/audit-snapshot.mjs.
- *                 Not a fixture: the point of A1b is that the real data is what
- *                 the surfaces have to survive.
+ *                 Not a fixture: the real data is what the surfaces have to
+ *                 survive.
  *   overflowing — the far edge: 200 recipes, 60-character titles, 40
  *                 ingredients, long steps, a busy bake log, a crowded pantry.
  */

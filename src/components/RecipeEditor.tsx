@@ -48,24 +48,18 @@ import { Panel, Button, Disclosure, Field, IconButton, Menu, MenuItem, Photo, Te
 /*
  * The recipe editor.
  *
- * The one Author surface in a product that is otherwise all Operate. It keeps
- * its single scroll — writing a recipe means moving between the ingredients
- * and the step that uses them constantly, and tabs would put a click between
- * them — but every section is a panel with a silkscreened head, and the bar at
- * the top reports what the recipe amounts to as it is typed.
- *
- * Its four overlays (AI review, sub-recipe link, crop, past bakes) were four
- * hand-rolled scrims. They are all `Sheet` now, which is where focus trapping,
- * Escape and the scroll lock come from.
+ * One scroll, not tabs: writing a recipe means moving between the ingredients
+ * and the step that uses them constantly, and tabs would put a press between
+ * them. The bar at the top reports what the recipe amounts to as it is typed.
+ * Its overlays (AI review, sub-recipe link, crop, past bakes) are `Sheet`s.
  *
  * Nothing typed is lost by leaving: every change is kept as a draft on this
  * device (lib/recipeDraft.ts) and the editor reopens on it, with a way to
  * discard it. "New" with a chosen start (`?start=`) begins afresh instead.
  *
- * Editing an existing recipe never shows a form until the recipe is in it. It
- * used to render an empty "Untitled recipe" form, with live Save and Delete,
- * over a recipe it had failed to load; saving that wrote the blank over the
- * real one (audit #1).
+ * Editing an existing recipe never shows a form until the recipe is in it: a
+ * blank form with live Save and Delete over a recipe that failed to load would
+ * let a save write the blank over the real one.
  */
 
 const BLANK: Draft<Recipe> = {
@@ -284,7 +278,7 @@ export default function RecipeEditor() {
     }
   };
 
-  // Delete happens at once, with Undo (change 110): no question asked first.
+  // Delete happens at once, with Undo: no question asked first.
   // Every line that is not a heading is a step, counted even while it is still blank.
   const stepNumbers = useMemo(() => {
     let n = 0;
@@ -388,7 +382,7 @@ export default function RecipeEditor() {
     setExtractError('');
     try {
       const data = await api.extractRecipe(extractUrl);
-      // The source travels with the recipe: publishing it later asks for credit (Phase 3).
+      // The source travels with the recipe: publishing it later asks for credit.
       const sourceUrl = data.sourceUrl || extractUrl;
       setRecipe((prev) => (id ? resetFromPage(prev, data, sourceUrl) : withNewSteps(prev, { ...prev, ...data, sourceUrl })));
       setExtractUrl('');
@@ -634,8 +628,8 @@ export default function RecipeEditor() {
     .filter((r) => r.title.toLowerCase().includes(linkSearch.trim().toLowerCase()))
     .slice(0, 24);
 
-  // No form until the recipe being edited is in it (audit #1). A read from the
-  // device is near-instant, so the wait draws nothing (B30); a failure, or a
+  // No form until the recipe being edited is in it. A read from the device is
+  // near-instant, so the wait draws nothing; a failure, or a
   // recipe that isn't here, says so and offers no Save and no Delete.
   if (id && !hydrated) {
     if (stored.isPending) return null;
@@ -678,7 +672,7 @@ export default function RecipeEditor() {
         backLabel={id ? 'Recipe' : 'Cookbook'}
       />
 
-      {/* On a wide screen the form and the page it makes sit side by side (change 120). */}
+      {/* On a wide screen the form and the page it makes sit side by side. */}
       <div className="grid grid-cols-1 gap-x-12 xl:grid-cols-[minmax(0,1fr)_26rem]">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
         {saveError ? (
@@ -705,7 +699,7 @@ export default function RecipeEditor() {
           </div>
         ) : null}
 
-        {/* A new recipe can start from somewhere else (change 117). */}
+        {/* A new recipe can start from somewhere else. */}
         {!id ? (
           <Disclosure
             open={showExtract}

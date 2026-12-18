@@ -11,8 +11,7 @@ import { RecipePlate } from './ui';
 import { photoName } from '../lib/sharedPhoto';
 
 /*
- * The top of a recipe, read like the top of a cookbook page (changes 58–62,
- * 66, 81, 82): the photograph, the title, a one-line headnote, and one line of
+ * The top of a recipe, read like the top of a cookbook page: the photograph, the title, a one-line headnote, and one line of
  * facts — "Serves 12 · Prep 20 min · Cook 1 h 15 · Medium".
  *
  * Times print only when they are real. The import script's "20 mins / 30
@@ -21,8 +20,7 @@ import { photoName } from '../lib/sharedPhoto';
  *
  * Under it, one line of provenance — where the recipe came from, as a credit
  * that opens the source — and, for a recipe of your own, where it stands with
- * the shared cookbook, as a chip that opens the publish sheet. The meter of
- * lit keys it replaces said the same thing in a language nobody spoke.
+ * the shared cookbook, as a chip that opens the publish sheet.
  */
 
 interface RecipeHeaderProps {

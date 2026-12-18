@@ -3,7 +3,7 @@ import type { Draft, Recipe } from './types';
 /*
  * The recipe being written, kept as it is typed.
  *
- * Leaving the editor without saving used to throw the form away. Now every
+ * Leaving the editor without saving does not throw the form away: every
  * change is kept on this device — one draft for a new recipe, one per recipe
  * being edited — until it is saved or discarded. Reopening the editor picks
  * the draft up where it was left.

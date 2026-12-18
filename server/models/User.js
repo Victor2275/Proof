@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { ulid } from '../services/ulid.js';
 
 /*
- * An account (LAUNCH_PLAN.md, Phase 2).
+ * An account.
  *
  * An account is needed only to publish or to sync; the cookbook itself never
  * needs one. Email and password, so a self-hosted Proof has no vendor to sign

@@ -1,8 +1,7 @@
 /*
  * The device database.
  *
- * IndexedDB is the source of truth for a person's own cookbook (LAUNCH_PLAN.md,
- * Phase 1). Version 1 of this database held one store, the bake logs saved
+ * IndexedDB is the source of truth for a person's own cookbook. Version 1 of this database held one store, the bake logs saved
  * while offline. Version 2 holds the whole cookbook, and its upgrade carries
  * those offline bake logs across — photographs included, which version 1 kept
  * as data URLs and version 2 keeps as compressed blobs.

@@ -23,7 +23,7 @@ import {
 } from '../services/accounts.js';
 
 /*
- * Accounts and sessions (LAUNCH_PLAN.md, Phase 2).
+ * Accounts and sessions.
  *
  *   POST   /api/auth/signup      create an account → user session
  *   POST   /api/auth/login       email + password → user session

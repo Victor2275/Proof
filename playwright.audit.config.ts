@@ -1,10 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /*
- * The Phase 0 UI audit (LAUNCH_PLAN.md, Stage A). Separate from the visual
- * baselines in playwright.config.ts on purpose: those compare against committed
- * images and fail on a diff; this one only records, against the live library,
- * and is re-run at C4 once the multi-user surfaces exist.
+ * The UI audit. Separate from the visual baselines in playwright.config.ts on
+ * purpose: those compare against committed images and fail on a diff; this one
+ * only records, against the live library.
  *
  *   npm run audit:snapshot   # read the live library into e2e/audit/.data/
  *   npm run audit:ui         # shoot the matrix into audit-shots/

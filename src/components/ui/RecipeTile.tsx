@@ -19,7 +19,7 @@ import { canMorph, openWithPhoto } from '../../lib/sharedPhoto';
  * when the time is real. The import script's placeholder "50 minutes" on 199
  * recipes is not printed — a library telling the same lie 199 times is worse
  * than one saying nothing. The cookbook passes its own line once a recipe has
- * been baked: when, and how it went (change 51).
+ * been baked: when, and how it went.
  *
  * The whole tile is one link and one press. It never scales on hover, so a
  * grid cannot shift under a cursor while someone reads it. A recipe in the

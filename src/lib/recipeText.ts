@@ -10,7 +10,7 @@
  *
  * Everything here is display-side and pure: the stored text is untouched, so
  * nothing is lost if a rule turns out to be wrong, and the import path runs
- * the same functions so new recipes arrive clean (change 79).
+ * the same functions so new recipes arrive clean.
  */
 
 const NAMED: Record<string, string> = {
@@ -62,7 +62,7 @@ export function cleanText(text: string | null | undefined): string {
 }
 
 /*
- * Import boilerplate in a headnote (change 82): the sentences a food blog
+ * Import boilerplate in a headnote: the sentences a food blog
  * writes to its own readers. Matched by sentence, so whatever the recipe's
  * author said about the dish itself is kept.
  */

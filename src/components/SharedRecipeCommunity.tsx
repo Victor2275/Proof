@@ -7,15 +7,14 @@ import type { PublishedRecipe } from '../lib/types';
 import { Button, Prose, Sheet, StarRating, Stars, TextArea } from './ui';
 
 /*
- * What other bakers made of a shared recipe (LAUNCH_PLAN Phase 3 items 7–8,
- * 10; UI overhaul changes 129–130).
+ * What other bakers made of a shared recipe.
  *
  * Readings print only when there are some: an average of no ratings is not a
  * number, so a recipe nobody has rated says "Be the first to bake this" and
  * stops. What bakers wrote is set as marginalia — "What bakers noticed", each
  * note pencilled under its baker's handle — because that is what a comment on
  * a recipe is: a note in the margin of someone else's book. People's words are
- * their own (B1). Rating and "I baked this" take an account; writing a note
+ * their own. Rating and "I baked this" take an account; writing a note
  * takes a confirmed one. Anything can be reported.
  */
 

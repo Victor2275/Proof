@@ -1,11 +1,11 @@
 /*
- * Rewrites the pre-Phase-1 library from ObjectIds to string ids (services/stringIds.ts).
+ * Rewrites the oldest library records from ObjectIds to string ids (services/stringIds.ts).
  *
  *   npx tsx scripts/migrate-string-ids.js                 dry run: report only, writes nothing
  *   npx tsx scripts/migrate-string-ids.js --apply         back up every collection, then migrate
  *   ... --owner=<userId>                                  assign records with no owner to that account
  *
- * Run it against a copy of the database first (LAUNCH_PLAN.md, Accepted risk 4).
+ * Run it against a copy of the database first.
  * It is idempotent: a second run reports nothing left to do.
  */
 import path from 'path';

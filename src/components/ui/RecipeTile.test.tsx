@@ -60,8 +60,8 @@ describe('RecipeTile', () => {
   });
 
   it('keeps a tile to a photograph, a title and one line', () => {
-    // Phases and timings used to slide up over the photo on hover. A cookbook
-    // tile is browsed by picture and name; the rest belongs on the recipe.
+    // A cookbook tile is browsed by picture and name; nothing slides over the
+    // photo on hover, and the rest belongs on the recipe.
     renderTile(sourdough);
     expect(screen.queryByRole('img', { name: /phases/i })).not.toBeInTheDocument();
     expect(screen.getAllByRole('img')).toHaveLength(1);

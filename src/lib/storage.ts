@@ -7,7 +7,7 @@
  * the cookbook is using.
  */
 
-/** How the cookbook's home is described wherever it comes up (decision B17): honest, not alarming. */
+/** How the cookbook's home is described wherever it comes up: honest, not alarming. */
 export const STORED_ON_DEVICE = 'Stored on this device.';
 
 export interface StorageReport {

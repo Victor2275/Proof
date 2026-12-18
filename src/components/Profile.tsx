@@ -7,15 +7,14 @@ import NotFound from './NotFound';
 import { BackButton, Button, Prose, RecipeTile, Skeleton, Tag, useToast } from './ui';
 
 /*
- * A baker's page, /@handle, as a bookshelf (LAUNCH_PLAN Phase 3 item 6; UI
- * overhaul change 127).
+ * A baker's page, /@handle, as a bookshelf.
  *
  * The baker — their initials on a round plate, their name, their handle, their
  * own words — then their published recipes as covers on a shelf. A Share
  * button sends the page through the system's own sheet, or copies its address.
  * Like a shared recipe, it is a page a stranger opens from a link, so it has
  * no app chrome; Discover is one press back. The PRO tag sits here and
- * nowhere else (B14).
+ * nowhere else.
  */
 export default function Profile() {
   const { at } = useParams<{ at: string }>();

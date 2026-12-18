@@ -2,9 +2,9 @@
  * Baker's percentages.
  *
  * Every ingredient as a percentage of the total flour, by weight. The "by
- * weight" is the whole definition: the old reading summed quantities in
- * whatever unit they came in, so a recipe with 0.75 cup plus 2.5 cup of flour
- * had 3.25 "units" of flour, and 200 g of rye grain read as 6153.8%. A number
+ * weight" is the whole definition: summing quantities in whatever unit they
+ * came in gives a recipe with 0.75 cup plus 2.5 cup of flour 3.25 "units" of
+ * flour, and 200 g of rye grain reads as 6153.8%. A number
  * built from cups and grams together is not a reading; it is noise in the
  * shape of one.
  *

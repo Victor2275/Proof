@@ -2,7 +2,7 @@
  * Export and import: the whole cookbook as one .zip.
  *
  * This is the free tier's backup, the GDPR export, and the insurance against
- * any later sync bug (LAUNCH_PLAN.md, Phase 1 item 7). The archive holds one
+ * a sync bug. The archive holds one
  * JSON file per record type and the photographs as their own image files, so
  * it is readable without Proof.
  *

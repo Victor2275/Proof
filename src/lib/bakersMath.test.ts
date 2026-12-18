@@ -45,7 +45,7 @@ describe('bakersMath', () => {
 
   /*
    * The live Danish rye: 200 g rye grain against 0.75 cup plus 2.5 cup of
-   * flour, which the old reading summed to 3.25 and printed as 6153.8%.
+   * flour, which a unit-blind sum reads as 3.25 and prints as 6153.8%.
    */
   it('reports no percentages when the flour is measured by volume', () => {
     const result = bakersMath([

@@ -16,8 +16,8 @@ import { SCREENS, type Screen } from './screens.ts';
  * page scrolled to a cap (`page`), the visible text (`text.txt`), and the
  * facts a reviewer would otherwise misread a picture by (`facts.json`):
  * endpoints the mock could not answer, console errors, images that failed,
- * and sideways overflow. The facts exist because the 2026-10-21 audit shipped
- * five capture artifacts to its reviewers as if they were the app.
+ * and sideways overflow. Without them a reviewer can mistake a capture
+ * artifact for the app.
  */
 
 const LABEL = process.env.REVIEW_LABEL ?? 'latest';

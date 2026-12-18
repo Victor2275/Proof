@@ -8,7 +8,7 @@ import { useUndoableAction } from '../lib/useUndoableAction';
 import { Button, Field, IconButton, Sheet } from './ui';
 
 /*
- * In the cupboard (change 122): what is already in the kitchen, as a shelf of
+ * In the cupboard: what is already in the kitchen, as a shelf of
  * chips rather than a stock ledger. It is read everywhere else — a recipe's
  * "have it" mark, "Add missing to Shop", the cookbook's "Can make" filter — so
  * the page itself only needs to say what it is for, take a name or a barcode,

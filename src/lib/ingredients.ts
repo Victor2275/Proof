@@ -1,9 +1,9 @@
 /*
  * How an ingredient's amount is written.
  *
- * An ingredient may have no amount at all ("Bread, to serve"), which used to
- * be stored as an invented 1 and drawn as "1 to serve". It is null now, and
- * every surface that prints an amount goes through here so none of them draws
+ * An ingredient may have no amount at all ("Bread, to serve"). Its amount is
+ * null rather than an invented 1, which would draw "1 to serve", and every
+ * surface that prints an amount goes through here so none of them draws
  * a 0, a "null", or a stray space where there is nothing to say.
  */
 import type { Component } from './types';

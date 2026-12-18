@@ -4,7 +4,7 @@ import { MarginNote, Photo, RecipePlate, Sheet, Stamp, Stars } from './ui';
 import PhotoSlider from './PhotoSlider';
 
 /*
- * Two bakes side by side (change 106): bake 3 against bake 4 — the photographs,
+ * Two bakes side by side: bake 3 against bake 4 — the photographs,
  * the stars, what happened and what was changed — so the difference a change
  * made can be read across, not remembered. When both have a photograph, one
  * slider wipes between them as well.

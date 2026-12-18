@@ -4,7 +4,7 @@ import { findTimers, startTimer, type TimerOrigin } from '../lib/stepTimers';
 import { haptic } from '../lib/haptics';
 
 /*
- * A step's words, with any time in them a timer you can start (change 80).
+ * A step's words, with any time in them a timer you can start.
  *
  * The time stays part of the sentence — the same face and size, on a butter
  * wash with a small clock — rather than a box that breaks the line. Butter is
