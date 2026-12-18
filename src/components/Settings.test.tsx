@@ -38,6 +38,22 @@ describe('Settings', () => {
     expect(screen.getByRole('switch', { name: 'Wave to advance' })).toHaveAttribute('aria-checked', 'false');
   });
 
+  it('says what a control does and stops: no caption on the theme, no second sentences', () => {
+    renderScreen(<Settings />);
+    expect(screen.queryByText(/same book at night/)).not.toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Haptics' })).toHaveAccessibleDescription(
+      'A buzz when a step moves on or a timer ends.',
+    );
+    expect(screen.getByText('Restore an export.')).toBeInTheDocument();
+  });
+
+  it('labels its buttons with words alone', () => {
+    renderScreen(<Settings />);
+    for (const name of ['Export', 'Import', 'How Proof works']) {
+      expect(screen.getByRole('button', { name }).querySelector('svg')).toBeNull();
+    }
+  });
+
   it('turns a switch on and writes the preference through', async () => {
     const user = userEvent.setup();
     renderScreen(<Settings />);

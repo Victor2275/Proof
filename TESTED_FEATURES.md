@@ -438,6 +438,7 @@ Rebuilt as the bake sheet: see section 18.
 - [ ] **Discover layout**: one search and Sort; Tags opens a sheet; the chosen tag shows as a chip that removes itself; the first recipe spans the page with its headnote, the rest two to a row.
 - [ ] **Bylines**: a shared recipe that has been baked reads "@handle · baked N times"; one never baked shows only the handle.
 - [ ] **Settings order**: Appearance, While you bake, Your cookbook, Account, Help, then Owner (for the owner account).
+- [ ] **Settings copy**: no caption under the theme control; Haptics says "A buzz when a step moves on or a timer ends."; Import says "Restore an export."; Export, Import, How Proof works and the owner's buttons show no icon.
 - [ ] **Switches**: every on/off is a switch; pressing the words toggles it; a screen reader announces "switch, on/off" with the label alone; each persists across a reload.
 - [ ] **Handwritten notes**: switching it on sets margin notes, bake-sheet notes, baking mode's last-time note and community notes in a handwriting face, with no flash of the old face on reload; off returns them.
 - [ ] **404**: `/nowhere` reads "That page isn't in this book."; searching "rye" opens the cookbook searching rye; "Back to the cookbook" goes home.

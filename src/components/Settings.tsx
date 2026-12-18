@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router-dom';
-import { Download, ImageDown, LifeBuoy, Upload } from 'lucide-react';
 import { api } from '../lib/api';
 import { exportCookbook, importCookbook, backupFileName, type ImportResult } from '../lib/repo/backup';
 import { importServerLibrary } from '../lib/repo/legacy';
@@ -239,7 +238,6 @@ export default function Settings() {
               { value: 'system', label: 'System' },
             ]}
           />
-          <p className="text-sm text-ink-muted">Dark is the same book at night. System follows the device.</p>
           <div className="border-t border-rule">
             <Switch
               label="Handwritten notes"
@@ -261,7 +259,7 @@ export default function Settings() {
           />
           <Switch
             label="Haptics"
-            description="A buzz when a step moves on or a timer ends. Phones only."
+            description="A buzz when a step moves on or a timer ends."
             checked={haptics}
             onChange={setHaptics}
           />
@@ -334,14 +332,14 @@ export default function Settings() {
             description="The whole cookbook, photos included, as one .zip."
             status={exportMsg}
           >
-            <Button onClick={handleExport} busy={exporting} icon={<Download className="h-4 w-4" />}>
+            <Button onClick={handleExport} busy={exporting}>
               {exporting ? 'Working' : 'Export'}
             </Button>
           </ActionRow>
 
           <ActionRow
             title="Import"
-            description="Restore an export. Newer changes here are kept."
+            description="Restore an export."
             status={importMsg}
             error={importError}
           >
@@ -356,7 +354,6 @@ export default function Settings() {
             <Button
               onClick={() => importInput.current?.click()}
               busy={importing}
-              icon={<Upload className="h-4 w-4" />}
             >
               {importing ? 'Working' : 'Import'}
             </Button>
@@ -369,7 +366,7 @@ export default function Settings() {
       <Panel title="Help">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="min-w-0 flex-1 text-sm text-ink-muted">What Proof is for, and the four things you do in it.</p>
-          <Button onClick={() => setHelpOpen(true)} icon={<LifeBuoy className="h-4 w-4" aria-hidden="true" />}>
+          <Button onClick={() => setHelpOpen(true)}>
             How Proof works
           </Button>
         </div>
@@ -394,7 +391,7 @@ export default function Settings() {
               status={libraryMsg}
               error={libraryError}
             >
-              <Button onClick={handleServerLibrary} busy={libraryBusy} icon={<Download className="h-4 w-4" />}>
+              <Button onClick={handleServerLibrary} busy={libraryBusy}>
                 {libraryBusy ? 'Working' : 'Copy'}
               </Button>
             </ActionRow>
@@ -404,7 +401,7 @@ export default function Settings() {
               description="The server's whole database as one JSON file."
               error={backupError}
             >
-              <Button onClick={handleServerBackup} busy={backupBusy} icon={<Download className="h-4 w-4" />}>
+              <Button onClick={handleServerBackup} busy={backupBusy}>
                 {backupBusy ? 'Working' : 'Download'}
               </Button>
             </ActionRow>
@@ -416,7 +413,6 @@ export default function Settings() {
             >
               <Button
                 busy={rehostBusy}
-                icon={<ImageDown className="h-4 w-4" />}
                 onClick={async () => {
                   setRehostBusy(true);
                   setRehostMsg('');

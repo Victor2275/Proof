@@ -410,6 +410,7 @@ The editor, Shop, Discover, Settings and the 404 in the cookbook's own words, wi
 
 **Settings** (change 131, `Switch`)
 - Appearance, While you bake, Your cookbook, Account, Help, then Owner (for the owner account).
+- Copy says what a control does and stops: no caption under Light / Dark / System; Haptics reads "A buzz when a step moves on or a timer ends."; Import reads "Restore an export." Buttons carry words alone, with no icon in front (Export, Import, How Proof works, and the owner's tools).
 - Every on/off is a `Switch` (`role="switch"`, named by `aria-labelledby`, the whole row the target), the new primitive in `/lab`.
 - **Handwritten notes** (change 18): an Appearance switch that sets margin notes, bake-sheet notes, baking mode's "last time" note and community notes in Caveat, self-hosted (`public/fonts/caveat-latin-variable.woff2`, OFL). Applied before first paint from `index.html` as `html[data-hand=on]`; `.hand` is unlayered CSS so it wins over the notes' own italic and size.
 
