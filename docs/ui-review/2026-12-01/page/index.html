@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof AI check</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a review the owner reads and acts on; conclusion first, evidence beside each claim
+   IDEA a scientific plate: a specimen sheet where each of 36 flags is a labelled cell, found ones inked
+   PICTURE the 36-flag checklist grid, grouped by category, beside the verdict
+   COLOUR white ground, ink #10131a, carmine for found tells, prussian for links and marks; night is deep prussian #142130, not near-black
+   TYPE Literata for the page; the mocks use the app's own Fraunces, Source Serif 4 and Inter Tight
+   LAYOUT laptop: verdict left, grid right; phone: title, verdict, grid, then fixes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#142130);--ink:light-dark(#10131a,#e8edf2);--mute:light-dark(#4d5563,#a9b7c6);--rule:light-dark(#d9dde4,#2e4256);--soft:light-dark(#f3f5f8,#1b2b3c);--car:light-dark(#c1121f,#f0959b);--on-car:light-dark(#ffffff,#142130);--car-soft:light-dark(#fbe7e9,#3b2633);--pru:light-dark(#0b4f8a,#93c3ec);--pru-soft:light-dark(#e6eff7,#1e3650)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:var(--pru)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:600}
+h2{font-size:28px;line-height:1.15;letter-spacing:-.01em;margin:0 0 8px;font-weight:600;text-wrap:balance}
+h3{font-size:20px;line-height:1.25;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+.meta{color:var(--mute);font-size:14px;margin:0 0 20px}
+.mode{display:inline-block;border:1.5px solid var(--pru);color:var(--pru);border-radius:4px;padding:1px 8px;font-size:13px;font-weight:600;margin-right:6px}
+.first{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.verdict{border:2px solid var(--ink);border-radius:6px;padding:20px 22px;margin:8px 0 18px}
+.verdict b{display:block;font-size:clamp(34px,4.6vw,52px);line-height:1;letter-spacing:-.02em}
+.verdict span{display:block;margin-top:10px;font-size:17px}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.counts i{font-style:normal;font-size:13px;padding:2px 9px;border-radius:999px}
+.s-strong{background:var(--car);color:var(--on-car)}
+.s-moderate{background:var(--car-soft);color:var(--car);border:1.5px solid var(--car)}
+.s-faint{background:var(--pru-soft);color:var(--pru)}
+.grid h3{font-size:14px;margin:14px 0 6px;color:var(--mute);font-weight:600}
+.grid h3:first-child{margin-top:0}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.cell{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;font-size:13px;line-height:1.3;min-height:62px}
+.cell em{display:block;font-style:normal;font-size:12px;margin-top:4px;color:var(--mute)}
+.cell.f-strong{background:var(--car);border-color:var(--car);color:var(--on-car)}
+.cell.f-strong em{color:var(--on-car)}
+.cell.f-moderate{background:var(--car-soft);border-color:var(--car)}
+.cell.f-moderate em{color:var(--car);font-weight:600}
+.cell.f-faint{background:var(--pru-soft);border-color:var(--pru)}
+.cell.f-faint em{color:var(--pru);font-weight:600}
+a.cell:hover,a.cell:focus-visible{outline:2px solid var(--pru);outline-offset:2px}
+.legend{font-size:13px;color:var(--mute);margin-top:10px}
+.alt{background:var(--soft)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 10px;border-bottom:1px solid var(--rule)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;width:2em}
+.chip{white-space:nowrap;font-size:12px;padding:1px 8px;border-radius:999px;display:inline-block}
+code{font-size:.88em;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace}
+.card{border-top:2px solid var(--ink);padding-top:18px;margin-top:36px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px}
+.card.wide{grid-template-columns:minmax(0,1fr);gap:16px}
+.card.wide>div:first-child{max-width:72ch}
+.card .why{color:var(--mute)}
+.card dl{margin:10px 0 0;font-size:15px}
+.card dt{font-weight:600;margin-top:8px}
+.card dd{margin:2px 0 0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.pair.one{grid-template-columns:minmax(0,1fr)}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+figcaption b{color:var(--ink);font-weight:600}
+.crop{overflow:hidden;border:1px solid var(--rule);border-radius:4px}
+.crop img{width:100%}
+pre{margin:0;background:var(--soft);border:1px solid var(--rule);border-radius:4px;padding:12px 14px;font-size:13px;line-height:1.5;overflow-x:auto}
+pre mark{background:var(--car-soft);color:var(--car)}
+.faint li{margin-bottom:8px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+.thumbs .crop{aspect-ratio:16/10}
+.thumbs .crop img{height:100%;object-fit:cover;object-position:top}
+/* The app, scoped: tokens from src/index.css, light theme, so the mocks read as Proof in either page theme */
+.app{--paper:#fbf7f0;--raised:#fffdf9;--sunk:#f4ecdd;--rule:#e4dccf;--ink:#1f1a17;--ink2:#4a423c;--muted:#6b6159;--accent:#b5391f;--pencil:#6b5a2e;background:var(--paper);color:var(--ink);font:15px/1.45 "Inter Tight",system-ui,sans-serif;border:1px solid #cdbfa9;border-radius:6px;padding:18px;color-scheme:light}
+.app .t{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em}
+.app .sub{color:var(--muted);font-size:13px}
+.app .panel{background:var(--raised);border:1px solid var(--rule);border-radius:8px;margin-top:12px}
+.app .row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--rule);min-height:56px}
+.app .row:first-child{border-top:0}
+.app .row div{flex:1}
+.app .row .t{font-size:17px;display:block}
+.app .chev{color:var(--muted);font-size:20px}
+.app .demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:16px}
+.app .note{font-family:"Source Serif 4",Georgia,serif;font-style:italic;color:var(--pencil);font-size:13.5px;border-left:1.5px solid var(--pencil);padding-left:8px;margin-bottom:10px}
+.app .last{background:var(--sunk);border-radius:6px;padding:10px 12px;margin-top:10px}
+.app .last q{font-family:"Source Serif 4",Georgia,serif;font-size:15px;display:block;margin-top:4px}
+.app .stars{color:var(--accent);float:right;letter-spacing:1px}
+.app .timer{display:inline-block;border:1px solid #cdbfa9;border-radius:999px;padding:2px 9px;font-size:12px}
+.icons{display:flex;gap:18px;align-items:end;flex-wrap:wrap}
+.icons svg,.icons img{width:96px;height:96px;border-radius:22px}
+@media (max-width:820px){.first,.card{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.pair{grid-template-columns:minmax(0,1fr)}.app .demo{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap first">
+  <div>
+    <p class="meta"><span class="mode">ai_check</span>Proof · UI review 2026-12-01 · <code>main</code> @ <code>2b88f89</code></p>
+    <h1>The product reads hand-made. What's around it doesn't.</h1>
+    <p>The question: does Proof look like an AI made it, and what would fix that? One reviewer checked 36 common flags across 62 screen states and the source, and the session verified every claim.</p>
+    <div class="verdict"><b>Some tells</b><span>15 of 36 flags found, plus one the list lacks</span>
+      <div class="counts"><i class="s-strong">2 strong tells</i><i class="s-moderate">8 moderate</i><i class="s-faint">5 faint</i></div></div>
+    <p>The look holds up: paper and ink, three faces, one accent, book furniture, honest timings. The copy slips into the design documents’ own voice in places, and a stranger’s first path keeps falling into threes. The repository reads as agent-built: an emoji README, comments that cite the plan’s change numbers, tests named after build phases, stacked planning documents, and an app icon in the retired black-and-red look.</p>
+  </div>
+  <div class="grid" id="grid" aria-label="The 36 flags by category"></div>
+</div></header>
+
+<section class="band alt"><div class="wrap">
+  <h2>Twelve fixes, strongest first</h2>
+  <p class="meta">Ranked by strength, then by how many screens a tell reaches, then by cost. All are within the project's rules, and all but one are small. Fix 1 clears the most flags (five), then fix 6 (three). Fixes 2, 3, 4, 5 and 7 tie on two each.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Fix</th><th>Clears</th><th>Strength</th><th>Where</th><th>Cost</th></tr></thead><tbody id="fixes"></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>The tells, with their evidence</h2>
+  <p class="meta">The strong and moderate tells, strongest first. Screenshots are cropped from the run's captures, and each after frame is a mock drawn in the app's own tokens.</p>
+
+  <article class="card" id="tell-ai-1">
+    <div><h3>AI-1 · The README is an emoji feature pitch</h3><p><span class="chip s-strong">strong</span> code · A9 A16 A17 A20 A33</p>
+      <p class="why">Anyone opening the repository meets this before the app. It has emoji section heads, "high-performance" and "Instantly generate", and it still says "single-user", which LAUNCH_PLAN.md replaced.</p>
+      <dl><dt>Fix</dt><dd>A short plain README: what Proof is in one line, how to run and test it, and pointers to DESIGN.md and LAUNCH_PLAN.md.</dd></dl></div>
+    <figure><pre><mark># 🥖 Proof — Sourdough &amp; Culinary Lab Manual</mark>
+
+A <mark>high-performance, single-user</mark> Digital Recipe &amp; Sourdough Lab Manual …
+
+## <mark>🌟</mark> Key Features &amp; How to Use
+### 1. <mark>📖</mark> Recipe Management &amp; Interactive Viewer
+  - **Copy Grocery List**: <mark>Instantly generate</mark> and copy …
+### 2. <mark>👨‍🍳</mark> Hands-Free Interactive Baking Mode
+  - **<mark>Smart Timer Detection</mark>**: Automatically detects …</pre>
+      <figcaption><b>Source</b> · README.md lines 1–22</figcaption></figure>
+  </article>
+
+
+  <article class="card" id="tell-ai-13">
+    <div><h3>AI-13 · Comments narrate how the code was built</h3><p><span class="chip s-strong">strong</span> code · A34 A33 · found by the session, second pass</p>
+      <p class="why">The checker searched for stock comments like "TODO" and found none. The real habit is different: 75 comments tell the code's history, and 29 of 87 component files cite the plan that built them, by phase and change number. A developer reads that as an agent's working trail.</p>
+      <dl><dt>Fix</dt><dd>Comments say what the code does and why it's that way now. History goes to git and the ADRs; change numbers come out.</dd></dl></div>
+    <figure><pre> * The cookbook (<mark>UI overhaul Phase 4, changes 43–57</mark>).
+ * Bakes: the bake log's own place (<mark>UI overhaul Phase 4, changes 98–108</mark>).
+ * <mark>Kept from before, all of it</mark>: swipe, the arrow keys, voice commands …
+ * <mark>The markdown editor that used to live here is gone.</mark> It shipped its own …
+ * Provenance for every shipping raster, which <mark>the direction contract</mark> requires:</pre>
+      <figcaption><b>Source</b> · Dashboard.tsx:52 · BakesPage.tsx:17 · BakingMode.tsx:42 · GeneralNotes.tsx:10 · scripts/generate-icons.mjs:4</figcaption></figure>
+  </article>
+
+  <article class="card" id="tell-ai-10">
+    <div><h3>AI-10 · The app icon is the retired Step Row mark</h3><p><span class="chip s-moderate">moderate</span> look · A14 A36 · found by the session</p>
+      <p class="why">The icon in the browser tab and on the home screen is a true-black square with four keys, one lit iOS red <code>#ff3b30</code>. That's "near-black with a single neon accent", and it belongs to the look the project removed. It breaks R8 (never true black) and R23 (the Step Row never comes back).</p>
+      <dl><dt>Fix</dt><dd>Change the constants in <code>scripts/generate-icons.mjs</code> to the paper tokens and re-run it. Set <code>mask-icon</code> to <code>#B5391F</code>.</dd><dt>Evidence</dt><dd><code>public/favicon.svg</code> · <code>scripts/generate-icons.mjs:27-31</code> ("Dark is the default theme, so it is the icon") · <code>index.html:8</code></dd></dl></div>
+    <div class="pair">
+      <figure><div class="icons"><img src="img/icon-current.png" alt="Current icon: black square, four bars, one red"></div><figcaption><b>Screenshot</b> · public/apple-touch-icon.png</figcaption></figure>
+      <figure><div class="icons"><svg viewBox="0 0 96 96" role="img" aria-label="Mock icon: a serif P in ink on paper with a paprika ribbon"><rect width="96" height="96" fill="#fbf7f0"/><rect x="62" y="0" width="14" height="30" fill="#b5391f"/><path d="M62 30 L69 24 L76 30 Z" fill="#fbf7f0"/><text x="44" y="70" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="58" fill="#1f1a17">P</text><rect x=".5" y=".5" width="95" height="95" rx="21.5" fill="none" stroke="#cdbfa9"/></svg></div><figcaption><b>Mock</b> · one option: a Fraunces P with the cookbook's ribbon</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="card" id="tell-ai-2">
+    <div><h3>AI-2 · No description or share preview on the home page</h3><p><span class="chip s-moderate">moderate</span> code · A36 (with AI-11: A29)</p>
+      <p class="why">A link to the landing page shares with no card. Shared recipe links are already covered by <code>server/services/shareMeta.ts</code>, so only the shell is missing them. The manifest's description is the old pitch, and <code>/manifest.json</code> doesn't exist: the dev server answers it with HTML, which causes the "Manifest syntax error" console noise.</p>
+      <dl><dt>Fix</dt><dd>Add a description and <code>og:</code> tags with the Danish rye photo. Use the landing's subhead as the manifest description. Delete the dead link.</dd></dl></div>
+    <figure><pre>&lt;link rel="mask-icon" href="/masked-icon.svg" color="<mark>#ff3b30</mark>" /&gt;     <span>index.html:8</span>
+&lt;link rel="manifest" href="<mark>/manifest.json</mark>" /&gt;  <span>index.html:11 · 404s as HTML</span>
+&lt;title&gt;Proof&lt;/title&gt;                       <span>index.html:17 · no description, no og:</span>
+
+description: '<mark>A private digital laboratory for recipe formulation.</mark>',
+                                              <span>vite.config.ts:17</span></pre>
+      <figcaption><b>Source</b> · index.html, vite.config.ts</figcaption></figure>
+  </article>
+
+  <article class="card wide" id="tell-ai-3">
+    <div><h3>AI-3 · The empty cookbook is a row of three icon tiles</h3><p><span class="chip s-moderate">moderate</span> look · A7 A8</p>
+      <p class="why">This is the first screen inside the app. Three equal tinted tiles, each with a line icon in a white circle, form the stock feature grid. The rest of the cookbook uses rows and a contents list.</p>
+      <dl><dt>Fix</dt><dd>One panel of full-width rows with chevrons and no icon circles, matching the cookbook's Contents.</dd></dl></div>
+    <div class="pair">
+      <figure><div class="crop" style="aspect-ratio:1024/200"><img src="img/empty-cookbook-w1280.png" alt="Empty cookbook: three tinted tiles with circled icons" style="width:125%;max-width:none;margin-left:-12.5%;margin-top:-14.65%"></div><figcaption><b>Screenshot</b> · first-timer__stranger-empty-cookbook__light__w1280__fold.png</figcaption></figure>
+      <figure><div class="app"><div class="t" style="font-size:20px">Your cookbook is empty</div><div class="sub">Stored on this device.</div>
+        <div class="panel"><div class="row"><div><span class="t">Write it</span><span class="sub">Start from a blank page</span></div><span class="chev">›</span></div>
+        <div class="row"><div><span class="t">Paste a link or text</span><span class="sub">Tidied into ingredients and steps</span></div><span class="chev">›</span></div>
+        <div class="row"><div><span class="t">Photograph a page</span><span class="sub">From a cookbook or a recipe card</span></div><span class="chev">›</span></div></div></div>
+        <figcaption><b>Mock</b> · the same three ways in, as rows</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="card wide" id="tell-ai-4">
+    <div><h3>AI-4 · The landing ends in a three-up feature strip</h3><p><span class="chip s-moderate">moderate</span> look · A7 A8 A19</p>
+      <p class="why">The page runs hero, demo, three icon-topped facts of equal length, then a call to action. Without logos, testimonials or pricing it isn't the full template, but this strip is the piece of it that remains.</p>
+      <dl><dt>Fix</dt><dd>Move the three facts into the Danish rye demo as margin notes beside what they describe, and drop the strip and its icons.</dd></dl></div>
+    <div class="pair">
+      <figure><div class="crop" style="aspect-ratio:960/110"><img src="img/landing-w1280-page.png" alt="Landing feature strip: Works offline, Timers in every step, Share a recipe" style="width:133.33%;max-width:none;margin-left:-16.67%;margin-top:-102.1%"></div><figcaption><b>Screenshot</b> · first-timer__stranger-landing__light__w1280__page.png</figcaption></figure>
+      <figure><div class="app"><div class="demo"><div><div class="t" style="font-size:22px">Danish rye bread</div><div class="sub">Serves 10 · Prep 40 min · Bake <span class="timer">1 h 15</span> · Medium</div>
+        <div class="last"><span class="sub" style="color:var(--ink);font-weight:500">Last time · Oct 12</span><span class="stars">★★★★☆</span><q>Dense in the middle, crust perfect.</q></div></div>
+        <div><div class="note">Your cookbook lives on this device.</div><div class="note">Tap “20 minutes” in a step and it counts down.</div><div class="note">Send a link, or save one someone sent you.</div></div></div></div>
+        <figcaption><b>Mock</b> · the strip's own words, as pencil notes on the example</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="card" id="tell-ai-5">
+    <div><h3>AI-5 · A stranger's first path keeps falling into threes</h3><p><span class="chip s-moderate">moderate</span> copy · A19 A22 · re-rated from faint in the second pass</p>
+      <p class="why">Each three is harmless alone, but a newcomer meets one after another from the headline to the first recipe. "Open my cookbook" also appears twice on the landing page with the same label.</p>
+      <dl><dt>Fix</dt><dd>Let the closing button say something new. Lead with the plain subhead if the triplet goes. Don't stop the starters and the demo's bakes at three. Fixes 5 and 6 remove two of the threes anyway.</dd></dl></div>
+    <figure><pre><mark>Bake it. Write it down. Bake it better.</mark>                landing headline
+<mark>Works offline · Timers in every step · Share a recipe</mark>    landing strip
+1 "Too wet." · 2 "Better." · 3 "Crust perfect."           landing demo
+<mark>Write it · Paste a link or text · Photograph a page</mark>      empty cookbook
+The BEST Cheesecake · Prawn stir-fry · Braised cabbage    starters, desktop</pre>
+      <figcaption><b>Source</b> · first-timer__stranger-landing__light__w1280__text.txt · first-timer__stranger-empty-cookbook__light__w1280__fold.png</figcaption></figure>
+  </article>
+
+  <article class="card" id="tell-ai-16">
+    <div><h3>AI-16 · The design documents' wording reaches the user</h3><p><span class="chip s-moderate">moderate</span> copy · A37, a flag the list lacks · found by the session, second pass</p>
+      <p class="why">"Dark is the same book at night" is a design principle from CLAUDE.md, shown as a Settings caption. Copy that tells users why the design is what it is, plus explaining second sentences, reads as generated from a spec. It also goes against the project's own "copy says less" rule (R24).</p>
+      <dl><dt>Fix</dt><dd>Say what the control does and stop: no caption under Light / Dark / System, "A buzz when a step moves on or a timer ends.", "Restore an export." Keep the book in the furniture, not in captions.</dd></dl></div>
+    <figure><pre>Settings   <mark>Dark is the same book at night.</mark> <mark>System follows the device.</mark>
+CLAUDE.md  Dark is the same book at night — warm charcoal #16120F …
+Settings   A buzz when a step moves on or a timer ends. <mark>Phones only.</mark>
+Settings   Restore an export. <mark>Newer changes here are kept.</mark></pre>
+      <figcaption><b>Source</b> · src/components/Settings.tsx:242, 264, 344 · CLAUDE.md:116</figcaption></figure>
+  </article>
+
+  <article class="card" id="tell-ai-14">
+    <div><h3 id="tell-ai-15">AI-14, AI-15 · Tests named after build phases; plans stacked at the root</h3><p><span class="chip s-moderate">moderate</span> code · A33 · found by the session, second pass</p>
+      <p class="why">Four test files are named for the phase that built them, not what they test: <code>phase2.test.tsx</code> holds five unrelated primitives. At the root, three superseded plans sit beside the live ones, and CLAUDE.md needs a "Which document wins" table to sort them out.</p>
+      <dl><dt>Fix</dt><dd>Split the phase tests by primitive, as <code>Sheet.test.tsx</code> and <code>Menu.test.tsx</code> already are. Move ROADMAP.md, ImprovementPlan.md and REWORK_PLAN.md to <code>docs/archive/</code> and update the table.</dd></dl></div>
+    <figure><pre>src/components/ui/<mark>phase2.test.tsx</mark>  Disclosure · Toast · useUndoableAction · Sheet detents · PageHeader
+src/components/ui/<mark>phase3.test.tsx</mark>  Stars · StarRating · Stamp …
+src/components/ui/<mark>phase4.test.tsx</mark>  src/components/ui/<mark>phase6.test.tsx</mark>
+
+<mark>ROADMAP.md</mark>  <mark>ImprovementPlan.md</mark>  <mark>REWORK_PLAN.md</mark>        superseded
+PRODUCT.md  AI_SETUP.md  LAUNCH_PLAN.md  DESIGN.md  CLAUDE.md  …</pre>
+      <figcaption><b>Source</b> · src/components/ui/phase2.test.tsx:14–229 · repo root</figcaption></figure>
+  </article>
+
+  <h2 style="margin-top:48px">Faint tells</h2>
+  <ul class="faint" id="faint"></ul>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>What already reads as made on purpose</h2>
+  <p class="meta">Build on these. The checker's list, verified.</p>
+  <div class="thumbs" id="thumbs"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Excluded, corrected, and how it ran</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Tell</th><th>Claimed</th><th>Why excluded</th></tr></thead><tbody>
+    <tr><td>AI-6</td><td>"Wave to advance" and "Voice commands" are scaffold settings (A30)</td><td>Both work: camera via <code>getUserMedia</code> (<code>BakingMode.tsx:256</code>), voice via <code>react-speech-recognition</code> (<code>:173-206</code>).</td></tr>
+    <tr><td>AI-9</td><td>Em-dashes in bake notes (A20)</td><td>The bake notes were written for the review, not by the app.</td></tr>
+  </tbody></table></div>
+  <p style="margin-top:18px"><b>Checklist corrections.</b> The session changed A14, A29 and A35 to found: the checker didn't look inside the icon or the manifest link, or scan for unused components. A second pass at the owner's request changed A34 to found and A19 to moderate, and added A37, a flag the list lacks. A30 changed to not found. A36 is narrowed to the shell, because shared recipe links already carry OpenGraph tags.</p>
+  <p><b>How it ran.</b> 62 screen states were captured at 375 and 1280 px, with no capture problems. The AI Checker was prompted once, over every screenshot, its text and the source. The session opened every cited shot and line, re-checked the not-found marks on the landing page and the cookbook, and added three tells (AI-10, AI-11, AI-12). A second pass, at the owner's request, read the checker's output on its own terms and added AI-13 to AI-17.</p>
+  <p class="meta">Files: <code>docs/ui-review/2026-12-01/</code>: BRIEF.md, RULES.md, agents.md, round-1/ai-checker.md, ai-tells.md, REPORT.md, page/.</p>
+</div></section>
+
+<script>
+{
+const F={1:['Decorative gradients','look'],2:['Glassmorphism','look'],3:['Glows, coloured shadows','look'],4:['Library defaults','look'],5:['Every card identical','look'],6:['Centred hero, pill badge','look'],7:['Three-up icon grid','look'],8:['Icon on everything','look'],9:['Emoji as icons','look'],10:['Sparkles for "smart"','look'],11:['Generic imagery','look'],12:['One default sans','look'],13:['Gradient or coloured word','look'],14:['Near-black, neon accent','look'],15:['Everything centred','look'],16:['Hype verbs','copy'],17:['Filler adverbs','copy'],18:['Stock frames','copy'],19:['Groups of three','copy'],20:['Em-dashes, exclamations','copy'],21:['Benefit, no product','copy'],22:['Same generic CTA','copy'],23:['Cheerful empty states','copy'],24:['Placeholder names','content'],25:['Round invented numbers','content'],26:['Unsourced testimonials','content'],27:['Placeholders as real','content'],28:['Full landing template','structure'],29:['Links to nothing','structure'],30:['Scaffolded features','structure'],31:['Needless modals','structure'],32:['Framework palette','code'],33:['Generator output','code'],34:['Stock comments','code'],35:['Unused components','code'],36:['Default metadata','code'],37:['Design-rationale copy (new)','copy']};
+const found={7:['moderate','ai-3'],8:['moderate','ai-3'],9:['strong','ai-1'],14:['moderate','ai-10'],16:['strong','ai-1'],17:['strong','ai-1'],19:['moderate','ai-5'],20:['strong','ai-1'],22:['faint','ai-5'],27:['faint','ai-7'],29:['faint','ai-2'],33:['strong','ai-1'],34:['strong','ai-13'],35:['faint','ai-12'],37:['moderate','ai-16'],36:['moderate','ai-2']};
+const cats=[['look','Look'],['copy','Copy'],['content','Content'],['structure','Structure'],['code','Code and metadata']];
+document.getElementById('grid').innerHTML=cats.map(([k,l])=>'<h3>'+l+'</h3><div class="cells">'+Object.entries(F).filter(([,v])=>v[1]===k).map(([n,v])=>{const f=found[n];return f?`<a class="cell f-${f[0]}" href="#tell-${f[1]}">A${n} ${v[0]}<em>Found · ${f[0]}</em></a>`:`<div class="cell">A${n} ${v[0]}<em>Not found</em></div>`}).join('')+'</div>').join('')+'<p class="legend">A found cell shows the strength of its strongest tell, and tapping it opens that tell. Faint tells link to the list below.</p>';
+const fixes=[
+['Rewrite the README plainly: what Proof is, how to run and test it, pointers to DESIGN.md and LAUNCH_PLAN.md','A9 A16 A17 A20 A33','strong','README','S'],
+['Rewrite comments to say what the code does now; take out plan phases, change numbers and history','A34 A33','strong','29 component files, scripts','M'],
+['Redraw the app icons from the paper tokens; mask-icon to #B5391F','A14 A36','moderate','Every tab, home screen, install','S'],
+['Head and manifest: description and og: tags, plain manifest description, delete the dead /manifest.json link','A36 A29','moderate','Every share of the home page, every install','S'],
+['Empty cookbook: three icon tiles become one panel of rows','A7 A8','moderate','Empty cookbook, both widths','S'],
+['Landing: fold the three facts into the demo as margin notes; drop the strip','A7 A8 A19','moderate','Landing, both widths','S'],
+['Break the run of threes: a new closing button label, and starters and demo bakes that don\u2019t stop at three','A19 A22','moderate','Landing, empty cookbook','S'],
+['Settings copy says what a control does and stops; no design-doc captions','A37','moderate','Settings','S'],
+['Split the phase*.test.tsx files by primitive; archive the superseded plans','A33','moderate','Repo only','S'],
+['Drop decorative icons from Export, Import, Help and the landing button','A8','faint','Settings, landing','S'],
+['Discover: drop "Recipes from other bakers." and show bylines only with more than one author','A27','faint','Discover, profile','S'],
+['Delete InstrumentRow and its mentions in DESIGN.md, CLAUDE.md and /lab','A35','faint','Code only','S']];
+document.getElementById('fixes').innerHTML=fixes.map((f,i)=>`<tr><td class="n">${i+1}</td><td>${f[0]}</td><td><code>${f[1]}</code></td><td><span class="chip s-${f[2]}">${f[2]}</span></td><td>${f[3]}</td><td>${f[4]}</td></tr>`).join('');
+const faint=[
+['ai-8','AI-8 · Icons in front of Export, Import, "How Proof works" and "Open my cookbook"','A8','Drop them; keep icons only where the icon is the control.'],
+['ai-17','AI-17 · Discover says "Recipes from other bakers." over recipes that are all the site\u2019s own','A27','Drop the subtitle, or let it say what\u2019s there until other bakers publish. Covered by fix 11.'],
+['ai-7','AI-7 · "@proof" under every Discover card','A27','Show a byline only when there is more than one author. The live library has no authors, so this is the product today, not review data.'],
+['ai-11','AI-11 · The manifest says "A private digital laboratory for recipe formulation."; index.html links a missing /manifest.json','A29 A36','Covered by fix 4.'],
+['ai-12','AI-12 · InstrumentRow is exported and documented, but no screen uses it','A35','Delete it, or use it on the cupboard it was kept for.']];
+document.getElementById('faint').innerHTML=faint.map(f=>`<li id="tell-${f[0]}"><b>${f[1]}</b> <span class="chip s-faint">faint</span> <code>${f[2]}</code><br>${f[3]}</li>`).join('');
+const thumbs=[
+['not-found-w375.png','404: "p. 404 / That page isn’t in this book."','Book language, no cartoon, no "Oops!"','librarian__regular-not-found__light__w375__fold.png'],
+['landing-w1280-page.png','Landing: a worked Danish rye example','Three bakes, a "Next time" note and a Best stamp, instead of a stock hero','first-timer__stranger-landing__light__w1280__page.png','center 47%'],
+['cookbook-w1280.png','Cookbook: ribbon, contents and dotted leaders','Printed-book furniture instead of generic cards','librarian__regular-cookbook__light__w1280__fold.png'],
+['recipe-w1280.png','Recipe: honest about timings','"15 min · assumed" instead of passing placeholders off as measured','mid-bake__regular-recipe__light__w1280__fold.png'],
+['bakes-w1280.png','Bakes: specific, never padded','"17 bakes · 6 recipes", and a Best stamp only on a real best','mid-bake__regular-bakes-journal__light__w1280__fold.png']];
+document.getElementById('thumbs').innerHTML=thumbs.map(t=>`<figure><div class="crop"><img src="img/${t[0]}" alt="${t[1]}" loading="lazy" style="object-position:${t[4]||'top'}"></div><figcaption><b>${t[1]}</b><br>${t[2]}<br>Screenshot · ${t[3]}</figcaption></figure>`).join('');
+}
+</script>
+</body>
+</html>
