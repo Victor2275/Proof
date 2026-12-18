@@ -90,7 +90,7 @@ medium weight, sentence case. Times print as a cookbook does: "45 min",
 `IconButton`, `BackButton`, `Segmented`, `Field`/`TextArea`/`Select`, `Sheet`
 (with detents), `Menu`, `Disclosure`, `Toast` (`useToast`), `PageHeader`, `Stars`/`StarRating`,
 `Stamp`, `MarginNote`, `DockedAction`, `Ribbon`, `LetterRail`, `Sparkline`, `Readout`, `StepRow`, `RecipePlate`, `Photo`, `RecipeTile`,
-`InstrumentRow`, `Meter`, `Skeleton`, `PublishState`, `Tag`, `Prose`, `Switch`.
+`Meter`, `Skeleton`, `PublishState`, `Tag`, `Prose`, `Switch`.
 
 - **Compose these rather than hand-rolling inline Tailwind** for a section, a
   control, a figure or an overlay. Hand-rolling is how a previous system drifted

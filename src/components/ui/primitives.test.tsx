@@ -11,7 +11,6 @@ import { Segmented } from './Segmented';
 import { Field } from './Field';
 import { Readout } from './Readout';
 import { StepRow } from './StepRow';
-import { InstrumentRow } from './InstrumentRow';
 import { Meter } from './Meter';
 import { PublishState } from './PublishState';
 import { derivePhases } from '../../lib/phases';
@@ -301,24 +300,6 @@ describe('Panel', () => {
       </Panel>,
     );
     expect(container.querySelector('section')).toHaveClass('border-accent');
-  });
-});
-
-describe('InstrumentRow', () => {
-  const items = [
-    { id: '1', label: 'Flour', lit: true, title: 'Bread flour' },
-    { id: '2', label: 'Salt', lit: false, title: 'Fine sea salt' },
-  ];
-
-  it('states present and absent in words, not colour alone', () => {
-    render(<InstrumentRow items={items} legend="In pantry" />);
-    expect(screen.getByText(/Bread flour — In pantry/)).toBeInTheDocument();
-    expect(screen.getByText(/Fine sea salt — not in pantry/)).toBeInTheDocument();
-  });
-
-  it('names the row for assistive technology', () => {
-    render(<InstrumentRow items={items} legend="In pantry" />);
-    expect(screen.getByRole('list', { name: 'In pantry' })).toBeInTheDocument();
   });
 });
 

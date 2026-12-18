@@ -23,7 +23,6 @@ export { StepRow, type StepRowProps } from './StepRow';
 export { RecipePlate, type RecipePlateProps, type PlateSize } from './RecipePlate';
 export { Photo, type PhotoProps } from './Photo';
 export { RecipeTile, type RecipeTileProps, type TileRecipe } from './RecipeTile';
-export { InstrumentRow, type InstrumentItem, type InstrumentRowProps } from './InstrumentRow';
 export { Meter, type MeterProps } from './Meter';
 export { Sheet, type SheetProps, type SheetPlacement, type SheetSize, type Detent } from './Sheet';
 export { Disclosure, type DisclosureProps } from './Disclosure';

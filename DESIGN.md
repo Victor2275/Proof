@@ -159,8 +159,7 @@ words).
 read as one value), `Meter` (one track with an ink fill), `Sparkline` (ratings
 over bakes, drawn from three rated bakes), `Stars` / `StarRating` (a radio
 group; the chosen star again clears it), `StepRow` (a bake's phases as one thin
-line in 44px targets), `InstrumentRow` (present or absent chips, never colour
-alone), `Skeleton` (the shape of network content on its way).
+line in 44px targets), `Skeleton` (the shape of network content on its way).
 
 ### It is an app, not a website
 
@@ -239,9 +238,8 @@ Short and physical. CSS transitions are preferred because the global
   checked on a real Android phone.
 - **The handwriting face is optional and off by default** (change 18): the
   reading italic is the default margin note.
-- **`Readout`, `Meter` and `InstrumentRow` survive** from the Step Row system,
-  redrawn as plain figures, an ink track, and sage-edged chips. There are no
-  seven-segment digits anywhere.
+- **`Readout` and `Meter` survive** from the Step Row system, redrawn as plain
+  figures and an ink track. There are no seven-segment digits anywhere.
 
 ---
 

@@ -12,7 +12,6 @@ import {
   Select,
   Readout,
   StepRow,
-  InstrumentRow,
   Meter,
   Sheet,
   Menu,
@@ -55,15 +54,6 @@ const SOURDOUGH = [
   'Retard in the banneton overnight in the refrigerator.',
   'Score the loaf and bake for 20 minutes covered.',
   'Cool on a wire rack before slicing.',
-];
-
-const PANTRY = [
-  { id: '1', label: 'Flour', lit: true, title: 'Bread flour' },
-  { id: '2', label: 'Water', lit: true, title: 'Water' },
-  { id: '3', label: 'Salt', lit: true, title: 'Fine sea salt' },
-  { id: '4', label: 'Levain', lit: true, title: 'Levain' },
-  { id: '5', label: 'Rye', lit: false, title: 'Wholegrain rye' },
-  { id: '6', label: 'Semolina', lit: false, title: 'Semolina' },
 ];
 
 const TILE = {
@@ -379,10 +369,6 @@ export default function Lab() {
           onApply={() => setReview(false)}
           onClose={() => setReview(false)}
         />
-      </Section>
-
-      <Section name="Pantry chips">
-        <InstrumentRow items={PANTRY} legend="In pantry" />
       </Section>
 
       <Section name="Meters">
