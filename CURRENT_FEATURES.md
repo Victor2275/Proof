@@ -406,7 +406,7 @@ The editor, Shop, Discover, Settings and the 404 in the cookbook's own words, wi
 **Discover** (changes 125, 126)
 - One search and a Sort `Select`; tags in a filter sheet, with the tag in force as a removable chip.
 - The first recipe full-width with its headnote, then two to a row.
-- Bylines read "@ada · baked 9 times", the count only when there is one.
+- Bylines read "@ada · baked 9 times", the count only when there is one. The handle shows only once the shared cookbook has more than one author; until then a tile shows its chapter and time, and search offers "recipes or tags". There is no subtitle under Discover.
 
 **Settings** (change 131, `Switch`)
 - Appearance, While you bake, Your cookbook, Account, Help, then Owner (for the owner account).

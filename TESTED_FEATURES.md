@@ -436,6 +436,7 @@ Rebuilt as the bake sheet: see section 18.
 - [ ] **Cupboard**: In the cupboard shows chips; add one by typing or by barcode, remove one and Undo it.
 - [ ] **Old addresses**: `/grocery` and `/pantry` still open the matching Shop view.
 - [ ] **Discover layout**: one search and Sort; Tags opens a sheet; the chosen tag shows as a chip that removes itself; the first recipe spans the page with its headnote, the rest two to a row.
+- [ ] **Bylines only with other bakers**: with every published recipe by one account, Discover has no subtitle, no "@handle" under any recipe and a "Search recipes or tags" box; once a second baker publishes, each recipe shows its "@handle".
 - [ ] **Bylines**: a shared recipe that has been baked reads "@handle · baked N times"; one never baked shows only the handle.
 - [ ] **Settings order**: Appearance, While you bake, Your cookbook, Account, Help, then Owner (for the owner account).
 - [ ] **Settings copy**: no caption under the theme control; Haptics says "A buzz when a step moves on or a timer ends."; Import says "Restore an export."; Export, Import, How Proof works and the owner's buttons show no icon.

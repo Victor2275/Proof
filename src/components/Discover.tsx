@@ -41,9 +41,16 @@ const compare: Record<Sort, (a: PublishedRecipe, b: PublishedRecipe) => number> 
   title: (a, b) => a.title.localeCompare(b.title),
 };
 
-/** "@ada · baked 9 times": who, and how often it has been made, when it has. */
-const byline = (r: PublishedRecipe) =>
-  [`@${r.authorHandle}`, r.stats?.bakedCount ? `baked ${r.stats.bakedCount === 1 ? 'once' : `${r.stats.bakedCount} times`}` : null]
+/**
+ * "@ada · baked 9 times": who, and how often it has been made, when it has.
+ * The handle is left out while every recipe has the same author, where it
+ * would say nothing.
+ */
+const byline = (r: PublishedRecipe, showAuthor: boolean) =>
+  [
+    showAuthor ? `@${r.authorHandle}` : null,
+    r.stats?.bakedCount ? `baked ${r.stats.bakedCount === 1 ? 'once' : `${r.stats.bakedCount} times`}` : null,
+  ]
     .filter(Boolean)
     .join(' · ');
 
@@ -58,6 +65,7 @@ export default function Discover() {
   const [tag, setTag] = useState('');
   const [filtering, setFiltering] = useState(false);
   const [shown, setShown] = useState(PAGE);
+  const manyAuthors = useMemo(() => new Set(all.map((r) => r.authorHandle)).size > 1, [all]);
 
   // The tags people actually use, most common first.
   const tags = useMemo(() => {
@@ -91,11 +99,7 @@ export default function Discover() {
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6 pb-20">
-      <PageHeader
-        title="Discover"
-        subtitle="Recipes from other bakers."
-        actions={<AccountSheetButton className="md:hidden" />}
-      />
+      <PageHeader title="Discover" actions={<AccountSheetButton className="md:hidden" />} />
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-end gap-2">
@@ -103,7 +107,7 @@ export default function Discover() {
             label="Search the shared cookbook"
             hideLabel
             type="search"
-            placeholder="Search recipes, tags or bakers"
+            placeholder={manyAuthors ? 'Search recipes, tags or bakers' : 'Search recipes or tags'}
             leading={<Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />}
             value={search}
             onChange={(e) => {
@@ -189,11 +193,11 @@ export default function Discover() {
         </div>
       ) : (
         <>
-          {featured ? <Feature recipe={featured} /> : null}
+          {featured ? <Feature recipe={featured} showAuthor={manyAuthors} /> : null}
           <ul className="grid grid-cols-2 gap-x-4 gap-y-7 lg:grid-cols-3">
             {grid.map((r) => (
               <li key={r._id}>
-                <RecipeTile recipe={r} to={`/r/${r.slug}`} caption={byline(r)} />
+                <RecipeTile recipe={r} to={`/r/${r.slug}`} caption={byline(r, manyAuthors) || undefined} />
               </li>
             ))}
           </ul>
@@ -227,8 +231,9 @@ export default function Discover() {
 }
 
 /** The first recipe across the page, with its headnote: the magazine's lead. */
-function Feature({ recipe }: { recipe: PublishedRecipe }) {
+function Feature({ recipe, showAuthor }: { recipe: PublishedRecipe; showAuthor: boolean }) {
   const note = headnote(recipe.description);
+  const credit = byline(recipe, showAuthor);
   return (
     <Link to={`/r/${recipe.slug}`} className="pressable group grid grid-cols-1 gap-4 rounded-key md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-end md:gap-8">
       <RecipePlate src={recipe.imageUrls?.[0]} alt={recipe.title} size="hero" eager />
@@ -237,7 +242,7 @@ function Feature({ recipe }: { recipe: PublishedRecipe }) {
           {recipe.title}
         </h3>
         {note ? <p className="font-prose line-clamp-4 text-lg italic text-ink-2">{note}</p> : null}
-        <p className="text-sm text-ink-muted">{byline(recipe)}</p>
+        {credit ? <p className="text-sm text-ink-muted">{credit}</p> : null}
       </div>
     </Link>
   );

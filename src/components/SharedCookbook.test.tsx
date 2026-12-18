@@ -97,6 +97,15 @@ describe('Discover', () => {
     expect(titles()).toEqual(['Chili']);
   });
 
+  it('claims no other bakers while every recipe has one author', async () => {
+    vi.mocked(api.getPublishedIndex).mockResolvedValue({ items: INDEX.map((r) => ({ ...r, authorHandle: 'proof' })) });
+    renderScreen(<Discover />);
+    await screen.findByText('Babka');
+    expect(screen.queryByText(/other bakers/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/@proof/)).not.toBeInTheDocument();
+    expect(screen.getByText('baked 9 times')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Search recipes or tags')).toBeInTheDocument();
+  });
 });
 
 describe('Discover, offline', () => {
