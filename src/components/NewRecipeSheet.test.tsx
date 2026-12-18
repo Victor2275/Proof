@@ -20,4 +20,16 @@ describe('New recipe', () => {
     expect(resume).toHaveTextContent('Rye loaf');
     expect(screen.getByText(/replaces the draft/)).toBeInTheDocument();
   });
+
+  it('names the ways in on an empty cookbook without a line under each', () => {
+    renderScreen(<NewRecipeDoors />);
+    expect(screen.getByRole('link', { name: 'Write it' })).toHaveAttribute('href', '/new?start=blank');
+    expect(screen.getByRole('link', { name: 'Photograph a page' })).toBeInTheDocument();
+    expect(screen.queryByText('Start from a blank page')).not.toBeInTheDocument();
+  });
+
+  it('keeps the explaining line in the New sheet', () => {
+    renderScreen(<NewRecipeSheet open onClose={() => undefined} />);
+    expect(screen.getByText('Start from a blank page')).toBeInTheDocument();
+  });
 });

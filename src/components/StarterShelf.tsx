@@ -37,7 +37,7 @@ export default function StarterShelf() {
       ) : null}
 
       {featured.isPending ? (
-        <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3" role="status" aria-label="Opening the shared cookbook">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4" role="status" aria-label="Opening the shared cookbook">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="flex flex-col gap-2">
               <Skeleton className="aspect-[4/3] w-full" />
@@ -53,7 +53,7 @@ export default function StarterShelf() {
           <Button onClick={() => featured.refetch()}>Try again</Button>
         </div>
       ) : featured.data.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4">
           {featured.data.map((recipe) => (
             <li key={recipe._id} className="flex flex-col gap-1.5">
               <RecipeTile recipe={recipe} to={`/r/${recipe.slug}`} />

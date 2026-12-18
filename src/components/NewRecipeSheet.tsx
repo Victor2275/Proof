@@ -36,7 +36,17 @@ function doorsNow(): { doors: Door[]; hasDraft: boolean } {
   return { doors: [resume, ...NEW_RECIPE_DOORS], hasDraft: true };
 }
 
-function DoorLink({ door, onChoose, className }: { door: Door; onChoose?: () => void; className?: string }) {
+function DoorLink({
+  door,
+  onChoose,
+  className,
+  showSub = true,
+}: {
+  door: Door;
+  onChoose?: () => void;
+  className?: string;
+  showSub?: boolean;
+}) {
   const { to, title, sub, icon: Icon } = door;
   return (
     <Link
@@ -49,7 +59,7 @@ function DoorLink({ door, onChoose, className }: { door: Door; onChoose?: () => 
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="font-title text-[1.1875rem] text-ink">{title}</span>
-        <span className="truncate text-sm text-ink-muted">{sub}</span>
+        {showSub ? <span className="truncate text-sm text-ink-muted">{sub}</span> : null}
       </span>
     </Link>
   );
@@ -57,14 +67,23 @@ function DoorLink({ door, onChoose, className }: { door: Door; onChoose?: () => 
 
 const REPLACES = 'Starting another replaces the draft once you type.';
 
-/** The ways in, as whole-card links: in the New sheet, and on an empty cookbook. */
+/**
+ * The ways in on an empty cookbook: the titles alone, side by side. A draft's
+ * door keeps its line, which is the draft's title.
+ */
 export function NewRecipeDoors({ onChoose }: { onChoose?: () => void }) {
   const { doors, hasDraft } = doorsNow();
   return (
     <div className="flex flex-col gap-2">
       <nav aria-label="Ways to add a recipe" className="grid gap-2.5 sm:grid-cols-3">
         {doors.map((door, i) => (
-          <DoorLink key={door.to} door={door} onChoose={onChoose} className={hasDraft && i === 0 ? 'sm:col-span-3' : undefined} />
+          <DoorLink
+            key={door.to}
+            door={door}
+            onChoose={onChoose}
+            showSub={hasDraft && i === 0}
+            className={hasDraft && i === 0 ? 'sm:col-span-3' : undefined}
+          />
         ))}
       </nav>
       {hasDraft ? <p className="text-[0.8125rem] text-ink-muted">{REPLACES}</p> : null}

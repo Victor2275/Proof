@@ -362,8 +362,8 @@ What a stranger meets — the landing page, an empty cookbook, a shared link, a 
 
 **First run** (changes 39–42)
 - **No onboarding tour**: the modal is deleted; the empty cookbook is the welcome.
-- **The empty cookbook**: "Your cookbook is empty", where it is kept in one plain line, and the three ways in as whole cards (`NewRecipeDoors`): Write it, Paste a link or text, Photograph a page.
-- **The starter shelf**: "Or start from one of these" — large photographs with a small "Add" beside each, in place of heavy Save boxes.
+- **The empty cookbook**: "Your cookbook is empty", where it is kept in one plain line, and the three ways in as whole cards (`NewRecipeDoors`) named by their titles alone: Write it, Paste a link or text, Photograph a page. A half-written draft's door keeps its title as a second line; the New sheet keeps a line under every door.
+- **The starter shelf**: "Or start from one of these" — large photographs with a small "Add" beside each, in place of heavy Save boxes; four to a row from tablet width up, two on a phone.
 
 **Photograph a page** (change 117)
 - A third way in: the editor's import offers "Photograph a page" (opening the camera on a phone); New and the empty cookbook open on it (`/new?start=photo`). The photograph is shrunk on the device and read into the form by the AI (`POST /api/ai-photo`, Gemini; JPEG, PNG or WebP, at most 4 MB, kept nowhere; behind the same allowance and burst limit as the other AI routes, with a 503 when the AI is not configured and a 422 when no recipe can be read).
