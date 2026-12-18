@@ -101,6 +101,25 @@ export function recipeHead(recipe: ShareableRecipe, origin: string): PageHead {
   return { title: escapeHtml(`${recipe.title} · Proof`), tags: tags.map((t) => `    ${t}`).join('\n') };
 }
 
+/** What Proof itself is, for a link to anything that isn't a recipe or a profile. */
+export const SITE_DESCRIPTION = 'A cookbook and bake log for home bakers.';
+
+export function siteHead(origin: string): PageHead {
+  const tags = [
+    meta('name', 'description', SITE_DESCRIPTION),
+    meta('property', 'og:type', 'website'),
+    meta('property', 'og:site_name', 'Proof'),
+    meta('property', 'og:title', 'Proof'),
+    meta('property', 'og:description', SITE_DESCRIPTION),
+    meta('property', 'og:url', `${origin}/`),
+    meta('property', 'og:image', `${origin}/og.png`),
+    meta('property', 'og:image:width', '1200'),
+    meta('property', 'og:image:height', '630'),
+    meta('name', 'twitter:card', 'summary_large_image'),
+  ];
+  return { tags: tags.map((t) => `    ${t}`).join('\n') };
+}
+
 export function profileHead(
   profile: { handle: string; displayName: string; bio: string },
   stats: { published: number },

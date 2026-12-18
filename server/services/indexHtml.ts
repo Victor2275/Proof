@@ -58,11 +58,19 @@ export interface PageHead {
   tags?: string;
 }
 
-/** The page with a different title and extra head tags. */
+const DESCRIPTION = /\s*<meta name="description"[^>]*>/i;
+
+/**
+ * The page with a different title and extra head tags. Tags that bring their
+ * own description replace the page's, so a preview never reads two.
+ */
 export function withHead(html: string, head: PageHead = {}): string {
   let out = html;
   if (head.title) out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${head.title}</title>`);
-  if (head.tags) out = out.replace(/<\/head>/i, `${head.tags}\n  </head>`);
+  if (head.tags) {
+    if (DESCRIPTION.test(head.tags)) out = out.replace(DESCRIPTION, '');
+    out = out.replace(/<\/head>/i, `${head.tags}\n  </head>`);
+  }
   return out;
 }
 

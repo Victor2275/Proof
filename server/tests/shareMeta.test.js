@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { minutesOf, profileHead, recipeHead } from '../services/shareMeta.js';
+import { minutesOf, profileHead, recipeHead, siteHead } from '../services/shareMeta.js';
 
 const RYE = {
   slug: 'dark-rye',
@@ -66,5 +66,17 @@ describe('shared recipe previews', () => {
     const head = profileHead({ handle: 'ada', displayName: 'Ada', bio: '' }, { published: 3 }, 'https://p.example');
     expect(head.title).toBe('Ada (@ada) · Proof');
     expect(head.tags).toContain('content="3 recipes on Proof."');
+  });
+});
+
+describe('a link to the site itself', () => {
+  it('says what Proof is and shows the share image, from the origin it was asked on', () => {
+    const { title, tags } = siteHead('https://proof.example');
+    expect(title).toBeUndefined();
+    expect(tags).toContain('<meta name="description" content="A cookbook and bake log for home bakers.">');
+    expect(tags).toContain('<meta property="og:title" content="Proof">');
+    expect(tags).toContain('<meta property="og:url" content="https://proof.example/">');
+    expect(tags).toContain('<meta property="og:image" content="https://proof.example/og.png">');
+    expect(tags).toContain('<meta name="twitter:card" content="summary_large_image">');
   });
 });

@@ -19,7 +19,7 @@ import { fileURLToPath } from 'url';
 import { configureCloudinary } from './services/cloudinary.js';
 import authRouter from './routes/auth.js';
 import { indexPage } from './services/indexHtml.js';
-import { recipeHead, profileHead } from './services/shareMeta.js';
+import { recipeHead, profileHead, siteHead } from './services/shareMeta.js';
 import { PublishedRecipe, LIVE } from './models/PublishedRecipe.js';
 import { loadProfile } from './routes/profiles.js';
 import aiRouter from './routes/ai.js';
@@ -136,19 +136,20 @@ if (fs.existsSync(path.join(distPath, 'index.html'))) {
   }));
   const origin = (req) => process.env.PUBLIC_ORIGIN || `${req.protocol}://${req.get('host')}`;
 
-  // A shared recipe and a baker's page say what they are to a chat preview or
-  // a search engine before the app has loaded (meta injection, not a render).
+  // Every page says what it is to a chat preview or a search engine before the
+  // app has loaded (meta injection, not a render): a shared recipe and a
+  // baker's page as themselves, anything else as Proof.
   app.get('/r/:slug', async (req, res) => {
     const recipe = dbReady()
       ? await PublishedRecipe.findOne({ ...LIVE, slug: req.params.slug }).lean().catch(() => null)
       : null;
-    page.send(res, recipe ? recipeHead(recipe, origin(req)) : undefined);
+    page.send(res, recipe ? recipeHead(recipe, origin(req)) : siteHead(origin(req)));
   });
   app.get(/^\/@([A-Za-z0-9_]{3,24})$/, async (req, res) => {
     const found = dbReady() ? await loadProfile(req.params[0]).catch(() => null) : null;
-    page.send(res, found ? profileHead(found.profile, found.stats, origin(req)) : undefined);
+    page.send(res, found ? profileHead(found.profile, found.stats, origin(req)) : siteHead(origin(req)));
   });
-  app.get(/^(?!\/api).*/, (_req, res) => page.send(res));
+  app.get(/^(?!\/api).*/, (req, res) => page.send(res, siteHead(origin(req))));
 }
 
 // ── Listen ─────────────────────────────────────────────────────────────────

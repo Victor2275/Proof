@@ -24,6 +24,15 @@ describe('the served page', () => {
     expect(out).toMatch(/<meta property="og:title" content="Focaccia">\s*<\/head>/);
     expect(withHead(PAGE)).toBe(PAGE);
   });
+
+  it('keeps one description when the injected tags bring their own', () => {
+    const page = PAGE.replace('<title>', '<meta name="description" content="A cookbook." />\n<title>');
+    const own = withHead(page, { tags: '<meta name="description" content="Dense &amp; sour.">' });
+    expect(own.match(/name="description"/g)).toHaveLength(1);
+    expect(own).toContain('content="Dense &amp; sour."');
+    const other = withHead(page, { tags: '<meta property="og:title" content="Focaccia">' });
+    expect(other).toContain('content="A cookbook."');
+  });
 });
 
 describe('line endings', () => {

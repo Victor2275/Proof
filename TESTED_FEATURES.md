@@ -323,6 +323,7 @@ Rebuilt as the bake sheet: see section 18.
 - [ ] **Timer pill**: start a timer in baking mode, leave to Bakes: a butter pill reads "Oven · 12:04" at the top (phone) or in the top bar (desktop), with "+1" for a second timer; pressing it returns to baking mode. It is not shown inside baking mode.
 - [ ] **Timer pill without a bake**: with a timer running and no bake open, pressing the pill opens the timers sheet, where each timer can be paused, resumed and removed.
 - [ ] **Shared pages are chrome-free**: `/r/:slug` and `/@handle` show no tab bar and no top bar, at every width.
+- [ ] **Site link preview**: paste the site's address into a chat: the preview reads "Proof", "A cookbook and bake log for home bakers." and shows the book-and-ribbon card. A recipe link still shows the recipe, with one description in the page source.
 - [ ] **Transitions**: switching tabs cross-fades; opening a recipe slides in from the right; Back slides in from the left; a reload or a deep link does not animate. With reduced motion on, nothing slides.
 - [ ] **Scroll memory**: scroll the cookbook, open a recipe, press Back: you are where you were. Switch to Bakes and back to Cookbook: the cookbook keeps its scroll.
 - [ ] **Sheet detents**: New, Help and the account sheet open at half height; the grabber cycles half and nearly full; dragging the grabber moves between them or, dragged low, closes the sheet; Done is always visible; Tab stays inside the sheet throughout.

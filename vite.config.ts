@@ -14,7 +14,7 @@ export default defineConfig({
       manifest: {
         name: 'Proof',
         short_name: 'Proof',
-        description: 'A private digital laboratory for recipe formulation.',
+        description: 'A cookbook and bake log for home bakers.',
         theme_color: '#fbf7f0',
         // Paper is the default theme; the splash matches it.
         background_color: '#fbf7f0',

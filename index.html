@@ -8,7 +8,7 @@
     <link rel="mask-icon" href="/masked-icon.svg" color="#b5391f" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#fbf7f0" />
-    <link rel="manifest" href="/manifest.json" />
+    <meta name="description" content="A cookbook and bake log for home bakers." />
     <!--
       No web font CDN. Fraunces, Source Serif 4 and Inter Tight are self-hosted
       from /fonts and precached by the service worker, because a kitchen with
@@ -32,10 +32,5 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <!--
-      The service worker is registered by vite-plugin-pwa (registerType: 'autoUpdate').
-      A second manual navigator.serviceWorker.register('/sw.js') here used to run
-      alongside it and bypassed the plugin's update flow.
-    -->
   </body>
 </html>
