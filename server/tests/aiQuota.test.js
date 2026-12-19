@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
@@ -6,7 +6,13 @@ import { app } from '../index.js';
 import { User } from '../models/User.js';
 import { Session } from '../models/Session.js';
 import { createSession } from '../middleware/auth.js';
-import { aiAllowance, chargeAi, FREE_AI_PER_MONTH } from '../services/aiQuota.js';
+import { aiAllowance, alertHeavyUse, chargeAi, FREE_AI_PER_MONTH, PRO_AI_ALERT_AT, PRO_AI_PER_MONTH } from '../services/aiQuota.js';
+import { sendEmail } from '../services/email.js';
+
+vi.mock('../services/email.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  sendEmail: vi.fn(async () => true),
+}));
 
 let mongoServer;
 
@@ -22,6 +28,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await Promise.all([User.deleteMany({}), Session.deleteMany({})]);
+  vi.mocked(sendEmail).mockClear();
 });
 
 async function account({ verified = true, plan = 'free' } = {}) {
@@ -82,10 +89,74 @@ describe('the AI allowance', () => {
     expect(results.filter(Boolean)).toHaveLength(1);
   });
 
-  it('is unlimited for Pro', async () => {
+  it('lets Pro past the free allowance', async () => {
     const { user, token } = await account({ plan: 'pro' });
     await User.updateOne({ _id: user._id }, { aiQuota: { period: new Date().toISOString().slice(0, 7), used: FREE_AI_PER_MONTH } });
     expect((await analyse(token)).statusCode).toBe(400); // past the free allowance, still reached the route
+  });
+
+  it('counts Pro use, and refunds a failed call', async () => {
+    const { user, token } = await account({ plan: 'pro' });
+    expect(await chargeAi(user._id, new Date(), PRO_AI_PER_MONTH)).toBe(true);
+    expect((await extract(token)).statusCode).toBe(500); // charged, then refunded
+    await new Promise((r) => setTimeout(r, 100));
+    expect((await User.findById(user._id)).aiQuota.used).toBe(1);
+  });
+
+  it('stops Pro at the monthly ceiling, with a message that says when it resets', async () => {
+    const { user, token } = await account({ plan: 'pro' });
+    const period = new Date().toISOString().slice(0, 7);
+    await User.updateOne({ _id: user._id }, { aiQuota: { period, used: PRO_AI_PER_MONTH - 1 } });
+    expect((await analyse(token)).statusCode).toBe(400); // the last action reaches the route
+
+    await User.updateOne({ _id: user._id }, { aiQuota: { period, used: PRO_AI_PER_MONTH } });
+    const res = await analyse(token);
+    expect(res.statusCode).toBe(429);
+    expect(res.body.quota).toBe(true);
+    expect(res.body.error).toMatch(new RegExp(`${PRO_AI_PER_MONTH} AI actions this month`));
+    expect(res.body.error).toMatch(/resets on the 1st/);
+  });
+
+  it('emails the owner once when a Pro account reaches the alert line in a month', async () => {
+    await User.create({ email: 'owner@example.com', handle: 'proof', passwordHash: 'x', role: 'owner', plan: 'pro', emailVerifiedAt: new Date() });
+    const { user, token } = await account({ plan: 'pro' });
+    const period = new Date().toISOString().slice(0, 7);
+    await User.updateOne({ _id: user._id }, { aiQuota: { period, used: PRO_AI_ALERT_AT - 2 } });
+
+    await analyse(token); // 199: under the line
+    expect(sendEmail).not.toHaveBeenCalled();
+
+    await User.updateOne({ _id: user._id }, { 'aiQuota.used': PRO_AI_ALERT_AT - 1 });
+    await analyse(token); // 200: over it
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(sendEmail).mock.calls[0][0]).toMatchObject({ to: 'owner@example.com', subject: expect.stringContaining('@ada') });
+
+    await User.updateOne({ _id: user._id }, { 'aiQuota.used': PRO_AI_ALERT_AT + 10 });
+    await analyse(token); // still over it, the same month: no second email
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it('alerts again in a new month, and sends one email when calls race', async () => {
+    await User.create({ email: 'owner@example.com', handle: 'proof', passwordHash: 'x', role: 'owner', plan: 'pro', emailVerifiedAt: new Date() });
+    const { user } = await account({ plan: 'pro' });
+    const august = new Date('2026-08-15T12:00:00Z');
+    await User.updateOne({ _id: user._id }, { aiQuota: { period: '2026-08', used: PRO_AI_ALERT_AT } });
+    const raced = await Promise.all([alertHeavyUse(user, august), alertHeavyUse(user, august), alertHeavyUse(user, august)]);
+    expect(raced.filter(Boolean)).toHaveLength(1);
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+
+    const september = new Date('2026-09-15T12:00:00Z');
+    await User.updateOne({ _id: user._id }, { 'aiQuota.period': '2026-09', 'aiQuota.used': PRO_AI_ALERT_AT });
+    expect(await alertHeavyUse(user, september)).toBe(true);
+    expect(sendEmail).toHaveBeenCalledTimes(2);
+  });
+
+  it('never alerts for a free account', async () => {
+    await User.create({ email: 'owner@example.com', handle: 'proof', passwordHash: 'x', role: 'owner', plan: 'pro', emailVerifiedAt: new Date() });
+    const { user, token } = await account();
+    await User.updateOne({ _id: user._id }, { aiQuota: { period: new Date().toISOString().slice(0, 7), used: 0 } });
+    await analyse(token);
+    expect(sendEmail).not.toHaveBeenCalled();
   });
 
   it("is reported on the account, so the AI sheets can show what's left", async () => {

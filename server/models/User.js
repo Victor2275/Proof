@@ -38,6 +38,8 @@ const userSchema = new mongoose.Schema({
     used: { type: Number, default: 0 },
     /** The ingredient whose next recipe adjustment is already paid for (services/aiQuota.ts). */
     followUp: { type: String, default: undefined },
+    /** The month (YYYY-MM) the owner was told this account's AI use was heavy (services/aiQuota.ts). */
+    alerted: { type: String, default: undefined },
   },
 }, { timestamps: true });
 

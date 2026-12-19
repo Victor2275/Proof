@@ -233,6 +233,7 @@ Rebuilt as the bake sheet: see section 18.
 - [ ] **Claim line**: Settings → Account reads "Your N recipes and M bakes stay on this device."
 - [ ] **AI for strangers**: Import from a URL offers Sign in instead of running.
 - [ ] **AI allowance**: a confirmed account sees "5 of 5 left this month", which drops after an import and does not drop after a failed one; the sixth in a month is refused with when it resets.
+- [ ] **Pro AI ceiling**: on a Pro account with its month's count set to 199 in the database, one AI action emails the owner once ("@handle has used 200 AI actions this month"); further actions that month send nothing more. With the count at 500, the next action is refused with "500 AI actions this month" and when it resets. The account still reads "AI · Unlimited".
 - [ ] **Import fence**: importing `http://127.0.0.1/` or `http://169.254.169.254/` is refused; a normal recipe page imports and keeps its source URL.
 - [ ] **Timers offline**: signed out and offline, a step's timer starts, rings, and survives a reload.
 - [ ] **Timers per account**: two devices signed into one account share timers; a third signed into another account does not see them.

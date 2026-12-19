@@ -89,7 +89,7 @@ The `plan` and `planExpiresAt` fields exist on `User`, and sync checks them.
 | Where prices show | A short section on the landing page, not a pricing route. The Pro sheet in Settings. The moment a free account reaches a limit. |
 | When Pro lapses | Sync stops and the device keeps everything. The server copy and synced photos are deleted **60 days** after the lapse, with an email at the lapse and another a week before deletion. |
 | Free AI | **3 actions a month on Flash-Lite.** Moderation moves to Flash-Lite too. Pro stays on Flash, with the shared prompt cached. If Flash-Lite reads recipes noticeably worse, imports stay on Flash for free accounts. |
-| Pro AI | Unlimited, with a **soft cap around 300 a month** that alerts the owner. |
+| Pro AI | Unlimited in practice: the owner is **emailed at 200 actions in a month**, and **500 is the most** one account can use before the 1st (decided 2026-12-19, built). |
 | What if | **Pro only.** The quick substitutions stay on the free allowance. |
 | Bake coach | **Pro**, built after the checkpoint if it says go. |
 | Sponsorship | **GitHub Sponsors**, plus **Ko-fi** if its fees are acceptable when checked. Both after the checkpoint, with the LICENSE. |
@@ -212,10 +212,11 @@ logic single, but screens aren't shared.
   wiped on every restart and deploy. It also covers only the old Recipe, Note, BakeLog and
   Pantry collections, so it skips accounts, published recipes and Pro cookbooks. Back up
   every collection to Cloudflare R2 each night instead (free within 10 GB).
-- [ ] **A soft cap on Pro AI.** Pro has no cap today (`requireAi` lets Pro through). At the
-  10-a-minute burst limit, one runaway script could make about 14,000 calls a day (roughly
-  $150–350). Add a cap around 300 a month that alerts you, and a monthly budget alert in
-  Google Cloud billing.
+- [x] **A ceiling on Pro AI** (built 2026-12-19). Pro actions are counted: the owner is
+  emailed once at 200 in a month, and 500 is the most one account can use before the 1st.
+  Without it, one runaway script could make about 14,000 calls a day (roughly $150–350).
+- [ ] **A monthly budget alert in Google Cloud billing** on the Gemini key's project (yours
+  to set up).
 - [ ] **Free AI: 3 a month on Flash-Lite.** First run Flash-Lite over a saved set of imports
   and photographed pages. If it reads them noticeably worse, keep imports on Flash for free
   accounts and move only substitutions and moderation (that saves about 25–35% instead of
