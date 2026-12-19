@@ -20,7 +20,8 @@ const HELD_UNSCREENED: Screen = { verdict: 'hold', reason: 'Waiting for a person
 async function ask(prompt: string): Promise<Screen> {
   if (!isGeminiConfigured()) return HELD_UNSCREENED;
   try {
-    const result = await getFlashJsonModel()!.generateContent(prompt);
+    // A yes-or-no reading: little thinking needed.
+    const result = await getFlashJsonModel(undefined, { thinking: 'low' })!.generateContent(prompt);
     const parsed = JSON.parse(result.response.text());
     if (parsed?.verdict === 'approve') return { verdict: 'approve', reason: '' };
     if (parsed?.verdict === 'hold') return { verdict: 'hold', reason: String(parsed.reason ?? '').slice(0, 300) };

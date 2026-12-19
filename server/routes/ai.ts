@@ -140,7 +140,7 @@ router.post('/ai-restructure', aiLimiter, requireAi, async (req: Request, res: R
     }
     if (!isGeminiConfigured()) return res.status(503).json({ error: 'AI features are currently unavailable (missing GEMINI_API_KEY in .env).' });
 
-    const model = getFlashJsonModel(RECIPE_SCHEMA)!;
+    const model = getFlashJsonModel(RECIPE_SCHEMA, { thinking: 'medium' })!;
     const result = await model.generateContent(restructurePrompt(rawText));
     res.json(normaliseAiRecipe(JSON.parse(result.response.text())));
   } catch (err) {
@@ -165,7 +165,7 @@ router.post('/ai-photo', aiLimiter, requireAi, async (req: Request, res: Respons
     }
     if (!isGeminiConfigured()) return res.status(503).json({ error: 'AI features are currently unavailable (missing GEMINI_API_KEY in .env).' });
 
-    const model = getFlashJsonModel(RECIPE_SCHEMA)!;
+    const model = getFlashJsonModel(RECIPE_SCHEMA, { thinking: 'medium' })!;
     const result = await model.generateContent([PHOTO_PROMPT, { inlineData: { data, mimeType } }]);
     const recipe = normaliseAiRecipe(JSON.parse(result.response.text()));
     if (!recipe.title) return res.status(422).json({ error: "No recipe could be read in that photograph. Try a sharper, flatter picture of the page." });
@@ -176,7 +176,12 @@ router.post('/ai-photo', aiLimiter, requireAi, async (req: Request, res: Respons
   }
 });
 
-/** A small ask: the Lite models first, and a short wait before the next is asked. */
+/*
+ * A small ask: the Lite models first, little thinking, and a short wait before
+ * the next is asked. Reading a recipe follows a page of rules, so restructure
+ * and the photograph keep "medium"; substitutions need "minimal", and working a
+ * recipe through for one swap, "low".
+ */
 const SUBSTITUTIONS_TIMEOUT_MS = 10_000;
 const ADJUST_TIMEOUT_MS = 25_000;
 
@@ -226,7 +231,7 @@ router.post('/ai-substitutions', aiLimiter, aiGate(substitutionsWaiver), async (
     if (known) return res.json({ substitutions: known });
     if (!isGeminiConfigured()) return res.status(503).json({ error: 'AI features unavailable (missing GEMINI_API_KEY).' });
 
-    const model = getFlashJsonModel(SUBSTITUTIONS_SCHEMA, { prefer: 'lite', timeoutMs: SUBSTITUTIONS_TIMEOUT_MS })!;
+    const model = getFlashJsonModel(SUBSTITUTIONS_SCHEMA, { prefer: 'lite', timeoutMs: SUBSTITUTIONS_TIMEOUT_MS, thinking: 'minimal' })!;
     const result = await model.generateContent(substitutionsPrompt(ask.ingredientName, ask.recipeTitle));
     const substitutions = normaliseSubstitutions(JSON.parse(result.response.text()));
     if (substitutions.length) rememberAnswer(key, substitutions);
@@ -252,7 +257,7 @@ router.post('/ai-adjust', aiLimiter, aiGate(adjustWaiver), async (req: Request, 
     if (known) return res.json(known);
     if (!isGeminiConfigured()) return res.status(503).json({ error: 'AI features unavailable (missing GEMINI_API_KEY).' });
 
-    const model = getFlashJsonModel(ADJUSTMENT_SCHEMA, { timeoutMs: ADJUST_TIMEOUT_MS })!;
+    const model = getFlashJsonModel(ADJUSTMENT_SCHEMA, { timeoutMs: ADJUST_TIMEOUT_MS, thinking: 'low' })!;
     const result = await model.generateContent(adjustmentPrompt(ask.recipe, ask.line, ask.substitute));
     const adjustment = normaliseAdjustment(JSON.parse(result.response.text()), ask.recipe, ask.line, ask.substitute);
     rememberAnswer(ask.key, adjustment);

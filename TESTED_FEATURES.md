@@ -568,3 +568,4 @@ Rebuilt as the bake sheet: see section 18.
 - [ ] **Cached repeats**: close and reopen substitutes for the same ingredient: the suggestions appear at once and the allowance does not change.
 - [ ] **Slow AI named**: when every model runs past its time, the sheet says "The AI took too long to answer." with Try again.
 - [ ] **Shared recipe**: on a shared recipe page (`/r/:slug`), substitutes and the adjusted preview work the same.
+- [ ] **Less thinking**: suggestions arrive in a few seconds; importing a messy recipe through Restructure and a photographed page still keeps its groups, sections and amounts.

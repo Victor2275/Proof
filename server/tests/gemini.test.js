@@ -4,6 +4,7 @@ const answers = new Map();
 const asked = [];
 const configs = [];
 const requestOptions = [];
+const refusesThinking = new Set();
 
 vi.mock('@google/generative-ai', () => ({
   GoogleGenerativeAI: class {
@@ -13,6 +14,9 @@ vi.mock('@google/generative-ai', () => ({
       return {
         generateContent: async () => {
           asked.push(model);
+          if (generationConfig?.thinkingConfig && refusesThinking.has(model)) {
+            throw Object.assign(new Error('[400] thinking_level is not supported for this model'), { status: 400 });
+          }
           const answer = answers.get(model);
           if (answer instanceof Error) throw answer;
           return { response: { text: () => answer ?? `{"from":"${model}"}` } };
@@ -34,6 +38,7 @@ describe('the Gemini model chain', () => {
     asked.length = 0;
     configs.length = 0;
     requestOptions.length = 0;
+    refusesThinking.clear();
     resetRetiredModels();
   });
   afterEach(() => { delete process.env.GEMINI_API_KEY; });
@@ -112,5 +117,31 @@ describe('the Gemini model chain', () => {
     expect([...lite].sort()).toEqual([...MODELS].sort());
     await getFlashJsonModel(undefined, { prefer: 'lite' }).generateContent('hi');
     expect(asked).toEqual([lite[0]]);
+  });
+
+  it('names a thinking level when the call asks for one, and none otherwise', async () => {
+    await getFlashJsonModel(undefined, { thinking: 'minimal' }).generateContent('hi');
+    await getFlashJsonModel().generateContent('hi');
+    expect(configs).toEqual([
+      { responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'minimal' } },
+      { responseMimeType: 'application/json' },
+    ]);
+  });
+
+  it('asks a model that refuses a thinking level again without one, and remembers it', async () => {
+    refusesThinking.add(MODELS[0]);
+    const result = await getFlashJsonModel(undefined, { thinking: 'low' }).generateContent('hi');
+    expect(result.response.text()).toBe(`{"from":"${MODELS[0]}"}`);
+    expect(configs.map((c) => c.thinkingConfig)).toEqual([{ thinkingLevel: 'low' }, undefined]);
+
+    configs.length = 0;
+    await getFlashJsonModel(undefined, { thinking: 'low' }).generateContent('hi');
+    expect(configs).toEqual([{ responseMimeType: 'application/json' }]);
+  });
+
+  it('still throws a 400 that is not about thinking at once', async () => {
+    answers.set(MODELS[0], failure(400));
+    await expect(getFlashJsonModel(undefined, { thinking: 'low' }).generateContent('hi')).rejects.toMatchObject({ status: 400 });
+    expect(asked).toEqual([MODELS[0]]);
   });
 });

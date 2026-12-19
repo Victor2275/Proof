@@ -27,6 +27,19 @@ export const DEFAULT_TIMEOUT_MS = 45_000;
 /** A model that answered 404 is gone for good; stop asking it until restart. */
 const retired = new Set<string>();
 
+/**
+ * How long a model reasons before it answers. Gemini 3 Flash thinks at "high"
+ * unless told otherwise, which is seconds of reasoning that three swaps for
+ * buttermilk do not need; each call names the least that keeps its answer good.
+ */
+export type ThinkingLevel = 'minimal' | 'low' | 'medium' | 'high';
+
+/** Models that refused a thinking level; they are asked without one until restart. */
+const thinkless = new Set<string>();
+
+/** A 400 about the thinking setting itself, rather than about the request. */
+const refusedThinking = (err: any) => err?.status === 400 && /thinking/i.test(String(err?.message ?? ''));
+
 type Request = Parameters<GenerativeModel['generateContent']>[0];
 
 export interface ModelOptions {
@@ -34,6 +47,8 @@ export interface ModelOptions {
   prefer?: 'lite';
   /** How long each model is given before the next is asked. */
   timeoutMs?: number;
+  /** How much the model reasons first. Left out, the model's own default (high). */
+  thinking?: ThinkingLevel;
 }
 
 /** The chain in the order a call asks it: Lite first for a small ask. */
@@ -47,6 +62,15 @@ const getModel = (jsonMode = false, responseSchema?: ResponseSchema, options: Mo
   const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
   const generationConfig = jsonMode ? { responseMimeType: 'application/json', ...(responseSchema ? { responseSchema } : {}) } : undefined;
   const timeout = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  // The SDK predates thinking levels but sends generationConfig to the API as it is.
+  const withThinking = options.thinking
+    ? { ...generationConfig, thinkingConfig: { thinkingLevel: options.thinking } }
+    : generationConfig;
+
+  const ask = (model: string, request: Request) => {
+    const config = thinkless.has(model) ? generationConfig : withThinking;
+    return genAI.getGenerativeModel({ model, generationConfig: config }, { timeout }).generateContent(request);
+  };
 
   return {
     async generateContent(request: Request) {
@@ -54,7 +78,14 @@ const getModel = (jsonMode = false, responseSchema?: ResponseSchema, options: Mo
       for (const model of modelOrder(options.prefer)) {
         if (retired.has(model)) continue;
         try {
-          return await genAI.getGenerativeModel({ model, generationConfig }, { timeout }).generateContent(request);
+          try {
+            return await ask(model, request);
+          } catch (err) {
+            // A model that does not take a thinking level is asked again without one.
+            if (!options.thinking || thinkless.has(model) || !refusedThinking(err)) throw err;
+            thinkless.add(model);
+            return await ask(model, request);
+          }
         } catch (err: any) {
           if (err?.name !== TIMED_OUT && !FALL_THROUGH.has(err?.status)) throw err;
           if (err.status === 404) retired.add(model);
@@ -71,8 +102,11 @@ export const getFlashJsonModel = (responseSchema?: ResponseSchema, options?: Mod
 
 export const isGeminiConfigured = (): boolean => !!process.env.GEMINI_API_KEY;
 
-/** Test hook: forget which models have been seen retired. */
-export const resetRetiredModels = () => retired.clear();
+/** Test hook: forget which models have been seen retired or refusing a thinking level. */
+export const resetRetiredModels = () => {
+  retired.clear();
+  thinkless.clear();
+};
 
 /** Whether a failure was every model running past its time. */
 export const isTimeout = (err: unknown): boolean => (err as { name?: string } | null)?.name === TIMED_OUT;
