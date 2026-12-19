@@ -15,11 +15,11 @@ Whenever any changes are made to the codebase, you MUST:
 2. Update TESTED_FEATURES.md to ensure it remains a 1-to-1 mirror of CURRENT_FEATURES.md, using empty checkboxes [ ] for the new features so the user can track what they have tested.
 3. Ensure that a unit test is written for every new feature added.
 
-# Improvement Plan
-For the active improvement roadmap, priorities, and phased plan, refer to [ImprovementPlan.md](../docs/archive/ImprovementPlan.md).
+# The plan
+There is one plan: [PLAN.md](../PLAN.md). It holds everything still to be done and every open decision. Do not start another plan file.
 
 # Project Vision & Scope
-For a complete understanding of the project's long-term scope, design aesthetics (Black & Gold), and architecture, refer to the [VISION.md](file:///c:/Users/gusev/Documents/Github/Proof/.agents/VISION.md) file.
+For scope and direction, read [PLAN.md](../PLAN.md); for the design, [DESIGN.md](../DESIGN.md). [CLAUDE.md](../CLAUDE.md) holds the working rules and wins over this file where they differ.
 
 # UI/UX Principles
 - **Dark mode is the default** for the demo and production deployment.

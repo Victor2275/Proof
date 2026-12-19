@@ -62,4 +62,4 @@ Needs the Android SDK. `npm run icons` redraws the app icons and
 - `src/lib/repo`: the on-device store.
 - `server/`: routes, middleware, services and models.
 - [DESIGN.md](DESIGN.md): the design system.
-- [LAUNCH_PLAN.md](LAUNCH_PLAN.md): accounts, publishing, and what is free and what is paid.
+- [PLAN.md](PLAN.md): what comes next, and what is free and what is paid.

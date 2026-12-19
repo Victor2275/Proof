@@ -1,5 +1,7 @@
 # Proof — Native Android app, and the web app on iPhone
 
+> **Archived.** Approved by the owner and merged into [PLAN.md](../../PLAN.md) on 2026-12-18, which is now the one plan. Kept for history; don't plan from it.
+
 > **Status: proposed 2026-12-18, awaiting the owner's decisions (§9).**
 > The owner's direction (2026-12-18): a **fully native Android app**; **iPhone and iPad use
 > the web app**, installed from Safari with "Add to Home Screen", so there's no Apple

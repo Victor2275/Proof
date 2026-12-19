@@ -1,5 +1,7 @@
 # Proof — UI Audit (Launch Plan Phase 0)
 
+> **Archived.** The launch plan's Phase 0 audit (2026-10), archived 2026-12-18. The UI overhaul replaced its fix list; the decisions still in force (B9, B10, B13) are carried in [PLAN.md](../../PLAN.md).
+
 > Stage A (examination) and Stage B (decisions) from [LAUNCH_PLAN.md](../LAUNCH_PLAN.md) §4,
 > Phase 0. Stage B decisions sit at the top, as the plan asks. Stage C (the fixes) has not
 > started: **nothing in this document has been fixed yet.**

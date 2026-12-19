@@ -1,5 +1,7 @@
 # Proof — Public Launch Plan
 
+> **Archived.** Merged into [PLAN.md](../../PLAN.md) on 2026-12-18, which is now the one plan. Kept for history; don't plan from it.
+
 > Distribution, the local/global cookbook split, and monetization.
 > Decisions in this document were made by Victor on 2026-09-18. Where I recommended
 > against a choice, the choice stands and the risk is recorded under **Accepted risk**.

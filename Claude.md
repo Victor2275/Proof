@@ -7,17 +7,18 @@ pattern running. The interface is the machine that runs it.
 
 # Which document wins
 
-Several planning documents exist and they do not all agree. In a conflict, the
-order below decides — later entries are newer decisions.
+**There is one plan: [PLAN.md](PLAN.md).** Everything still to be done and every
+open decision lives there: the launch, money, the native Android app, the web UI
+work and the engineering gaps. New work goes into it; never start a second plan
+file. When something in it is done, tick it.
 
 | Document | Authority over | State |
 |---|---|---|
-| [.agents/VISION.md](.agents/VISION.md) | Original concept | **Stale on two counts.** Its "Black & Gold" design section is dead — see *The visual world* below. Its "private instance / single-user" framing is superseded by LAUNCH_PLAN.md. Read it for the product's intent, not for its design or its scope. |
-| [docs/archive/ROADMAP.md](docs/archive/ROADMAP.md) / [ImprovementPlan.md](docs/archive/ImprovementPlan.md) | The resume-ready sprint | Archived. Largely delivered. Its UI sections describe the Black & Gold design that was replaced. Phases 4–5 (CI, E2E, LICENSE) were never finished and are still open. |
-| [docs/archive/REWORK_PLAN.md](docs/archive/REWORK_PLAN.md) | The Step Row ("drum machine") design | Archived. **Replaced** by the UI overhaul (decided 2026-10-21, built 2026-10-23). It describes a removed look. Do not draw from it. |
-| [docs/ui-overhaul/](docs/ui-overhaul/) | **Why the design is what it is** | Decided 2026-10-21, built through Phase 7. `AUDIT_REPORT.md` (the printed-cookbook direction, the 134 changes, decisions), `APP_FEEL_DEBATE.md` (how links became app controls) and `HANDOFF.md` (how the build went). |
+| [PLAN.md](PLAN.md) | **What happens next, and the decisions behind it** | The one plan, approved 2026-12-18. It wins over anything in the archive. |
 | [DESIGN.md](DESIGN.md) | **The visual design system as built** | Rewritten from the shipped app at the overhaul's close (2026-10-23): tokens, faces, primitives, motion, what enforces them, and the deviations from the plan. The reference for anything you draw. |
-| [LAUNCH_PLAN.md](LAUNCH_PLAN.md) | **Distribution, the local/global split, accounts, money** | Live, decided 2026-09-18. The authority on the public multi-user direction and its phasing. Where an older document disagrees on multi-user scope, this one wins. |
+| [docs/ui-overhaul/](docs/ui-overhaul/) | **Why the design is what it is** | Decided 2026-10-21, built through Phase 7. `AUDIT_REPORT.md` (the printed-cookbook direction, the 134 changes, decisions), `APP_FEEL_DEBATE.md` (how links became app controls) and `HANDOFF.md` (how the build went). |
+| [docs/ui-review/](docs/ui-review/) | Records of UI reviews | What each review found and proposed. What is still to build from them is in PLAN.md. |
+| [docs/archive/](docs/archive/) | History only | Superseded plans: `VISION.md` (the original concept, with the dead Black & Gold design), `ROADMAP.md` / `ImprovementPlan.md` (the resume sprint), `REWORK_PLAN.md` (the removed Step Row design), `UI_AUDIT.md` (the launch's Phase 0 audit), `LAUNCH_PLAN.md`, `MONETIZATION_PLAN.md` and `NATIVE_APPS_PLAN.md` (all three merged into PLAN.md). Do not plan or draw from them. |
 
 `CURRENT_FEATURES.md` describes what exists. `TESTED_FEATURES.md` mirrors it as
 a manual-testing checklist.
@@ -26,11 +27,12 @@ a manual-testing checklist.
 
 # Architecture rules
 
-- **Framework**: React + Vite (Single Page App). Do not suggest Next.js or SSR frameworks. Narrow exception: public recipe routes (`/r/:slug`) may have `<title>`, OpenGraph and schema.org JSON-LD injected into `index.html` by Express before serving, for crawlers. That is meta injection, not SSR — it introduces no framework and no render-on-server path.
+- **Framework (web)**: React + Vite (Single Page App). Do not suggest Next.js or SSR frameworks. Narrow exception: public recipe routes (`/r/:slug`) may have `<title>`, OpenGraph and schema.org JSON-LD injected into `index.html` by Express before serving, for crawlers. That is meta injection, not SSR — it introduces no framework and no render-on-server path.
 - **Backend**: Node.js + Express + MongoDB. Server is modular: `routes/`, `middleware/`, `services/`, `models/`.
 - **Styling**: Tailwind CSS v4, with a bespoke primitive layer in `src/components/ui`. There is no shadcn/ui in this project and no component library to reach for — see *The component layer* below.
 - **State Management**: TanStack Query for server state. Local React state for UI-only state.
-- **Scope**: Multi-user is the committed destination — see [LAUNCH_PLAN.md](LAUNCH_PLAN.md). The app is **local-first**: IndexedDB is the source of truth for a user's own cookbook, and the server holds only (a) content deliberately published to the global cookbook and (b) cloud-sync data for paying accounts. Accounts, per-user ownership, and onboarding for strangers are in scope and expected.
+- **Native Android** (approved 2026-12-18, see [PLAN.md](PLAN.md) §5): a Kotlin Multiplatform shared core (`mobile/shared/`: SQLDelight, Ktor, the repository, sync, the maths) with only Android switched on, and Jetpack Compose screens (`mobile/androidApp/`). It is a client of the same server API. The same rules hold there: local-first (SQLite is the source of truth), client-generated ULIDs, soft deletes, the printed-cookbook design from DESIGN.md, and a unit test for every feature. iPhone and iPad use the web app from the Home Screen; there is no iOS app. The Capacitor Android build stays until the native app ships, then is retired.
+- **Scope**: Multi-user is the committed destination — see [PLAN.md](PLAN.md). The app is **local-first**: IndexedDB is the source of truth for a user's own cookbook, and the server holds only (a) content deliberately published to the global cookbook and (b) cloud-sync data for paying accounts. Accounts, per-user ownership, and onboarding for strangers are in scope and expected.
 - **Scope limits (still in force)**: Keep it simple. No row-level security policies, no federated invitation flows, no organizations/teams/roles beyond `user`, `moderator` (added 2026-10-26 at the owner's request: confirms accounts, works the queue, suspends) and `owner` (added 2026-10-26: the site's own account — holds the site's tools, alone makes moderators, and cannot be demoted, suspended or signed out; set only by `server/scripts/make-owner.js`), no per-tenant databases. Ownership is a single `ownerId` field plus a published/private distinction — nothing more elaborate. Multi-user being the direction of travel is not a licence to add tenancy plumbing inside an unrelated task.
 - **Focus**: Performance, fast deployments, and clean iteration logic.
 - **Security**: Never hardcode tokens or secrets. Sessions are crypto-random opaque tokens, never guessable IDs.
@@ -50,8 +52,8 @@ built.
 
 **Two previous designs were deliberately removed: "Black & Gold" (pitch black,
 gold, glass, glows) and the "Step Row" drum machine (true black, silkscreened
-caps, lit keys, seven-segment readouts).** VISION.md, ImprovementPlan.md and
-REWORK_PLAN.md still describe them. Do not restore either.
+caps, lit keys, seven-segment readouts).** The archived VISION.md,
+ImprovementPlan.md and REWORK_PLAN.md still describe them. Do not restore either.
 
 ### Colour means one thing each
 
@@ -146,7 +148,7 @@ medium weight, sentence case. Times print as a cookbook does: "45 min",
   `e2e/visual.spec.ts`) and the Phase 0 audit matrix (`npm run audit:ui`). Both
   seed the cookbook into IndexedDB (`e2e/seed.ts`). There are **no functional
   end-to-end specs** (flows asserted step by step) yet, and no CI or LICENSE —
-  open gaps from ImprovementPlan.md Phase 4. Do not describe functional E2E
+  open gaps, scheduled in PLAN.md §6.2. Do not describe functional E2E
   coverage as present.
 - Frontend tests run against a real in-memory IndexedDB (`fake-indexeddb`);
   `src/test/utils.tsx` seeds records and renders screens. Mock the server

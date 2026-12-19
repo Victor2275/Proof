@@ -1,5 +1,7 @@
 # Victor's Culinary Lab: Vision & Project Scope
 
+> **Archived.** The original concept, archived 2026-12-18. Its Black & Gold design, version control and single-user scope are all superseded; see [PLAN.md](../../PLAN.md) and [DESIGN.md](../../DESIGN.md).
+
 ## Core Concept
 Victor's Culinary Lab is a highly optimized, mobile-first "Digital Cookbook" and kitchen management tool designed specifically for bakers and culinary enthusiasts. 
 

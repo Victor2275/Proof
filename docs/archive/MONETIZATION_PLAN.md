@@ -1,5 +1,7 @@
 # Proof — Monetization plan (revision)
 
+> **Archived.** Approved by the owner and merged into [PLAN.md](../../PLAN.md) on 2026-12-18, which is now the one plan. Kept for history; don't plan from it.
+
 > **Status: proposed 2026-12-18, awaiting the owner's decisions (§10).**
 > Revises [LAUNCH_PLAN.md](LAUNCH_PLAN.md) §5 ("Money") and Phase 4 items 3–6.
 > Until the owner approves it, LAUNCH_PLAN.md stands. Once approved, this document
