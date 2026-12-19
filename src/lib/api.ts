@@ -7,6 +7,7 @@
  * owner's tools — and every caller of it has to be ready for the network
  * not to be there, because now that is the normal case rather than an outage.
  */
+import type { AdjustRequest, Adjustment, Substitution } from './substitution';
 import type { Profile, Publication, PublishedComment, PublishedRecipe, PublishedStats, Recipe, RecordFields } from './types';
 import type { RecordStore } from './repo/db';
 import { setAccount, userToken, type Account } from './session';
@@ -334,11 +335,15 @@ export const api = {
     request<Partial<Recipe>>('/ai-restructure', { method: 'POST', body: { rawText }, auth: 'user' }),
 
   getAISubstitutions: (ingredientName: string, recipeTitle?: string) =>
-    request<{ substitutions: { substitute: string; ratio: string; notes: string }[] }>('/ai-substitutions', {
+    request<{ substitutions: Substitution[] }>('/ai-substitutions', {
       method: 'POST',
       body: { ingredientName, recipeTitle },
       auth: 'user',
     }),
+
+  /** The recipe worked through for one substitute: the changes only, as a preview. */
+  adjustForSubstitute: (body: AdjustRequest) =>
+    request<Adjustment>('/ai-adjust', { method: 'POST', body, auth: 'user' }),
 
   /* ── The owner's tools ───────────────────────────────────────────────── */
 

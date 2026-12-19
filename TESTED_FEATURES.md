@@ -32,8 +32,8 @@ The bake log lives on its recipe: see section 18.
 ## 4. Data Insights, AI, and Utilities
 - [ ] **AI Recipe Extraction**: URL → structured recipe via Gemini.
 - [ ] **AI Recipe Restructuring**: Raw text → structured recipe with diff preview.
-- [ ] **AI Ingredient Substitutions**: Gemini-powered swap suggestions.
-- [ ] **The model chain**: an AI feature still answers when the first model in `MODELS` is out of quota or overloaded; a bad request fails at once rather than trying every model.
+- [ ] **AI Ingredient Substitutions**: suggestions on opening; any substitute shows the recipe adjusted, as a preview (section 30).
+- [ ] **The model chain**: an AI feature still answers when the first model in `MODELS` is out of quota, overloaded or too slow; a bad request fails at once rather than trying every model.
 - [ ] **The cupboard**: a thing in the cupboard marks the recipe's ingredient "have it"; see section 21 for the page.
 - [ ] **Barcode Scanning**: UPC scan to add a thing to the cupboard.
 - [ ] **The shopping list**: a recipe's missing ingredients go onto Shop → To buy; see section 21.
@@ -557,3 +557,14 @@ Rebuilt as the bake sheet: see section 18.
 - [ ] **Reset clears choices**: reset a recipe with chosen steps from a link: no step reads "chosen by hand".
 - [ ] **Published choices**: publish a recipe with a chosen step, save it to another account's cookbook, and open Baking Mode on the copy: that step lists the chosen ingredients.
 - [ ] **Synced choices**: on a Pro account, choose a step's ingredients on one device; after sync the other device's editor shows the same choice.
+
+## 30. Substitutes that adjust the recipe; a faster AI
+- [ ] **Type a substitute**: on a recipe, press ✨ on an ingredient, type a substitute under "Instead of …" and press Adjust: what to expect, the full ingredient list with Changed / New / Left out marks, and the changed steps (or "The method stays the same.").
+- [ ] **Press a suggestion**: suggestions appear without pressing anything; pressing one shows the recipe adjusted for it.
+- [ ] **Scaled preview**: scale the recipe to double, then adjust: the preview's amounts are doubled too.
+- [ ] **Back to suggestions**: Substitutes returns to the list, focus lands in the field, and the suggestions are not asked for again.
+- [ ] **Nothing saved**: after a preview, close the sheet: the recipe is unchanged.
+- [ ] **One action for one swap**: on a free account, open substitutes and adjust for one: the allowance drops by one, not two. A second adjustment drops it by one more.
+- [ ] **Cached repeats**: close and reopen substitutes for the same ingredient: the suggestions appear at once and the allowance does not change.
+- [ ] **Slow AI named**: when every model runs past its time, the sheet says "The AI took too long to answer." with Try again.
+- [ ] **Shared recipe**: on a shared recipe page (`/r/:slug`), substitutes and the adjusted preview work the same.

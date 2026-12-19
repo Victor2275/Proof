@@ -545,6 +545,13 @@ your data. Genuinely launchable on its own.
 
 ## 5. Money
 
+> **A revision is proposed** in [MONETIZATION_PLAN.md](MONETIZATION_PLAN.md) (2026-12-18):
+> the goal moves from covering costs to earning some income, with new prices, a merchant
+> of record and lapse handling. It isn't decided yet, so this section stands until it is.
+> [NATIVE_APPS_PLAN.md](NATIVE_APPS_PLAN.md) (also proposed 2026-12-18) would replace the
+> Capacitor Android app with a native Android app, keep iPhone and iPad on the web app, and
+> move the launch to July 2027.
+
 ### What it costs you
 
 | Item | Cost |

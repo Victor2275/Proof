@@ -3,8 +3,9 @@ import { GoogleGenerativeAI, type GenerativeModel, type ResponseSchema } from '@
 /**
  * Models are tried in this order, all Flash-family so the free tier covers them.
  * A call falls through to the next model when the one it asked cannot serve it
- * (retired, out of quota, unpaid, overloaded); any other failure — a bad prompt,
- * a bad key — would fail the same on every model, so it is thrown at once.
+ * (retired, out of quota, unpaid, overloaded, or too slow); any other failure —
+ * a bad prompt, a bad key — would fail the same on every model, so it is thrown
+ * at once.
  * gemini-2.5-* is closed to new projects (404 "no longer available to new users").
  */
 export const MODELS = [
@@ -17,25 +18,45 @@ export const MODELS = [
 
 const FALL_THROUGH = new Set([402, 404, 429, 500, 503]);
 
+/** What the SDK throws when a request runs past its timeout. */
+const TIMED_OUT = 'GoogleGenerativeAIAbortError';
+
+/** How long one model is given before the next is asked, unless a call says otherwise. */
+export const DEFAULT_TIMEOUT_MS = 45_000;
+
 /** A model that answered 404 is gone for good; stop asking it until restart. */
 const retired = new Set<string>();
 
 type Request = Parameters<GenerativeModel['generateContent']>[0];
 
-const getModel = (jsonMode = false, responseSchema?: ResponseSchema) => {
+export interface ModelOptions {
+  /** A small ask: the Lite models first, which answer it faster and as well. */
+  prefer?: 'lite';
+  /** How long each model is given before the next is asked. */
+  timeoutMs?: number;
+}
+
+/** The chain in the order a call asks it: Lite first for a small ask. */
+export const modelOrder = (prefer?: 'lite'): string[] =>
+  prefer === 'lite'
+    ? [...MODELS.filter((m) => m.includes('lite')), ...MODELS.filter((m) => !m.includes('lite'))]
+    : [...MODELS];
+
+const getModel = (jsonMode = false, responseSchema?: ResponseSchema, options: ModelOptions = {}) => {
   if (!process.env.GEMINI_API_KEY) return null;
   const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
   const generationConfig = jsonMode ? { responseMimeType: 'application/json', ...(responseSchema ? { responseSchema } : {}) } : undefined;
+  const timeout = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
   return {
     async generateContent(request: Request) {
       let lastError: unknown;
-      for (const model of MODELS) {
+      for (const model of modelOrder(options.prefer)) {
         if (retired.has(model)) continue;
         try {
-          return await genAI.getGenerativeModel({ model, generationConfig }).generateContent(request);
+          return await genAI.getGenerativeModel({ model, generationConfig }, { timeout }).generateContent(request);
         } catch (err: any) {
-          if (!FALL_THROUGH.has(err?.status)) throw err;
+          if (err?.name !== TIMED_OUT && !FALL_THROUGH.has(err?.status)) throw err;
           if (err.status === 404) retired.add(model);
           lastError = err;
         }
@@ -46,9 +67,12 @@ const getModel = (jsonMode = false, responseSchema?: ResponseSchema) => {
 };
 
 /** A model that answers in JSON; given a schema, in exactly that shape (structured output). */
-export const getFlashJsonModel = (responseSchema?: ResponseSchema) => getModel(true, responseSchema);
+export const getFlashJsonModel = (responseSchema?: ResponseSchema, options?: ModelOptions) => getModel(true, responseSchema, options);
 
 export const isGeminiConfigured = (): boolean => !!process.env.GEMINI_API_KEY;
 
 /** Test hook: forget which models have been seen retired. */
 export const resetRetiredModels = () => retired.clear();
+
+/** Whether a failure was every model running past its time. */
+export const isTimeout = (err: unknown): boolean => (err as { name?: string } | null)?.name === TIMED_OUT;

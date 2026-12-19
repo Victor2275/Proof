@@ -3,11 +3,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 const answers = new Map();
 const asked = [];
 const configs = [];
+const requestOptions = [];
 
 vi.mock('@google/generative-ai', () => ({
   GoogleGenerativeAI: class {
-    getGenerativeModel({ model, generationConfig }) {
+    getGenerativeModel({ model, generationConfig }, options) {
       configs.push(generationConfig);
+      requestOptions.push(options);
       return {
         generateContent: async () => {
           asked.push(model);
@@ -20,9 +22,10 @@ vi.mock('@google/generative-ai', () => ({
   },
 }));
 
-const { MODELS, getFlashJsonModel, resetRetiredModels } = await import('../services/gemini.js');
+const { MODELS, DEFAULT_TIMEOUT_MS, getFlashJsonModel, isTimeout, modelOrder, resetRetiredModels } = await import('../services/gemini.js');
 
 const failure = (status) => Object.assign(new Error(`[${status}]`), { status });
+const timeout = () => Object.assign(new Error('Request aborted'), { name: 'GoogleGenerativeAIAbortError' });
 
 describe('the Gemini model chain', () => {
   beforeEach(() => {
@@ -30,6 +33,7 @@ describe('the Gemini model chain', () => {
     answers.clear();
     asked.length = 0;
     configs.length = 0;
+    requestOptions.length = 0;
     resetRetiredModels();
   });
   afterEach(() => { delete process.env.GEMINI_API_KEY; });
@@ -84,5 +88,29 @@ describe('the Gemini model chain', () => {
     for (const model of MODELS) answers.set(model, failure(429));
     await expect(getFlashJsonModel().generateContent('hi')).rejects.toMatchObject({ status: 429 });
     expect(asked).toEqual([...MODELS]);
+  });
+
+  it('gives each model a time limit, a default unless the call names one', async () => {
+    await getFlashJsonModel().generateContent('hi');
+    await getFlashJsonModel(undefined, { timeoutMs: 8000 }).generateContent('hi');
+    expect(requestOptions).toEqual([{ timeout: DEFAULT_TIMEOUT_MS }, { timeout: 8000 }]);
+  });
+
+  it('asks the next model when one runs past its time, and names a timeout when all do', async () => {
+    answers.set(MODELS[0], timeout());
+    const result = await getFlashJsonModel().generateContent('hi');
+    expect(result.response.text()).toBe(`{"from":"${MODELS[1]}"}`);
+
+    for (const model of MODELS) answers.set(model, timeout());
+    const err = await getFlashJsonModel().generateContent('hi').catch((e) => e);
+    expect(isTimeout(err)).toBe(true);
+  });
+
+  it('asks the Lite models first for a small ask, and still every model in the end', async () => {
+    const lite = modelOrder('lite');
+    expect(lite.slice(0, 2).every((m) => m.includes('lite'))).toBe(true);
+    expect([...lite].sort()).toEqual([...MODELS].sort());
+    await getFlashJsonModel(undefined, { prefer: 'lite' }).generateContent('hi');
+    expect(asked).toEqual([lite[0]]);
   });
 });

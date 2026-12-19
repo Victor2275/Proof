@@ -39,7 +39,8 @@ export interface IngredientListProps {
   onServingsChange?: (servings: number) => void;
   checked: Record<number, boolean>;
   onToggle: (index: number) => void;
-  onSubstitute?: (name: string) => void;
+  /** Opens substitutes for the ingredient at this index in the recipe's list. */
+  onSubstitute?: (index: number) => void;
 }
 
 export default function IngredientList({ recipe, servings, onServingsChange, checked, onToggle, onSubstitute }: IngredientListProps) {
@@ -226,7 +227,7 @@ export default function IngredientList({ recipe, servings, onServingsChange, che
                 <IconButton
                   label={`Substitutes for ${parts.name}`}
                   icon={<Sparkles className="h-4 w-4" aria-hidden="true" />}
-                  onClick={() => onSubstitute(parts.name)}
+                  onClick={() => onSubstitute(i)}
                   className="self-center text-ink-muted print:hidden [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100"
                 />
               ) : null}

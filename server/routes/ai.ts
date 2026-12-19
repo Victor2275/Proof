@@ -1,11 +1,22 @@
 import { Router, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import * as cheerio from 'cheerio';
-import { requireAi } from '../services/aiQuota.js';
-import { getFlashJsonModel, isGeminiConfigured } from '../services/gemini.js';
+import { aiCacheKey, cachedAnswer, rememberAnswer } from '../services/aiCache.js';
+import { aiGate, followUpKey, grantFollowUp, requireAi, spendFollowUp, type AiWaiver } from '../services/aiQuota.js';
+import { getFlashJsonModel, isGeminiConfigured, isTimeout } from '../services/gemini.js';
 import { parseIngredient } from '../services/ingredientParser.js';
 import { normaliseAiRecipe, PHOTO_PROMPT, RECIPE_SCHEMA, restructurePrompt } from '../services/recipePrompt.js';
 import { fetchPublicPage, UnsafeUrlError } from '../services/safeFetch.js';
+import {
+  ADJUSTMENT_SCHEMA,
+  adjustmentPrompt,
+  MAX_SUBSTITUTE_CHARS,
+  normaliseAdjustment,
+  normaliseSubstitutions,
+  readAdjustRecipe,
+  SUBSTITUTIONS_SCHEMA,
+  substitutionsPrompt,
+} from '../services/substitutionPrompt.js';
 
 /*
  * The AI, and the import that sits beside it. Every route here costs money or
@@ -113,6 +124,12 @@ router.post('/extract', aiLimiter, requireAi, async (req: Request, res: Response
   }
 });
 
+/** What a slow or failed answer says. Every model running out of time is worth naming. */
+const aiFailure = (res: Response, err: unknown, fallback: string) =>
+  isTimeout(err)
+    ? res.status(504).json({ error: 'The AI took too long to answer.' })
+    : res.status(500).json({ error: (err as Error)?.message || fallback });
+
 // POST /api/ai-restructure
 router.post('/ai-restructure', aiLimiter, requireAi, async (req: Request, res: Response) => {
   try {
@@ -126,9 +143,9 @@ router.post('/ai-restructure', aiLimiter, requireAi, async (req: Request, res: R
     const model = getFlashJsonModel(RECIPE_SCHEMA)!;
     const result = await model.generateContent(restructurePrompt(rawText));
     res.json(normaliseAiRecipe(JSON.parse(result.response.text())));
-  } catch (err: any) {
+  } catch (err) {
     console.error('AI Restructure Error:', err);
-    res.status(500).json({ error: err.message || 'Failed to restructure recipe using AI.' });
+    aiFailure(res, err, 'Failed to restructure recipe using AI.');
   }
 });
 
@@ -153,29 +170,96 @@ router.post('/ai-photo', aiLimiter, requireAi, async (req: Request, res: Respons
     const recipe = normaliseAiRecipe(JSON.parse(result.response.text()));
     if (!recipe.title) return res.status(422).json({ error: "No recipe could be read in that photograph. Try a sharper, flatter picture of the page." });
     res.json(recipe);
-  } catch (err: any) {
+  } catch (err) {
     console.error('AI Photo Error:', err);
-    res.status(500).json({ error: err.message || 'Failed to read the photograph.' });
+    aiFailure(res, err, 'Failed to read the photograph.');
   }
 });
 
+/** A small ask: the Lite models first, and a short wait before the next is asked. */
+const SUBSTITUTIONS_TIMEOUT_MS = 10_000;
+const ADJUST_TIMEOUT_MS = 25_000;
+
+const readSubstitutionsAsk = (body: any) => ({
+  ingredientName: typeof body?.ingredientName === 'string' ? body.ingredientName.trim().slice(0, MAX_SUBSTITUTE_CHARS) : '',
+  recipeTitle: typeof body?.recipeTitle === 'string' ? body.recipeTitle.trim().slice(0, 120) : '',
+});
+
+const substitutionsKey = ({ ingredientName, recipeTitle }: ReturnType<typeof readSubstitutionsAsk>) =>
+  ingredientName ? aiCacheKey('substitutions', ingredientName.toLowerCase(), recipeTitle.toLowerCase()) : null;
+
+const readAdjustAsk = (body: any) => {
+  const recipe = readAdjustRecipe(body?.recipe);
+  const line = Number.isInteger(body?.line) ? body.line : 0;
+  const substitute = typeof body?.substitute === 'string' ? body.substitute.trim().slice(0, MAX_SUBSTITUTE_CHARS) : '';
+  if (!recipe || !substitute || line < 1 || line > recipe.ingredients.length) return null;
+  // The name the substitutions were asked for, which ties the two calls together.
+  const ingredientName = typeof body?.ingredientName === 'string' && body.ingredientName.trim()
+    ? body.ingredientName.trim().slice(0, MAX_SUBSTITUTE_CHARS)
+    : recipe.ingredients[line - 1].name.split(',')[0].trim();
+  return { recipe, line, substitute, ingredientName, key: aiCacheKey('adjust', recipe, line, substitute.toLowerCase()) };
+};
+
+/** Substitutions run free when the cache already holds them. */
+const substitutionsWaiver: AiWaiver = async (req) => {
+  const key = substitutionsKey(readSubstitutionsAsk(req.body));
+  return key && cachedAnswer(key) ? {} : null;
+};
+
+/** An adjustment runs free from the cache, or as the one already paid for by its substitutions. */
+const adjustWaiver: AiWaiver = async (req, userId) => {
+  const ask = readAdjustAsk(req.body);
+  if (!ask) return null;
+  if (cachedAnswer(ask.key)) return {};
+  const followUp = followUpKey(ask.recipe.title, ask.ingredientName);
+  return (await spendFollowUp(userId, followUp)) ? { undo: () => grantFollowUp(userId, followUp) } : null;
+};
+
 // POST /api/ai-substitutions
-router.post('/ai-substitutions', aiLimiter, requireAi, async (req: Request, res: Response) => {
+router.post('/ai-substitutions', aiLimiter, aiGate(substitutionsWaiver), async (req: Request, res: Response) => {
   try {
-    const ingredientName = typeof req.body.ingredientName === 'string' ? req.body.ingredientName.slice(0, 100) : '';
-    const recipeTitle = typeof req.body.recipeTitle === 'string' ? req.body.recipeTitle.slice(0, 120) : '';
-    if (!ingredientName) return res.status(400).json({ error: 'Ingredient name required' });
+    const ask = readSubstitutionsAsk(req.body);
+    const key = substitutionsKey(ask);
+    if (!key) return res.status(400).json({ error: 'Ingredient name required' });
+
+    const known = cachedAnswer<ReturnType<typeof normaliseSubstitutions>>(key);
+    if (known) return res.json({ substitutions: known });
     if (!isGeminiConfigured()) return res.status(503).json({ error: 'AI features unavailable (missing GEMINI_API_KEY).' });
 
-    const model = getFlashJsonModel()!;
-    const prompt = `You are a professional chef. Provide 3 smart ingredient substitutions for "${ingredientName}" in the context of baking/cooking "${recipeTitle || 'this recipe'}".
-Return a JSON array: [{ "substitute": "String", "ratio": "String", "notes": "String" }]`;
-
-    const result = await model.generateContent(prompt);
-    res.json({ substitutions: JSON.parse(result.response.text()) });
-  } catch (err: any) {
+    const model = getFlashJsonModel(SUBSTITUTIONS_SCHEMA, { prefer: 'lite', timeoutMs: SUBSTITUTIONS_TIMEOUT_MS })!;
+    const result = await model.generateContent(substitutionsPrompt(ask.ingredientName, ask.recipeTitle));
+    const substitutions = normaliseSubstitutions(JSON.parse(result.response.text()));
+    if (substitutions.length) rememberAnswer(key, substitutions);
+    if (res.locals.aiCharged) await grantFollowUp(res.locals.aiUserId, followUpKey(ask.recipeTitle, ask.ingredientName));
+    res.json({ substitutions });
+  } catch (err) {
     console.error('AI Substitution Error:', err);
-    res.status(500).json({ error: err.message || 'Failed to generate AI substitutions.' });
+    aiFailure(res, err, 'Failed to generate AI substitutions.');
+  }
+});
+
+/*
+ * POST /api/ai-adjust — the recipe worked through for one substitute: the
+ * lines and steps that change, and what to expect. A preview: nothing is
+ * saved, here or on the device.
+ */
+router.post('/ai-adjust', aiLimiter, aiGate(adjustWaiver), async (req: Request, res: Response) => {
+  try {
+    const ask = readAdjustAsk(req.body);
+    if (!ask) return res.status(400).json({ error: 'Name the substitute and the ingredient it replaces.' });
+
+    const known = cachedAnswer(ask.key);
+    if (known) return res.json(known);
+    if (!isGeminiConfigured()) return res.status(503).json({ error: 'AI features unavailable (missing GEMINI_API_KEY).' });
+
+    const model = getFlashJsonModel(ADJUSTMENT_SCHEMA, { timeoutMs: ADJUST_TIMEOUT_MS })!;
+    const result = await model.generateContent(adjustmentPrompt(ask.recipe, ask.line, ask.substitute));
+    const adjustment = normaliseAdjustment(JSON.parse(result.response.text()), ask.recipe, ask.line, ask.substitute);
+    rememberAnswer(ask.key, adjustment);
+    res.json(adjustment);
+  } catch (err) {
+    console.error('AI Adjust Error:', err);
+    aiFailure(res, err, 'Failed to adjust the recipe.');
   }
 });
 

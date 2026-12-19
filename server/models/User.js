@@ -36,6 +36,8 @@ const userSchema = new mongoose.Schema({
   aiQuota: {
     period: { type: String, default: '' },
     used: { type: Number, default: 0 },
+    /** The ingredient whose next recipe adjustment is already paid for (services/aiQuota.ts). */
+    followUp: { type: String, default: undefined },
   },
 }, { timestamps: true });
 

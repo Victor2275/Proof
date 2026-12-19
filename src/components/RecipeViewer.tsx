@@ -102,7 +102,7 @@ export default function RecipeViewer() {
   const [planOpen, setPlanOpen] = useState(false);
   const [subRecipeId, setSubRecipeId] = useState<string | null>(null);
   const [editingHere, setEditingHere] = useState(false);
-  const [substitute, setSubstitute] = useState<string | null>(null);
+  const [substitute, setSubstitute] = useState<number | null>(null);
   const [cardFor, setCardFor] = useState<BakeLog | null | undefined>(undefined);
   const startRef = useRef<HTMLAnchorElement>(null);
 
@@ -549,8 +549,8 @@ export default function RecipeViewer() {
 
       <RecipeDrawer isOpen={!!subRecipeId} onClose={() => setSubRecipeId(null)} recipeId={subRecipeId ?? ''} />
 
-      {substitute ? (
-        <AISubstitutionsModal ingredientName={substitute} recipeTitle={recipe.title} onClose={() => setSubstitute(null)} />
+      {substitute !== null && recipe.ingredients?.[substitute] ? (
+        <AISubstitutionsModal recipe={recipe} index={substitute} scale={scale} onClose={() => setSubstitute(null)} />
       ) : null}
 
       {cardFor !== undefined && own ? (
